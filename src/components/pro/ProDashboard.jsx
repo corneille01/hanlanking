@@ -6,6 +6,7 @@ import { setOrderStatus, setProductAvailability, setVendorOpen } from "@/lib/ser
 import { ORDER_STATUS, VENDOR_STATUS, nextStatus } from "@/lib/order-status";
 import { formatXof } from "@/lib/format";
 import { StatusBadge } from "@/components/StatusBadge";
+import { OrderThread } from "@/components/order/OrderThread";
 
 export function ProDashboard({ data }) {
   const { vendor, products, orders } = data;
@@ -14,6 +15,7 @@ export function ProDashboard({ data }) {
   const toggleProduct = useServerFn(setProductAvailability);
   const changeStatus = useServerFn(setOrderStatus);
   const [busy, setBusy] = useState("");
+  const [openThread, setOpenThread] = useState("");
 
   const status = VENDOR_STATUS[vendor.status] || VENDOR_STATUS.en_attente;
   const pendingOrders = orders.filter((order) =>
@@ -121,7 +123,20 @@ export function ProDashboard({ data }) {
                       <strong>Précision :</strong> {order.customer_note}
                     </p>
                   ) : null}
+                  {order.courier_name ? (
+                    <p className="mt-[var(--s2)] text-[0.9rem]">
+                      <strong>Livreur du client :</strong> {order.courier_name} · {order.courier_phone}
+                    </p>
+                  ) : null}
                   <div className="mt-[var(--s3)] flex flex-wrap gap-[var(--s2)]">
+                    <button
+                      type="button"
+                      className="btn btn-outline h-[40px] px-[var(--s3)] text-[0.85rem]"
+                      onClick={() => setOpenThread(openThread === order.id ? "" : order.id)}
+                    >
+                      <i className="fa-solid fa-comment-dots" aria-hidden="true" />
+                      {openThread === order.id ? "Fermer la conversation" : "Conversation"}
+                    </button>
                     {following ? (
                       <button
                         type="button"
@@ -155,6 +170,15 @@ export function ProDashboard({ data }) {
                       </button>
                     ) : null}
                   </div>
+                  {openThread === order.id ? (
+                    <div className="mt-[var(--s3)]">
+                      <OrderThread
+                        orderId={order.id}
+                        side="pro"
+                        vendorName={vendor.name}
+                      />
+                    </div>
+                  ) : null}
                 </li>
               );
             })}

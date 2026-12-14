@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Image } from "@/components/ui/image";
 import { useCart } from "@/lib/CartContext";
 import { quote } from "@/lib/server-fns";
-import { formatXof } from "@/lib/format";
+import { describeOption, formatXof } from "@/lib/format";
 import { EmptyState } from "@/components/EmptyState";
 
 export const Route = createFileRoute("/_site/panier")({
@@ -86,7 +86,7 @@ function CartPage() {
                 <h2 className="font-titre text-[1.05rem]">{line.name}</h2>
                 {line.options.length ? (
                   <p className="mt-[var(--s1)] text-[0.85rem] text-[var(--gris)]">
-                    {line.options.map((option) => option.name).join(" · ")}
+                    {line.options.map(describeOption).join(" — ")}
                   </p>
                 ) : null}
                 <p className="mt-[var(--s1)] text-[0.9rem] font-bold">
@@ -138,9 +138,11 @@ function CartPage() {
                 {serverQuote ? formatXof(subtotal) : "Vérification…"}
               </dd>
             </div>
-            <div className="flex justify-between">
-              <dt className="text-[var(--gris)]">Frais de livraison</dt>
-              <dd className="text-[var(--gris)]">Confirmés au moment du retrait ou de la livraison</dd>
+            <div className="flex justify-between gap-[var(--s3)]">
+              <dt className="text-[var(--gris)]">Livraison</dt>
+              <dd className="text-right text-[var(--gris)]">
+                Par votre propre livreur, sans frais prélevés par la plateforme
+              </dd>
             </div>
           </dl>
           <p className="aide mt-[var(--s3)]">

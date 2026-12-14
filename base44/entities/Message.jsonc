@@ -1,0 +1,99 @@
+{
+  "name": "Message",
+  "type": "object",
+  "properties": {
+    "order_id": {
+      "type": "string",
+      "title": "Commande"
+    },
+    "order_reference": {
+      "type": "string",
+      "title": "R\u00e9f\u00e9rence"
+    },
+    "vendor_id": {
+      "type": "string",
+      "title": "Professionnel"
+    },
+    "vendor_name": {
+      "type": "string",
+      "title": "Nom du professionnel"
+    },
+    "vendor_owner_email": {
+      "type": "string",
+      "title": "Compte du professionnel"
+    },
+    "customer_user_id": {
+      "type": "string",
+      "title": "Compte client"
+    },
+    "customer_name": {
+      "type": "string",
+      "title": "Nom affich\u00e9 du client"
+    },
+    "sender_role": {
+      "type": "string",
+      "title": "Auteur",
+      "enum": [
+        "client",
+        "pro"
+      ],
+      "enumColors": [
+        "blue",
+        "red"
+      ],
+      "default": "client"
+    },
+    "body": {
+      "type": "string",
+      "title": "Message"
+    },
+    "read_by_pro": {
+      "type": "boolean",
+      "title": "Lu par le professionnel",
+      "default": false
+    },
+    "read_by_client": {
+      "type": "boolean",
+      "title": "Lu par le client",
+      "default": false
+    }
+  },
+  "required": [
+    "order_id",
+    "vendor_id",
+    "sender_role",
+    "body"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.customer_user_id": "{{user.id}}"
+        },
+        {
+          "data.vendor_owner_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

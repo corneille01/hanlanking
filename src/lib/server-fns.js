@@ -71,13 +71,23 @@ export const getVendor = createServerFn({ method: "GET" })
 
 const itemSchema = z.object({
   product_id: z.string().min(1).max(80),
-  option_ids: z.array(z.string().max(80)).max(8).default([]),
-  qty: z.number().int().min(1).max(20),
+  qty: z.number().int().min(1).max(50),
+  options: z
+    .array(
+      z.object({
+        option_id: z.string().min(1).max(80),
+        qty: z.number().int().min(0).max(12),
+      }),
+    )
+    .max(8)
+    .default([]),
 });
 
 async function computeQuote(db, vendorId, items) {
   const productIds = [...new Set(items.map((item) => item.product_id))];
-  const optionIds = [...new Set(items.flatMap((item) => item.option_ids || []))];
+  const optionIds = [
+    ...new Set(items.flatMap((item) => (item.options || []).map((option) => option.option_id))),
+  ];
 
   const productPage = await db.entities.Product.filter(
     { vendor_id: vendorId, id: { $in: productIds } },
@@ -98,20 +108,35 @@ async function computeQuote(db, vendorId, items) {
     if (!product || product.is_available === false) {
       throw refuse("Un article de votre panier n'est plus disponible.", 409);
     }
-    const chosen = (item.option_ids || [])
-      .map((id) => options.get(id))
-      .filter((option) => option && option.product_id === product.id);
-    const unit = (product.price_xof || 0) + chosen.reduce((sum, o) => sum + (o.price_xof || 0), 0);
+
+    const chosen = (item.options || [])
+      .map(({ option_id, qty }) => ({ option: options.get(option_id), qty }))
+      .filter(({ option, qty }) => option && option.product_id === product.id && qty > 0)
+      .map(({ option, qty }) => {
+        const included = Number(option.included_qty) || 0;
+        const max = Number(option.max_qty) || 6;
+        const total = Math.min(qty, max);
+        const billed = Math.max(0, total - included);
+        return {
+          id: option.id,
+          name: option.name,
+          price_xof: option.price_xof || 0,
+          qty: total,
+          included_qty: included,
+          billed_qty: billed,
+          line_xof: billed * (option.price_xof || 0),
+        };
+      });
+
+    const unit = (product.price_xof || 0) + chosen.reduce((sum, option) => sum + option.line_xof, 0);
+
     return {
       product_id: product.id,
       name: product.name,
       image_url: product.image_url || "",
       contains_pork: product.contains_pork !== false,
-      options: chosen.map((option) => ({
-        id: option.id,
-        name: option.name,
-        price_xof: option.price_xof || 0,
-      })),
+      base_type: product.base_type || "",
+      options: chosen,
       qty: item.qty,
       unit_price_xof: unit,
       line_total_xof: unit * item.qty,
@@ -125,7 +150,7 @@ export const quote = createServerFn({ method: "POST" })
   .validator(
     z.object({
       vendor_id: z.string().min(1).max(80),
-      items: z.array(itemSchema).max(20),
+      items: z.array(itemSchema).max(30),
     }),
   )
   .handler(async ({ data, context }) => {
@@ -145,8 +170,10 @@ const orderSchema = z.object({
   pickup_contact: z.string().max(80).optional(),
   delivery_quartier: z.string().max(80).optional(),
   delivery_landmark: z.string().max(160).optional(),
+  courier_name: z.string().max(80).optional(),
+  courier_phone: z.string().max(30).optional(),
   scheduled_for: z.string().max(80).optional(),
-  items: z.array(itemSchema).min(1).max(20),
+  items: z.array(itemSchema).min(1).max(30),
 });
 
 export const createOrder = createServerFn({ method: "POST" })
@@ -163,7 +190,13 @@ export const createOrder = createServerFn({ method: "POST" })
       throw refuse("Ce professionnel ne propose pas le retrait.", 409);
     }
     if (data.mode === "livraison" && !vendor.offers_delivery) {
-      throw refuse("Ce professionnel ne propose pas la livraison.", 409);
+      throw refuse("Ce professionnel ne remet pas les commandes aux livreurs.", 409);
+    }
+    if (data.mode === "livraison" && (!data.courier_name || !data.courier_phone)) {
+      throw refuse(
+        "Indiquez le nom et le numéro de la personne que vous envoyez chercher la commande.",
+        409,
+      );
     }
 
     const computed = await computeQuote(service, vendor.id, data.items);
@@ -201,8 +234,10 @@ export const createOrder = createServerFn({ method: "POST" })
       scheduled_for: data.scheduled_for || "",
       items: computed.lines,
       subtotal_xof: computed.subtotal_xof,
+      courier_name: data.courier_name || "",
+      courier_phone: data.courier_phone || "",
       delivery_fee_xof: 0,
-      delivery_fee_pending: data.mode === "livraison",
+      delivery_fee_pending: false,
       total_xof: computed.subtotal_xof,
       pickup_code: String(Math.floor(1000 + Math.random() * 9000)),
     });
@@ -292,6 +327,8 @@ export const applyAsVendor = createServerFn({ method: "POST" })
       description: z.string().min(20).max(1200),
       offers_pickup: z.boolean(),
       offers_delivery: z.boolean(),
+      latitude: z.number().min(-90).max(90).optional(),
+      longitude: z.number().min(-180).max(180).optional(),
     }),
   )
   .handler(async ({ data, context }) => {
@@ -463,4 +500,73 @@ export const setReportStatus = createServerFn({ method: "POST" })
     assertAdmin(context);
     const service = context.getBase44().asServiceRole;
     return service.entities.Report.update(data.report_id, { status: data.status });
+  });
+
+/* --------------------------------------------------------------- messagerie */
+
+const threadSchema = z.object({
+  order_id: z.string().min(1).max(80),
+  code: z.string().max(80).optional(),
+});
+
+async function openThread(context, data) {
+  const service = context.getBase44().asServiceRole;
+  const order = await service.entities.Order.get(data.order_id).catch(() => null);
+  if (!order) throw refuse("Commande introuvable.", 404);
+
+  const user = await currentUser(context);
+  const vendors = await service.entities.Vendor.filter({ id: order.vendor_id }, { limit: 1 });
+  const vendor = listOf(vendors)[0] || null;
+
+  let role = null;
+  if (user && user.role === "admin") role = "admin";
+  else if (user && order.customer_user_id && order.customer_user_id === user.id) role = "client";
+  else if (data.code && order.access_code && data.code === order.access_code) role = "client";
+  else if (user && vendor && vendor.owner_email && vendor.owner_email === user.email) role = "pro";
+
+  if (!role) throw refuse("Cette conversation n'est pas accessible depuis ce compte.", 403);
+  return { service, order, vendor, role, user };
+}
+
+export const listOrderMessages = createServerFn({ method: "POST" })
+  .validator(threadSchema)
+  .handler(async ({ data, context }) => {
+    const { service, order, role } = await openThread(context, data);
+    const page = await service.entities.Message.filter(
+      { order_id: order.id },
+      { sort: "created_date", limit: 100 },
+    );
+    if (role === "pro") {
+      await service.entities.Message.updateMany(
+        { order_id: order.id, sender_role: "client", read_by_pro: false },
+        { $set: { read_by_pro: true } },
+      );
+    }
+    if (role === "client") {
+      await service.entities.Message.updateMany(
+        { order_id: order.id, sender_role: "pro", read_by_client: false },
+        { $set: { read_by_client: true } },
+      );
+    }
+    return { messages: listOf(page), role };
+  });
+
+export const sendOrderMessage = createServerFn({ method: "POST" })
+  .validator(threadSchema.extend({ body: z.string().trim().min(1).max(600) }))
+  .handler(async ({ data, context }) => {
+    const { service, order, vendor, role } = await openThread(context, data);
+    const fromPro = role === "pro";
+    return service.entities.Message.create({
+      order_id: order.id,
+      order_reference: order.reference,
+      vendor_id: order.vendor_id,
+      vendor_name: order.vendor_name,
+      vendor_owner_email: vendor?.owner_email || "",
+      customer_user_id: order.customer_user_id || "",
+      customer_name: order.customer_name,
+      sender_role: fromPro ? "pro" : "client",
+      body: data.body,
+      read_by_pro: fromPro,
+      read_by_client: !fromPro,
+    });
   });

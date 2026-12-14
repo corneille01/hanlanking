@@ -1,10 +1,23 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 
-const STORAGE_KEY = "hanlan-panier";
+const STORAGE_KEY = "hanlan-panier-v2";
 const CartContext = createContext(null);
+const MAX_QTY = 50;
 
-const lineKey = (productId, optionIds) =>
-  [productId, ...[...optionIds].sort()].join("|");
+const optionSignature = (options) =>
+  options
+    .map((option) => `${option.id}:${option.qty || 0}`)
+    .sort()
+    .join(",");
+
+const lineKey = (productId, options) => `${productId}|${optionSignature(options)}`;
+
+export const unitPriceOf = (product, options) =>
+  (product.price_xof || 0) +
+  options.reduce((sum, option) => {
+    const extra = Math.max(0, (option.qty || 0) - (option.included_qty || 0));
+    return sum + extra * (option.price_xof || 0);
+  }, 0);
 
 export function CartProvider({ children }) {
   const [cart, setCart] = useState({ vendor: null, lines: [] });
@@ -36,20 +49,32 @@ export function CartProvider({ children }) {
   const value = useMemo(() => {
     const count = cart.lines.reduce((sum, line) => sum + line.qty, 0);
 
-    const addItem = ({ vendor, product, options, qty }) => {
-      const optionIds = options.map((option) => option.id);
+    const addItem = ({ vendor, product, options = [], qty }) => {
       if (cart.vendor && cart.vendor.id !== vendor.id) {
         return { conflict: true, vendorName: cart.vendor.name };
       }
-      const key = lineKey(product.id, optionIds);
+
+      const cleanOptions = options
+        .filter((option) => (option.qty || 0) > 0)
+        .map((option) => ({
+          id: option.id,
+          name: option.name,
+          price_xof: option.price_xof || 0,
+          qty: option.qty || 0,
+          included_qty: option.included_qty || 0,
+        }));
+
+      const key = lineKey(product.id, cleanOptions);
+      const unitPrice = unitPriceOf(product, cleanOptions);
+
       setCart((current) => {
         const lines = [...current.lines];
         const existing = lines.findIndex((line) => line.key === key);
-        const unitPrice =
-          product.price_xof + options.reduce((sum, option) => sum + (option.price_xof || 0), 0);
         if (existing >= 0) {
-          const nextQty = Math.min(lines[existing].qty + qty, 20);
-          lines[existing] = { ...lines[existing], qty: nextQty };
+          lines[existing] = {
+            ...lines[existing],
+            qty: Math.min(lines[existing].qty + qty, MAX_QTY),
+          };
         } else {
           lines.push({
             key,
@@ -57,11 +82,8 @@ export function CartProvider({ children }) {
             name: product.name,
             image_url: product.image_url || "",
             contains_pork: product.contains_pork !== false,
-            options: options.map((option) => ({
-              id: option.id,
-              name: option.name,
-              price_xof: option.price_xof || 0,
-            })),
+            base_type: product.base_type || "",
+            options: cleanOptions,
             unit_price_xof: unitPrice,
             qty,
           });
@@ -78,7 +100,11 @@ export function CartProvider({ children }) {
       setCart((current) => ({
         ...current,
         lines: current.lines
-          .map((line) => (line.key === key ? { ...line, qty: Math.min(Math.max(qty, 0), 20) } : line))
+          .map((line) =>
+            line.key === key
+              ? { ...line, qty: Math.min(Math.max(qty, 0), MAX_QTY) }
+              : line,
+          )
           .filter((line) => line.qty > 0),
       }));
 
@@ -99,8 +125,8 @@ export function CartProvider({ children }) {
       clear,
       itemsPayload: cart.lines.map((line) => ({
         product_id: line.product_id,
-        option_ids: line.options.map((option) => option.id),
         qty: line.qty,
+        options: line.options.map((option) => ({ option_id: option.id, qty: option.qty })),
       })),
     };
   }, [cart]);

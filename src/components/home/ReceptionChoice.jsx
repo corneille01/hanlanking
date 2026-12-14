@@ -15,7 +15,7 @@ const CHOICES = [
   {
     mode: "livraison",
     title: "Me faire livrer",
-    text: "Uniquement dans les zones que le professionnel a confirmées. Les frais de livraison sont confirmés avant paiement.",
+    text: "Vous envoyez votre propre livreur : le professionnel lui remet la commande contre votre code de retrait. Aucun frais de livraison n'est prélevé par la plateforme.",
     cta: "Choisir la livraison",
     image:
       "https://media.base44.com/images/public/6b1f47313396fd1eadc954e3/a396b2434856e50b35833a039609aaa1_generated_image.png",

@@ -24,6 +24,15 @@ export const formatDate = (iso) => {
   });
 };
 
+export const describeOption = (option) => {
+  const quantity = option.qty || 0;
+  const extra = Math.max(0, quantity - (option.included_qty || 0));
+  const parts = [`${option.name} ×${quantity}`];
+  if (option.included_qty) parts.push(`${option.included_qty} inclus`);
+  if (extra) parts.push(`+${extra} × ${formatXof(option.price_xof)}`);
+  return parts.join(" · ");
+};
+
 export const normalize = (value) =>
   (value || "")
     .toString()

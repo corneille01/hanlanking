@@ -20,7 +20,7 @@
     },
     "vendor_phone": {
       "type": "string",
-      "title": "T\u00e9l\u00e9phone du professionnel"
+      "title": "T\u00e9l\u00e9phone du professionnel (interne)"
     },
     "mode": {
       "type": "string",
@@ -105,6 +105,14 @@
       "type": "string",
       "title": "Personne qui retire"
     },
+    "courier_name": {
+      "type": "string",
+      "title": "Livreur du client (nom)"
+    },
+    "courier_phone": {
+      "type": "string",
+      "title": "Livreur du client (t\u00e9l\u00e9phone)"
+    },
     "delivery_quartier": {
       "type": "string",
       "title": "Quartier de livraison"
@@ -135,6 +143,9 @@
           "contains_pork": {
             "type": "boolean"
           },
+          "base_type": {
+            "type": "string"
+          },
           "qty": {
             "type": "number"
           },
@@ -156,6 +167,18 @@
                   "type": "string"
                 },
                 "price_xof": {
+                  "type": "number"
+                },
+                "qty": {
+                  "type": "number"
+                },
+                "included_qty": {
+                  "type": "number"
+                },
+                "billed_qty": {
+                  "type": "number"
+                },
+                "line_xof": {
                   "type": "number"
                 }
               }

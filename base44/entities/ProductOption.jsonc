@@ -16,8 +16,18 @@
     },
     "price_xof": {
       "type": "number",
-      "title": "Suppl\u00e9ment (FCFA)",
+      "title": "Suppl\u00e9ment par unit\u00e9 (FCFA)",
       "default": 0
+    },
+    "included_qty": {
+      "type": "number",
+      "title": "Quantit\u00e9 incluse dans le prix",
+      "default": 0
+    },
+    "max_qty": {
+      "type": "number",
+      "title": "Quantit\u00e9 maximale par menu",
+      "default": 6
     },
     "group": {
       "type": "string",

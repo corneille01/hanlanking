@@ -3,7 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useCart } from "@/lib/CartContext";
 import { createOrder } from "@/lib/server-fns";
-import { formatXof } from "@/lib/format";
+import { describeOption, formatXof } from "@/lib/format";
 import { EmptyState } from "@/components/EmptyState";
 
 export const Route = createFileRoute("/_site/commande")({
@@ -51,6 +51,8 @@ function CheckoutPage() {
           pickup_contact: String(form.get("pickup_contact") || ""),
           delivery_quartier: String(form.get("delivery_quartier") || ""),
           delivery_landmark: String(form.get("delivery_landmark") || ""),
+          courier_name: String(form.get("courier_name") || ""),
+          courier_phone: String(form.get("courier_phone") || ""),
           scheduled_for: String(form.get("scheduled_for") || ""),
           items: itemsPayload,
         },
@@ -83,7 +85,7 @@ function CheckoutPage() {
             <div className="mt-[var(--s2)] grid gap-[var(--s2)] sm:grid-cols-2">
               {[
                 { value: "retrait", label: "Retirer chez le professionnel", icon: "fa-store" },
-                { value: "livraison", label: "Me faire livrer", icon: "fa-truck" },
+                { value: "livraison", label: "Envoyer mon livreur", icon: "fa-truck" },
               ].map((option) => (
                 <label
                   key={option.value}
@@ -163,9 +165,41 @@ function CheckoutPage() {
               </>
             ) : (
               <>
+                <p className="border border-[var(--filet)] p-[var(--s3)] text-[0.9rem]">
+                  <i className="fa-solid fa-truck mr-[var(--s2)]" aria-hidden="true" />
+                  Vous envoyez votre propre livreur. Indiquez-le pour que le professionnel lui remette
+                  la commande contre votre code de retrait.
+                </p>
+                <div>
+                  <label className="label" htmlFor="courier_name">
+                    Nom du livreur
+                  </label>
+                  <input
+                    id="courier_name"
+                    name="courier_name"
+                    className="field"
+                    required
+                    maxLength={80}
+                  />
+                </div>
+                <div>
+                  <label className="label" htmlFor="courier_phone">
+                    Téléphone du livreur
+                  </label>
+                  <input
+                    id="courier_phone"
+                    name="courier_phone"
+                    type="tel"
+                    className="field"
+                    required
+                    minLength={6}
+                    maxLength={30}
+                    placeholder="+229 …"
+                  />
+                </div>
                 <div>
                   <label className="label" htmlFor="delivery_quartier">
-                    Quartier
+                    Quartier de livraison
                   </label>
                   <input id="delivery_quartier" name="delivery_quartier" className="field" maxLength={80} />
                 </div>
@@ -181,10 +215,6 @@ function CheckoutPage() {
                     placeholder="Rue, portail, étage, appel avant arrivée"
                   />
                 </div>
-                <p className="aide">
-                  Les frais de livraison sont confirmés par le professionnel avant tout paiement.
-                  Aucun tarif n'est estimé automatiquement.
-                </p>
               </>
             )}
 
@@ -206,7 +236,7 @@ function CheckoutPage() {
                   {line.qty} × {line.name}
                   {line.options.length ? (
                     <span className="block text-[0.8rem] text-[var(--gris)]">
-                      {line.options.map((option) => option.name).join(" · ")}
+                      {line.options.map(describeOption).join(" — ")}
                     </span>
                   ) : null}
                 </span>

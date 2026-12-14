@@ -18,18 +18,31 @@
       "type": "string",
       "title": "Cat\u00e9gorie",
       "enum": [
-        "portion",
         "menu",
-        "accompagnement",
-        "boisson"
+        "boisson",
+        "accompagnement"
+      ],
+      "enumColors": [
+        "red",
+        "blue",
+        "yellow"
+      ],
+      "default": "menu"
+    },
+    "base_type": {
+      "type": "string",
+      "title": "Base du menu",
+      "enum": [
+        "viande",
+        "kpete",
+        "sans_viande"
       ],
       "enumColors": [
         "red",
         "purple",
-        "yellow",
-        "blue"
+        "green"
       ],
-      "default": "portion"
+      "default": "viande"
     },
     "price_xof": {
       "type": "number",

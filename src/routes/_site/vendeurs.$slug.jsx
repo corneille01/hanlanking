@@ -1,12 +1,25 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { lazy, Suspense } from "react";
+import { ClientOnly, createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Image } from "@/components/ui/image";
 import { getVendor } from "@/lib/server-fns";
 import { formatXof, formatHeure } from "@/lib/format";
 import { OpenTag } from "@/components/OpenTag";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { FourneePill } from "@/components/FourneePill";
-import { OptionPicker } from "@/components/vendors/OptionPicker";
+import { MenuPicker } from "@/components/vendors/MenuPicker";
 import { ReportDialog } from "@/components/vendors/ReportDialog";
+
+const VendorMap = lazy(() => import("@/components/vendors/VendorMap"));
+
+const BASE_LABELS = {
+  viande: "Viande grillée",
+  kpete: "Kpètè",
+  sans_viande: "Sans viande",
+};
+
+const MapFallback = () => (
+  <div className="h-[300px] w-full border border-[var(--filet)] bg-[var(--cendre-2)]" />
+);
 
 export const Route = createFileRoute("/_site/vendeurs/$slug")({
   loader: async ({ params }) => {
@@ -35,6 +48,7 @@ export const Route = createFileRoute("/_site/vendeurs/$slug")({
 function VendorPage() {
   const { vendor, products, options } = Route.useLoaderData();
   const fournee = formatHeure(vendor.fournee_at);
+  const hasCoords = vendor.latitude != null && vendor.longitude != null;
 
   return (
     <div className="u-container py-[var(--s6)]">
@@ -107,22 +121,17 @@ function VendorPage() {
               </dd>
             </div>
             <div>
-              <dt className="font-bold">Téléphone</dt>
+              <dt className="font-bold">Contact</dt>
               <dd className="text-[var(--gris)]">
-                {vendor.phone ? (
-                  <a href={`tel:${vendor.phone}`} className="lien">
-                    {vendor.phone}
-                  </a>
-                ) : (
-                  "Non publié"
-                )}
+                Par la messagerie interne, dès votre commande validée
               </dd>
             </div>
             {vendor.offers_delivery ? (
               <div className="sm:col-span-2">
-                <dt className="font-bold">Zones de livraison confirmées</dt>
+                <dt className="font-bold">Remise au livreur</dt>
                 <dd className="text-[var(--gris)]">
-                  {vendor.delivery_zones || "À confirmer avec le professionnel"}
+                  Vous envoyez votre propre livreur : le professionnel lui remet la commande contre
+                  le code de retrait. Aucun frais de livraison n'est prélevé par la plateforme.
                 </dd>
               </div>
             ) : null}
@@ -143,12 +152,10 @@ function VendorPage() {
           ) : null}
 
           <div className="mt-[var(--s4)] flex flex-wrap gap-[var(--s2)]">
-            {vendor.phone ? (
-              <a href={`tel:${vendor.phone}`} className="btn btn-outline text-[0.9rem]">
-                <i className="fa-solid fa-phone" aria-hidden="true" />
-                Appeler
-              </a>
-            ) : null}
+            <span className="inline-flex min-h-[var(--cible-min)] items-center gap-[var(--s2)] border border-[var(--filet)] px-[var(--s3)] text-[0.9rem] text-[var(--gris)]">
+              <i className="fa-solid fa-comment-dots" aria-hidden="true" />
+              Échanges dans l'application
+            </span>
             <ReportDialog vendor={vendor} />
           </div>
 
@@ -159,6 +166,26 @@ function VendorPage() {
           </p>
         </div>
       </div>
+
+      {hasCoords ? (
+        <section className="mt-[var(--s7)]" aria-labelledby="acces-titre">
+          <h2 id="acces-titre" className="font-titre text-[1.5rem]">
+            Accès au point de vente
+          </h2>
+          <p className="mt-[var(--s2)] text-[var(--gris)]">
+            {vendor.commune}
+            {vendor.quartier ? ` · ${vendor.quartier}` : ""}
+            {vendor.landmark ? ` · ${vendor.landmark}` : ""}
+          </p>
+          <div className="mt-[var(--s4)]">
+            <ClientOnly fallback={<MapFallback />}>
+              <Suspense fallback={<MapFallback />}>
+                <VendorMap vendor={vendor} />
+              </Suspense>
+            </ClientOnly>
+          </div>
+        </section>
+      ) : null}
 
       <section className="mt-[var(--s7)]" aria-labelledby="carte-titre">
         <h2 id="carte-titre" className="font-titre text-[1.5rem]">
@@ -173,6 +200,7 @@ function VendorPage() {
           <div className="mt-[var(--s5)] grid gap-[var(--s4)] sm:grid-cols-2 lg:grid-cols-3">
             {products.map((product) => {
               const productOptions = options.filter((option) => option.product_id === product.id);
+              const included = productOptions.filter((option) => (option.included_qty || 0) > 0);
               return (
                 <article key={product.id} className="card flex flex-col">
                   <div className="aspect-[4/3] overflow-hidden bg-[var(--cendre-2)]">
@@ -188,7 +216,21 @@ function VendorPage() {
                     <p className="mt-[var(--s1)] text-[0.9rem] text-[var(--gris)]">
                       {product.description}
                     </p>
-                    <p className="mt-[var(--s3)] font-bold">{formatXof(product.price_xof)}</p>
+                    {product.category === "menu" && product.base_type ? (
+                      <p className="mt-[var(--s2)] text-[0.8rem] font-bold text-[var(--kpete)]">
+                        {BASE_LABELS[product.base_type] || product.base_type}
+                      </p>
+                    ) : null}
+                    <p className="mt-[var(--s3)] font-bold">
+                      {product.category === "menu"
+                        ? `Dès ${formatXof(product.price_xof)}`
+                        : formatXof(product.price_xof)}
+                    </p>
+                    {included.length ? (
+                      <p className="mt-[var(--s1)] text-[0.85rem] text-[var(--gris)]">
+                        Inclus : {included.map((option) => option.name).join(" · ")}
+                      </p>
+                    ) : null}
                     {product.contains_pork ? (
                       <p className="mt-[var(--s1)] text-[0.8rem] font-bold text-[var(--kpete)]">
                         Contient du porc
@@ -200,7 +242,7 @@ function VendorPage() {
                           Indisponible aujourd'hui
                         </p>
                       ) : (
-                        <OptionPicker product={product} options={productOptions} vendor={vendor} />
+                        <MenuPicker product={product} options={productOptions} vendor={vendor} />
                       )}
                     </div>
                   </div>

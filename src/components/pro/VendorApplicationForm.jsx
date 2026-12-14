@@ -9,6 +9,26 @@ export function VendorApplicationForm() {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const [position, setPosition] = useState(null);
+  const [geoMessage, setGeoMessage] = useState("");
+
+  const locate = () => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setGeoMessage("La géolocalisation n'est pas disponible sur cet appareil.");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (result) => {
+        setPosition({ lat: result.coords.latitude, lng: result.coords.longitude });
+        setGeoMessage("Position enregistrée : elle place votre point de vente sur la carte.");
+      },
+      () =>
+        setGeoMessage(
+          "Position indisponible. L'équipe placera votre point de vente lors de la vérification.",
+        ),
+      { enableHighAccuracy: true, timeout: 10000 },
+    );
+  };
 
   const submit = async (event) => {
     event.preventDefault();
@@ -26,6 +46,7 @@ export function VendorApplicationForm() {
           description: String(form.get("description")),
           offers_pickup: form.get("offers_pickup") === "on",
           offers_delivery: form.get("offers_delivery") === "on",
+          ...(position ? { latitude: position.lat, longitude: position.lng } : {}),
         },
       });
       toast.success("Demande envoyée. Un modérateur va l'examiner.");
@@ -88,7 +109,27 @@ export function VendorApplicationForm() {
             Téléphone
           </label>
           <input id="phone" name="phone" type="tel" className="field" required maxLength={30} />
-          <p className="aide mt-[var(--s2)]">Publié uniquement si vous l'autorisez lors de la vérification.</p>
+          <p className="aide mt-[var(--s2)]">
+            Jamais publié sur le site : il sert uniquement à la vérification par l'équipe.
+          </p>
+        </div>
+
+        <div>
+          <p className="label">Point de vente sur la carte</p>
+          <div className="flex flex-wrap items-center gap-[var(--s2)]">
+            <button type="button" className="btn btn-outline text-[0.9rem]" onClick={locate}>
+              <i className="fa-solid fa-location-crosshairs" aria-hidden="true" />
+              Utiliser ma position
+            </button>
+            <span className="text-[0.9rem] text-[var(--gris)]">
+              {position
+                ? `${position.lat.toFixed(5)}, ${position.lng.toFixed(5)}`
+                : "Aucune position enregistrée"}
+            </span>
+          </div>
+          <p className="aide mt-[var(--s2)]">
+            {geoMessage || "Carte OpenStreetMap, sans service payant."}
+          </p>
         </div>
 
         <div>
@@ -115,7 +156,7 @@ export function VendorApplicationForm() {
             </label>
             <label className="flex min-h-[var(--cible-min)] items-center gap-[var(--s3)]">
               <input type="checkbox" name="offers_delivery" className="h-[20px] w-[20px]" />
-              Livraison (zones à confirmer avec l'équipe)
+              Remise au livreur envoyé par le client
             </label>
           </div>
         </fieldset>

@@ -1,8 +1,9 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { getOrder } from "@/lib/server-fns";
-import { formatXof } from "@/lib/format";
+import { describeOption, formatXof } from "@/lib/format";
 import { ORDER_FLOW, ORDER_STATUS } from "@/lib/order-status";
 import { StatusBadge } from "@/components/StatusBadge";
+import { OrderThread } from "@/components/order/OrderThread";
 
 export const Route = createFileRoute("/_site/commandes/$orderId")({
   validateSearch: (search) => ({
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/_site/commandes/$orderId")({
 
 function OrderPage() {
   const order = Route.useLoaderData();
+  const { code } = Route.useSearch();
   const status = ORDER_STATUS[order.status] || ORDER_STATUS.en_attente;
   const currentStep = ORDER_FLOW.indexOf(order.status);
 
@@ -90,7 +92,7 @@ function OrderPage() {
                     {item.qty} × {item.name}
                     {item.options?.length ? (
                       <span className="block text-[0.8rem] text-[var(--gris)]">
-                        {item.options.map((option) => option.name).join(" · ")}
+                        {item.options.map(describeOption).join(" — ")}
                       </span>
                     ) : null}
                   </span>
@@ -103,10 +105,10 @@ function OrderPage() {
                 <span className="text-[var(--gris)]">Sous-total</span>
                 <span className="font-bold">{formatXof(order.subtotal_xof)}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-[var(--gris)]">Frais de livraison</span>
-                <span className="text-[var(--gris)]">
-                  {order.delivery_fee_pending ? "À confirmer avec le professionnel" : formatXof(order.delivery_fee_xof)}
+              <div className="flex justify-between gap-[var(--s3)]">
+                <span className="text-[var(--gris)]">Livraison</span>
+                <span className="text-right text-[var(--gris)]">
+                  Par votre livreur, sans frais prélevés par la plateforme
                 </span>
               </div>
               <div className="flex justify-between">
@@ -119,6 +121,12 @@ function OrderPage() {
               </p>
             </div>
           </section>
+
+          <OrderThread
+            orderId={order.id}
+            code={code}
+            vendorName={order.vendor_name}
+          />
         </div>
 
         <aside className="card space-y-[var(--s3)] p-[var(--s4)]">
@@ -133,6 +141,12 @@ function OrderPage() {
               <strong>Retiré par :</strong> {order.pickup_contact}
             </p>
           ) : null}
+          {order.courier_name ? (
+            <p className="text-[0.95rem]">
+              <strong>Livreur :</strong> {order.courier_name}
+              {order.courier_phone ? ` · ${order.courier_phone}` : ""}
+            </p>
+          ) : null}
           {order.delivery_quartier ? (
             <p className="text-[0.95rem]">
               <strong>Livraison :</strong> {order.delivery_quartier}
@@ -144,12 +158,11 @@ function OrderPage() {
               <strong>Créneau :</strong> {order.scheduled_for}
             </p>
           ) : null}
-          {order.vendor_phone ? (
-            <a href={`tel:${order.vendor_phone}`} className="btn btn-outline w-full text-[0.9rem]">
-              <i className="fa-solid fa-phone" aria-hidden="true" />
-              Appeler le professionnel
-            </a>
-          ) : null}
+          <p className="aide">
+            <i className="fa-solid fa-comment-dots mr-[var(--s2)]" aria-hidden="true" />
+            Les coordonnées du professionnel ne sont pas publiées : écrivez-lui dans la conversation
+            ci-contre.
+          </p>
           <Link to="/vendeurs" className="btn btn-quiet w-full text-[0.9rem]">
             Continuer mes achats
           </Link>

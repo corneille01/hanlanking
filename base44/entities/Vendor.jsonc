@@ -30,13 +30,21 @@
       "type": "string",
       "title": "Rep\u00e8re d'acc\u00e8s"
     },
+    "latitude": {
+      "type": "number",
+      "title": "Latitude"
+    },
+    "longitude": {
+      "type": "number",
+      "title": "Longitude"
+    },
     "phone": {
       "type": "string",
-      "title": "T\u00e9l\u00e9phone public"
+      "title": "T\u00e9l\u00e9phone (usage interne, jamais publi\u00e9)"
     },
     "whatsapp": {
       "type": "string",
-      "title": "WhatsApp"
+      "title": "WhatsApp (usage interne)"
     },
     "hours": {
       "type": "string",
@@ -92,12 +100,12 @@
     },
     "offers_delivery": {
       "type": "boolean",
-      "title": "Livraison",
+      "title": "Remise au livreur du client",
       "default": false
     },
     "delivery_zones": {
       "type": "string",
-      "title": "Zones de livraison confirm\u00e9es"
+      "title": "Zones desservies par les livreurs"
     },
     "min_order_xof": {
       "type": "number",
