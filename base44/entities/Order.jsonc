@@ -1,0 +1,226 @@
+{
+  "name": "Order",
+  "type": "object",
+  "properties": {
+    "reference": {
+      "type": "string",
+      "title": "R\u00e9f\u00e9rence"
+    },
+    "access_code": {
+      "type": "string",
+      "title": "Code de suivi"
+    },
+    "vendor_id": {
+      "type": "string",
+      "title": "Professionnel"
+    },
+    "vendor_name": {
+      "type": "string",
+      "title": "Nom du professionnel"
+    },
+    "vendor_phone": {
+      "type": "string",
+      "title": "T\u00e9l\u00e9phone du professionnel"
+    },
+    "mode": {
+      "type": "string",
+      "title": "Mode de r\u00e9ception",
+      "enum": [
+        "retrait",
+        "livraison"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "title": "Statut",
+      "enum": [
+        "en_attente",
+        "acceptee",
+        "en_preparation",
+        "prete",
+        "remise",
+        "annulee"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "blue",
+        "green",
+        "green",
+        "red"
+      ],
+      "default": "en_attente"
+    },
+    "payment_method": {
+      "type": "string",
+      "title": "Moyen de paiement",
+      "enum": [
+        "au_retrait",
+        "a_la_livraison"
+      ],
+      "enumColors": [
+        "gray",
+        "gray"
+      ],
+      "default": "au_retrait"
+    },
+    "payment_status": {
+      "type": "string",
+      "title": "\u00c9tat du paiement",
+      "enum": [
+        "a_regler",
+        "regle"
+      ],
+      "enumColors": [
+        "yellow",
+        "green"
+      ],
+      "default": "a_regler"
+    },
+    "customer_name": {
+      "type": "string",
+      "title": "Nom du client"
+    },
+    "customer_phone": {
+      "type": "string",
+      "title": "T\u00e9l\u00e9phone du client"
+    },
+    "customer_email": {
+      "type": "string",
+      "title": "Compte client"
+    },
+    "customer_user_id": {
+      "type": "string",
+      "title": "Identifiant du compte client"
+    },
+    "customer_note": {
+      "type": "string",
+      "title": "Pr\u00e9cision du client"
+    },
+    "pickup_contact": {
+      "type": "string",
+      "title": "Personne qui retire"
+    },
+    "delivery_quartier": {
+      "type": "string",
+      "title": "Quartier de livraison"
+    },
+    "delivery_landmark": {
+      "type": "string",
+      "title": "Rep\u00e8re de livraison"
+    },
+    "scheduled_for": {
+      "type": "string",
+      "title": "Cr\u00e9neau souhait\u00e9"
+    },
+    "items": {
+      "type": "array",
+      "title": "Articles",
+      "items": {
+        "type": "object",
+        "properties": {
+          "product_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "image_url": {
+            "type": "string"
+          },
+          "contains_pork": {
+            "type": "boolean"
+          },
+          "qty": {
+            "type": "number"
+          },
+          "unit_price_xof": {
+            "type": "number"
+          },
+          "line_total_xof": {
+            "type": "number"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "price_xof": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "subtotal_xof": {
+      "type": "number",
+      "title": "Sous-total (FCFA)"
+    },
+    "delivery_fee_xof": {
+      "type": "number",
+      "title": "Frais de livraison (FCFA)"
+    },
+    "delivery_fee_pending": {
+      "type": "boolean",
+      "title": "Frais de livraison \u00e0 confirmer",
+      "default": false
+    },
+    "total_xof": {
+      "type": "number",
+      "title": "Total (FCFA)"
+    },
+    "pickup_code": {
+      "type": "string",
+      "title": "Code de retrait"
+    }
+  },
+  "required": [
+    "reference",
+    "vendor_id",
+    "mode",
+    "status",
+    "customer_name",
+    "customer_phone"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.customer_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

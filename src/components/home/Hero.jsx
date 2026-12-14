@@ -1,0 +1,88 @@
+import { useState } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Image } from "@/components/ui/image";
+import { FourneePill } from "@/components/FourneePill";
+
+export function Hero() {
+  const [query, setQuery] = useState("");
+  const navigate = useNavigate();
+
+  function search(event) {
+    event.preventDefault();
+    navigate({ to: "/vendeurs", search: { q: query.trim() || undefined } });
+  }
+
+  return (
+    <section className="border-b border-[var(--filet)]">
+      <div className="u-container grid items-center gap-[var(--s6)] py-[var(--s7)] lg:grid-cols-[1.02fr_1fr] lg:gap-[var(--s7)] lg:py-[var(--s8)]">
+        <div>
+          <p className="flex items-center gap-[var(--s2)] text-[0.9rem] font-bold text-[var(--gris)]">
+            <span className="inline-block h-[8px] w-[8px] bg-braise" aria-hidden="true" />
+            Porto-Novo et communes voisines
+          </p>
+          <h1 className="equilibre mt-[var(--s3)] font-titre text-[clamp(2.1rem,5.4vw,3.6rem)] leading-[1.06]">
+            Le hanlan, la braise qui rassemble Porto-Novo.
+          </h1>
+          <p className="mesure mt-[var(--s4)] text-[1.05rem] text-[var(--gris)]">
+            Trouvez les professionnels du porc grillé, composez votre portion avec leurs
+            accompagnements, puis choisissez le retrait sur place ou la livraison.
+          </p>
+
+          <form onSubmit={search} className="mt-[var(--s5)] flex flex-col gap-[var(--s2)] sm:flex-row">
+            <div className="relative flex-1">
+              <i
+                className="fa-solid fa-magnifying-glass absolute left-[var(--s4)] top-1/2 -translate-y-1/2 text-[var(--gris)]"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                className="field pl-[44px]"
+                placeholder="Nom, métier, commune ou quartier"
+                aria-label="Rechercher un professionnel"
+              />
+            </div>
+            <button type="submit" className="btn btn-primary">
+              Rechercher
+            </button>
+          </form>
+
+          <ul className="mt-[var(--s4)] flex flex-wrap gap-x-[var(--s5)] gap-y-[var(--s2)] text-[0.9rem] text-[var(--gris)]">
+            <li className="flex items-center gap-[var(--s2)]">
+              <i className="fa-solid fa-store text-[var(--kpete)]" aria-hidden="true" />
+              Retrait avec code unique
+            </li>
+            <li className="flex items-center gap-[var(--s2)]">
+              <i className="fa-solid fa-truck text-[var(--kpete)]" aria-hidden="true" />
+              Livraison dans les zones confirmées
+            </li>
+          </ul>
+        </div>
+
+        <div className="relative">
+          <div className="aspect-[4/3] overflow-hidden bg-[var(--cendre-2)] lg:aspect-[5/4]">
+            <Image
+              src="https://media.base44.com/images/public/6b1f47313396fd1eadc954e3/e3a64571fcb9bcb4d79b61e55c7f99eb_generated_image.png"
+              alt="Pièces de porc marinées sur un grill à braises, fumée et lumière chaude"
+              fittingType="fill"
+              className="h-full w-full object-cover"
+            />
+          </div>
+          <div className="absolute bottom-[var(--s4)] left-[var(--s4)]">
+            <FourneePill since="mise à jour il y a 12 min" onImage />
+          </div>
+        </div>
+      </div>
+      <div className="u-container pb-[var(--s5)]">
+        <Link
+          to="/vendeurs"
+          className="inline-flex items-center gap-[var(--s2)] text-[0.95rem] font-bold text-[var(--lagune)] underline underline-offset-4"
+        >
+          Voir tous les professionnels
+          <i className="fa-solid fa-arrow-right text-[0.75em]" aria-hidden="true" />
+        </Link>
+      </div>
+    </section>
+  );
+}

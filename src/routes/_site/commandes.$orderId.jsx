@@ -1,0 +1,164 @@
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { getOrder } from "@/lib/server-fns";
+import { formatXof } from "@/lib/format";
+import { ORDER_FLOW, ORDER_STATUS } from "@/lib/order-status";
+import { StatusBadge } from "@/components/StatusBadge";
+
+export const Route = createFileRoute("/_site/commandes/$orderId")({
+  validateSearch: (search) => ({
+    code: typeof search.code === "string" && search.code ? search.code : undefined,
+  }),
+  loaderDeps: ({ search }) => ({ code: search.code }),
+  loader: async ({ params, deps }) => {
+    const order = await getOrder({ data: { id: params.orderId, code: deps.code } });
+    if (!order) throw notFound();
+    return order;
+  },
+  head: () => ({ meta: [{ title: "Suivi de commande — HANLAN BÉNIN" }] }),
+  component: OrderPage,
+});
+
+function OrderPage() {
+  const order = Route.useLoaderData();
+  const status = ORDER_STATUS[order.status] || ORDER_STATUS.en_attente;
+  const currentStep = ORDER_FLOW.indexOf(order.status);
+
+  return (
+    <div className="u-container py-[var(--s6)]">
+      <p className="text-[0.9rem] text-[var(--gris)]">Commande {order.reference}</p>
+      <h1 className="mt-[var(--s2)] font-titre text-[clamp(1.8rem,4vw,2.4rem)]">
+        {order.status === "remise" ? "Commande remise" : "Commande enregistrée"}
+      </h1>
+      <div className="mt-[var(--s3)] flex flex-wrap items-center gap-[var(--s3)]">
+        <StatusBadge label={status.label} color={status.color} />
+        <span className="text-[0.9rem] text-[var(--gris)]">
+          {order.mode === "retrait" ? "Retrait sur place" : "Livraison"} · {order.vendor_name}
+        </span>
+      </div>
+
+      <div className="mt-[var(--s5)] grid gap-[var(--s5)] lg:grid-cols-[1.4fr_1fr] lg:items-start">
+        <div className="space-y-[var(--s4)]">
+          <section className="card p-[var(--s4)]">
+            <h2 className="font-titre text-[1.15rem]">Votre code de retrait</h2>
+            <p className="mt-[var(--s2)] font-mono text-[2rem] font-bold tracking-[0.2em]">
+              {order.pickup_code}
+            </p>
+            <p className="aide mt-[var(--s2)]">
+              Code à usage unique. Il peut être présenté par vous, par un proche ou par le livreur
+              que vous avez choisi. Ne le partagez qu'avec la personne qui retire.
+            </p>
+          </section>
+
+          <section className="card p-[var(--s4)]">
+            <h2 className="font-titre text-[1.15rem]">Où en est la commande</h2>
+            <ol className="mt-[var(--s3)] space-y-[var(--s2)]">
+              {ORDER_FLOW.map((step, index) => {
+                const reached = currentStep >= index && order.status !== "annulee";
+                return (
+                  <li key={step} className="flex items-center gap-[var(--s3)]">
+                    <span
+                      className="inline-flex h-[24px] w-[24px] items-center justify-center border text-[0.75rem] font-bold"
+                      style={{
+                        borderColor: reached ? "var(--piment)" : "var(--filet)",
+                        color: reached ? "var(--piment)" : "var(--gris)",
+                      }}
+                      aria-hidden="true"
+                    >
+                      {reached ? <i className="fa-solid fa-check" /> : index + 1}
+                    </span>
+                    <span style={{ color: reached ? "var(--charbon)" : "var(--gris)" }}>
+                      {ORDER_STATUS[step].label}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+            {order.status === "annulee" ? (
+              <p className="mt-[var(--s3)] text-[0.9rem] text-[var(--erreur)]">
+                <i className="fa-solid fa-circle-exclamation mr-[var(--s2)]" aria-hidden="true" />
+                Cette commande a été annulée. Contactez le professionnel pour toute question.
+              </p>
+            ) : null}
+          </section>
+
+          <section className="card p-[var(--s4)]">
+            <h2 className="font-titre text-[1.15rem]">Détail</h2>
+            <ul className="mt-[var(--s3)] space-y-[var(--s2)] text-[0.95rem]">
+              {(order.items || []).map((item, index) => (
+                <li key={`${item.product_id}-${index}`} className="flex justify-between gap-[var(--s3)]">
+                  <span>
+                    {item.qty} × {item.name}
+                    {item.options?.length ? (
+                      <span className="block text-[0.8rem] text-[var(--gris)]">
+                        {item.options.map((option) => option.name).join(" · ")}
+                      </span>
+                    ) : null}
+                  </span>
+                  <span className="whitespace-nowrap font-bold">{formatXof(item.line_total_xof)}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-[var(--s3)] space-y-[var(--s2)] border-t border-[var(--filet)] pt-[var(--s3)] text-[0.95rem]">
+              <div className="flex justify-between">
+                <span className="text-[var(--gris)]">Sous-total</span>
+                <span className="font-bold">{formatXof(order.subtotal_xof)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[var(--gris)]">Frais de livraison</span>
+                <span className="text-[var(--gris)]">
+                  {order.delivery_fee_pending ? "À confirmer avec le professionnel" : formatXof(order.delivery_fee_xof)}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="font-bold">Total</span>
+                <span className="font-bold">{formatXof(order.total_xof)}</span>
+              </div>
+              <p className="aide">
+                Paiement {order.payment_method === "au_retrait" ? "au retrait" : "à la livraison"}.
+                Aucun paiement en ligne n'a été effectué.
+              </p>
+            </div>
+          </section>
+        </div>
+
+        <aside className="card space-y-[var(--s3)] p-[var(--s4)]">
+          <h2 className="font-titre text-[1.15rem]">Informations pratiques</h2>
+          <p className="text-[0.95rem]">
+            <strong>Client :</strong> {order.customer_name}
+            <br />
+            <strong>Téléphone :</strong> {order.customer_phone}
+          </p>
+          {order.pickup_contact ? (
+            <p className="text-[0.95rem]">
+              <strong>Retiré par :</strong> {order.pickup_contact}
+            </p>
+          ) : null}
+          {order.delivery_quartier ? (
+            <p className="text-[0.95rem]">
+              <strong>Livraison :</strong> {order.delivery_quartier}
+              {order.delivery_landmark ? ` — ${order.delivery_landmark}` : ""}
+            </p>
+          ) : null}
+          {order.scheduled_for ? (
+            <p className="text-[0.95rem]">
+              <strong>Créneau :</strong> {order.scheduled_for}
+            </p>
+          ) : null}
+          {order.vendor_phone ? (
+            <a href={`tel:${order.vendor_phone}`} className="btn btn-outline w-full text-[0.9rem]">
+              <i className="fa-solid fa-phone" aria-hidden="true" />
+              Appeler le professionnel
+            </a>
+          ) : null}
+          <Link to="/vendeurs" className="btn btn-quiet w-full text-[0.9rem]">
+            Continuer mes achats
+          </Link>
+          <p className="aide">
+            Conservez cette page ou son adresse pour suivre la commande. Le code de suivi y est
+            rattaché.
+          </p>
+        </aside>
+      </div>
+    </div>
+  );
+}

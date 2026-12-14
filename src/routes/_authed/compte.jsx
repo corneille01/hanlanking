@@ -1,0 +1,82 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { listMyOrders } from "@/lib/server-fns";
+import { formatXof } from "@/lib/format";
+import { ORDER_STATUS } from "@/lib/order-status";
+import { StatusBadge } from "@/components/StatusBadge";
+import { EmptyState } from "@/components/EmptyState";
+
+export const Route = createFileRoute("/_authed/compte")({
+  loader: () => listMyOrders(),
+  head: () => ({ meta: [{ title: "Mon compte — HANLAN BÉNIN" }] }),
+  component: AccountPage,
+});
+
+function AccountPage() {
+  const { orders } = Route.useLoaderData();
+  const { user } = Route.useRouteContext();
+
+  return (
+    <div className="mx-auto w-full max-w-[900px] px-[var(--s4)] py-[var(--s6)]">
+      <h1 className="font-titre text-[clamp(1.7rem,4vw,2.3rem)]">Mon compte</h1>
+      <p className="mt-[var(--s2)] text-[var(--gris)]">{user?.email}</p>
+
+      <div className="mt-[var(--s5)] flex flex-wrap gap-[var(--s2)]">
+        <Link to="/" className="btn btn-outline text-[0.9rem]">
+          Retour à l'accueil
+        </Link>
+        <Link to="/pro" className="btn btn-primary text-[0.9rem]">
+          Espace professionnel
+        </Link>
+        {user?.role === "admin" ? (
+          <Link to="/admin" className="btn btn-outline text-[0.9rem]">
+            Administration
+          </Link>
+        ) : null}
+      </div>
+
+      <h2 className="mt-[var(--s7)] font-titre text-[1.4rem]">Mes commandes</h2>
+      {orders.length ? (
+        <ul className="mt-[var(--s4)] divide-y divide-[var(--filet)] border-y border-[var(--filet)]">
+          {orders.map((order) => {
+            const status = ORDER_STATUS[order.status] || ORDER_STATUS.en_attente;
+            return (
+              <li key={order.id} className="flex flex-wrap items-center justify-between gap-[var(--s3)] py-[var(--s4)]">
+                <div>
+                  <p className="font-bold">
+                    {order.reference} · {order.vendor_name}
+                  </p>
+                  <p className="text-[0.9rem] text-[var(--gris)]">
+                    {order.mode === "retrait" ? "Retrait" : "Livraison"} · {formatXof(order.total_xof)}
+                  </p>
+                </div>
+                <div className="flex items-center gap-[var(--s3)]">
+                  <StatusBadge label={status.label} color={status.color} />
+                  <Link
+                    to="/commandes/$orderId"
+                    params={{ orderId: order.id }}
+                    search={{ code: order.access_code }}
+                    className="btn btn-outline h-[40px] px-[var(--s3)] text-[0.85rem]"
+                  >
+                    Suivre
+                  </Link>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <div className="mt-[var(--s4)]">
+          <EmptyState
+            title="Aucune commande pour le moment"
+            text="Vos commandes passées avec ce compte apparaîtront ici."
+            action={
+              <Link to="/vendeurs" className="btn btn-primary">
+                Découvrir les professionnels
+              </Link>
+            }
+          />
+        </div>
+      )}
+    </div>
+  );
+}

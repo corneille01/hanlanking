@@ -1,0 +1,61 @@
+{
+  "name": "ProductOption",
+  "type": "object",
+  "properties": {
+    "vendor_id": {
+      "type": "string",
+      "title": "Professionnel"
+    },
+    "product_id": {
+      "type": "string",
+      "title": "Article"
+    },
+    "name": {
+      "type": "string",
+      "title": "Option"
+    },
+    "price_xof": {
+      "type": "number",
+      "title": "Suppl\u00e9ment (FCFA)",
+      "default": 0
+    },
+    "group": {
+      "type": "string",
+      "title": "Famille",
+      "enum": [
+        "accompagnement",
+        "sauce",
+        "supplement"
+      ],
+      "enumColors": [
+        "yellow",
+        "red",
+        "blue"
+      ],
+      "default": "accompagnement"
+    }
+  },
+  "required": [
+    "vendor_id",
+    "product_id",
+    "name"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

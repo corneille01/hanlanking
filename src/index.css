@@ -2,91 +2,360 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.9%;
-    --primary: 0 0% 9%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 45.1%;
-    --accent: 0 0% 96.1%;
-    --accent-foreground: 0 0% 9%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 0 0% 3.9%;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
-    --radius: 0.5rem;
-    --font-heading: ui-sans-serif, system-ui, sans-serif;
-    --font-body: ui-sans-serif, system-ui, sans-serif;
-    --font-display: ui-sans-serif, system-ui, sans-serif;
-    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
-  }
+/* ---------------------------------------------------------------------------
+   HANLAN — jetons de design. Aucune valeur de couleur, de rayon ou de taille
+   ne doit être écrite en dur dans un composant : tout passe par ces variables.
+   --------------------------------------------------------------------------- */
+:root {
+  /* Couleurs */
+  --kpete: #6b1624;
+  --cendre: #edefea;
+  --cendre-2: #dfe3dc;
+  --charbon: #1d1f1e;
+  --piment: #1a6f37;
+  --gari: #e6b422;
+  --lagune: #0b5c7d;
+  --braise: #e2501f;
+  --trait: #6b736d;
+  --gris: #555b57;
+  --erreur: #9e1b1b;
+  --blanc: #ffffff;
 
-  .dark {
-    --background: 0 0% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 0 0% 83.1%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+  /* Surfaces et filets */
+  --surface: #ffffff;
+  --filet: rgba(107, 115, 109, 0.26);
+  --voile: rgba(29, 31, 30, 0.58);
+  --sur-kpete: #ffffff;
+  --sur-gari: #1d1f1e;
+
+  /* Forme : un seul rayon, sans exception de composant */
+  --radius: 2px;
+
+  /* Typographie */
+  --font-titre: "Bitter", "Noto Serif", Georgia, serif;
+  --font-texte: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", "Noto Sans",
+    system-ui, sans-serif;
+  --fs-base: 1.125rem;
+  --ratio: 1.25;
+  --lh-texte: 1.6;
+  --mesure: 68ch;
+
+  /* Espacement : base 4px */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+
+  /* Interaction */
+  --cible-min: 48px;
+  --focus: 3px solid var(--lagune);
+  --focus-offset: 2px;
+
+  /* Jetons des composants d'interface (HSL) */
+  --background: 60 13% 93%;
+  --foreground: 150 8% 12%;
+  --card: 0 0% 100%;
+  --card-foreground: 150 8% 12%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 150 8% 12%;
+  --primary: 350 66% 25%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 94 11% 88%;
+  --secondary-foreground: 150 8% 12%;
+  --muted: 94 11% 88%;
+  --muted-foreground: 135 4% 34%;
+  --accent: 94 11% 88%;
+  --accent-foreground: 150 8% 12%;
+  --destructive: 0 71% 36%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 135 4% 78%;
+  --input: 135 4% 44%;
+  --ring: 197 84% 27%;
+  --chart-1: 350 66% 25%;
+  --chart-2: 45 80% 52%;
+  --chart-3: 197 84% 27%;
+  --chart-4: 140 62% 27%;
+  --chart-5: 15 77% 50%;
+  --sidebar-background: 60 13% 93%;
+  --sidebar-foreground: 150 8% 12%;
+  --sidebar-primary: 350 66% 25%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 94 11% 88%;
+  --sidebar-accent-foreground: 150 8% 12%;
+  --sidebar-border: 135 4% 78%;
+  --sidebar-ring: 197 84% 27%;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cendre: #161817;
+    --cendre-2: #232625;
+    --charbon: #edefea;
+    --kpete: #e9a8b0;
+    --piment: #7fd39a;
+    --gari: #f0c84b;
+    --lagune: #7cc4e3;
+    --trait: #8e968f;
+    --gris: #b7bdb8;
+    --erreur: #f2a3a3;
+    --surface: #1b1e1c;
+    --filet: rgba(142, 150, 143, 0.3);
+    --voile: rgba(0, 0, 0, 0.62);
+    --sur-kpete: #161817;
+
+    --background: 150 5% 9%;
+    --foreground: 60 13% 93%;
+    --card: 150 4% 13%;
+    --card-foreground: 60 13% 93%;
+    --popover: 150 4% 13%;
+    --popover-foreground: 60 13% 93%;
+    --primary: 351 60% 79%;
+    --primary-foreground: 150 8% 12%;
+    --secondary: 150 4% 16%;
+    --secondary-foreground: 60 13% 93%;
+    --muted: 150 4% 16%;
+    --muted-foreground: 120 3% 73%;
+    --accent: 150 4% 16%;
+    --accent-foreground: 60 13% 93%;
+    --destructive: 0 70% 79%;
+    --destructive-foreground: 150 8% 12%;
+    --border: 150 4% 26%;
+    --input: 150 4% 34%;
+    --ring: 197 84% 60%;
   }
 }
 
-
-
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
+    border-radius: var(--radius);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
   }
 
   body {
-    @apply bg-background text-foreground font-body;
+    background: var(--cendre);
+    color: var(--charbon);
+    font-family: var(--font-texte);
+    font-size: var(--fs-base);
+    line-height: var(--lh-texte);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-titre);
+    font-weight: 800;
+    line-height: 1.14;
+    letter-spacing: -0.015em;
+    text-transform: none;
+  }
+
+  :focus-visible {
+    outline: var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  button,
+  [role="button"],
+  a.btn,
+  input,
+  select,
+  textarea {
+    min-height: var(--cible-min);
+  }
+
+  ::selection {
+    background: var(--gari);
+    color: var(--sur-gari);
+  }
+}
+
+@layer components {
+  .u-container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: var(--s4);
+  }
+
+  @media (min-width: 768px) {
+    .u-container {
+      padding-inline: var(--s6);
+    }
+  }
+
+  .u-section {
+    padding-block: var(--s7);
+  }
+
+  @media (min-width: 768px) {
+    .u-section {
+      padding-block: var(--s8);
+    }
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s2);
+    min-height: var(--cible-min);
+    padding: 0 var(--s5);
+    border: 1px solid transparent;
+    font-family: var(--font-texte);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease,
+      border-color 0.18s ease;
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--kpete);
+    color: var(--sur-kpete);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--kpete) 84%, var(--charbon));
+  }
+
+  .btn-gari {
+    background: var(--gari);
+    color: var(--sur-gari);
+  }
+
+  .btn-gari:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--gari) 86%, var(--charbon));
+  }
+
+  .btn-outline {
+    background: transparent;
+    border-color: var(--trait);
+    color: var(--charbon);
+  }
+
+  .btn-outline:hover:not(:disabled) {
+    background: var(--cendre-2);
+  }
+
+  .btn-quiet {
+    background: transparent;
+    color: var(--charbon);
+  }
+
+  .btn-quiet:hover:not(:disabled) {
+    background: var(--cendre-2);
+  }
+
+  .btn-danger {
+    background: transparent;
+    border-color: var(--erreur);
+    color: var(--erreur);
+  }
+
+  .field {
+    width: 100%;
+    min-height: var(--cible-min);
+    padding: 0 var(--s3);
+    border: 1px solid var(--trait);
+    background: var(--surface);
+    color: var(--charbon);
+    font-family: var(--font-texte);
+    font-size: 1rem;
+  }
+
+  textarea.field {
+    min-height: 120px;
+    padding: var(--s3);
+    line-height: var(--lh-texte);
+  }
+
+  .field::placeholder {
+    color: var(--gris);
+  }
+
+  .label {
+    display: block;
+    margin-bottom: var(--s2);
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  .aide {
+    font-size: 0.9rem;
+    color: var(--gris);
+  }
+
+  .card {
+    border: 1px solid var(--filet);
+    background: var(--surface);
+  }
+
+  .lien {
+    color: var(--lagune);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .lien:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .braise {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: var(--braise);
+    animation: braise 2.6s ease-in-out infinite;
+  }
+
+  @keyframes braise {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.4;
+      transform: scale(0.82);
+    }
+  }
+}
+
+@layer utilities {
+  .mesure {
+    max-width: var(--mesure);
+  }
+
+  .equilibre {
+    text-wrap: balance;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  html {
+    scroll-behavior: auto;
   }
 }

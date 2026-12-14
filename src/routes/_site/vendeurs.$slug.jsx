@@ -1,0 +1,219 @@
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { Image } from "@/components/ui/image";
+import { getVendor } from "@/lib/server-fns";
+import { formatXof, formatHeure } from "@/lib/format";
+import { OpenTag } from "@/components/OpenTag";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
+import { FourneePill } from "@/components/FourneePill";
+import { OptionPicker } from "@/components/vendors/OptionPicker";
+import { ReportDialog } from "@/components/vendors/ReportDialog";
+
+export const Route = createFileRoute("/_site/vendeurs/$slug")({
+  loader: async ({ params }) => {
+    const data = await getVendor({ data: { slug: params.slug } });
+    if (!data) throw notFound();
+    return data;
+  },
+  head: ({ loaderData }) => ({
+    meta: [
+      {
+        title: loaderData
+          ? `${loaderData.vendor.name} — HANLAN BÉNIN`
+          : "Fiche professionnel — HANLAN BÉNIN",
+      },
+      {
+        name: "description",
+        content: loaderData
+          ? `${loaderData.vendor.name}, ${loaderData.vendor.commune}. ${loaderData.vendor.tagline || ""}`
+          : "Fiche professionnel du hanlan.",
+      },
+    ],
+  }),
+  component: VendorPage,
+});
+
+function VendorPage() {
+  const { vendor, products, options } = Route.useLoaderData();
+  const fournee = formatHeure(vendor.fournee_at);
+
+  return (
+    <div className="u-container py-[var(--s6)]">
+      <nav aria-label="Fil d'Ariane" className="text-[0.9rem] text-[var(--gris)]">
+        <Link to="/" className="hover:underline">
+          Accueil
+        </Link>
+        <span aria-hidden="true"> / </span>
+        <Link to="/vendeurs" className="hover:underline">
+          Annuaire
+        </Link>
+        <span aria-hidden="true"> / </span>
+        <span>{vendor.name}</span>
+      </nav>
+
+      <div className="mt-[var(--s4)] grid gap-[var(--s5)] lg:grid-cols-[1.1fr_1fr] lg:items-start">
+        <div className="aspect-[4/3] overflow-hidden bg-[var(--cendre-2)]">
+          <Image
+            src={vendor.image_url}
+            alt={vendor.image_alt || vendor.name}
+            fittingType="fill"
+            className="h-full w-full object-cover"
+          />
+        </div>
+
+        <div>
+          <div className="flex flex-wrap items-center gap-[var(--s3)]">
+            <OpenTag open={vendor.is_open} />
+            {vendor.verified ? <VerifiedBadge /> : null}
+            {vendor.is_demo ? (
+              <span className="bg-[var(--gari)] px-[var(--s2)] py-[2px] text-[0.75rem] font-bold text-[var(--sur-gari)]">
+                Fiche de démonstration
+              </span>
+            ) : null}
+          </div>
+
+          <h1 className="mt-[var(--s3)] font-titre text-[clamp(1.8rem,4vw,2.6rem)]">{vendor.name}</h1>
+          <p className="mt-[var(--s2)] text-[var(--gris)]">
+            {vendor.commune}
+            {vendor.quartier ? ` · ${vendor.quartier}` : ""}
+            {vendor.landmark ? ` · ${vendor.landmark}` : ""}
+          </p>
+
+          {vendor.is_open && fournee ? (
+            <div className="mt-[var(--s3)]">
+              <FourneePill since={`mise à jour à ${fournee}`} />
+            </div>
+          ) : null}
+
+          <p className="mesure mt-[var(--s4)]">{vendor.description}</p>
+
+          <dl className="mt-[var(--s5)] grid gap-[var(--s3)] border-t border-[var(--filet)] pt-[var(--s4)] text-[0.95rem] sm:grid-cols-2">
+            <div>
+              <dt className="font-bold">Horaires déclarés</dt>
+              <dd className="text-[var(--gris)]">{vendor.hours || "Non renseignés"}</dd>
+            </div>
+            <div>
+              <dt className="font-bold">Jours de fermeture</dt>
+              <dd className="text-[var(--gris)]">{vendor.closed_days || "Non renseignés"}</dd>
+            </div>
+            <div>
+              <dt className="font-bold">Modes de réception</dt>
+              <dd className="text-[var(--gris)]">
+                {[
+                  vendor.offers_pickup ? "Retrait sur place" : null,
+                  vendor.offers_delivery ? "Livraison" : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ") || "À confirmer"}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-bold">Téléphone</dt>
+              <dd className="text-[var(--gris)]">
+                {vendor.phone ? (
+                  <a href={`tel:${vendor.phone}`} className="lien">
+                    {vendor.phone}
+                  </a>
+                ) : (
+                  "Non publié"
+                )}
+              </dd>
+            </div>
+            {vendor.offers_delivery ? (
+              <div className="sm:col-span-2">
+                <dt className="font-bold">Zones de livraison confirmées</dt>
+                <dd className="text-[var(--gris)]">
+                  {vendor.delivery_zones || "À confirmer avec le professionnel"}
+                </dd>
+              </div>
+            ) : null}
+          </dl>
+
+          {vendor.accessibility?.length ? (
+            <div className="mt-[var(--s4)] border border-[var(--filet)] p-[var(--s3)]">
+              <h2 className="font-titre text-[1rem]">Accessibilité du lieu — déclarée par le vendeur</h2>
+              <ul className="mt-[var(--s2)] flex flex-wrap gap-x-[var(--s4)] gap-y-[var(--s1)] text-[0.9rem] text-[var(--gris)]">
+                {vendor.accessibility.map((item) => (
+                  <li key={item} className="flex items-center gap-[var(--s2)]">
+                    <i className="fa-solid fa-check text-[var(--piment)]" aria-hidden="true" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          <div className="mt-[var(--s4)] flex flex-wrap gap-[var(--s2)]">
+            {vendor.phone ? (
+              <a href={`tel:${vendor.phone}`} className="btn btn-outline text-[0.9rem]">
+                <i className="fa-solid fa-phone" aria-hidden="true" />
+                Appeler
+              </a>
+            ) : null}
+            <ReportDialog vendor={vendor} />
+          </div>
+
+          <p className="aide mt-[var(--s4)]">
+            {vendor.verified
+              ? "Profil vérifié : identité, activité, adresse et téléphone contrôlés. Ce badge ne remplace pas un contrôle sanitaire."
+              : "Profil référencé : informations déclarées par le professionnel, non encore contrôlées par l'équipe."}
+          </p>
+        </div>
+      </div>
+
+      <section className="mt-[var(--s7)]" aria-labelledby="carte-titre">
+        <h2 id="carte-titre" className="font-titre text-[1.5rem]">
+          La carte
+        </h2>
+        <p className="mt-[var(--s2)] text-[var(--gris)]">
+          Tous les articles contiennent du porc sauf mention contraire. Les accompagnements et
+          sauces sont déclarés par le professionnel.
+        </p>
+
+        {products.length ? (
+          <div className="mt-[var(--s5)] grid gap-[var(--s4)] sm:grid-cols-2 lg:grid-cols-3">
+            {products.map((product) => {
+              const productOptions = options.filter((option) => option.product_id === product.id);
+              return (
+                <article key={product.id} className="card flex flex-col">
+                  <div className="aspect-[4/3] overflow-hidden bg-[var(--cendre-2)]">
+                    <Image
+                      src={product.image_url}
+                      alt={product.image_alt || product.name}
+                      fittingType="fill"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="flex flex-1 flex-col p-[var(--s4)]">
+                    <h3 className="font-titre text-[1.1rem]">{product.name}</h3>
+                    <p className="mt-[var(--s1)] text-[0.9rem] text-[var(--gris)]">
+                      {product.description}
+                    </p>
+                    <p className="mt-[var(--s3)] font-bold">{formatXof(product.price_xof)}</p>
+                    {product.contains_pork ? (
+                      <p className="mt-[var(--s1)] text-[0.8rem] font-bold text-[var(--kpete)]">
+                        Contient du porc
+                      </p>
+                    ) : null}
+                    <div className="mt-auto pt-[var(--s4)]">
+                      {product.is_available === false ? (
+                        <p className="border border-[var(--filet)] p-[var(--s2)] text-center text-[0.9rem] text-[var(--gris)]">
+                          Indisponible aujourd'hui
+                        </p>
+                      ) : (
+                        <OptionPicker product={product} options={productOptions} vendor={vendor} />
+                      )}
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="mt-[var(--s4)] border border-[var(--filet)] p-[var(--s4)] text-[var(--gris)]">
+            La carte de ce professionnel n'est pas encore publiée.
+          </p>
+        )}
+      </section>
+    </div>
+  );
+}

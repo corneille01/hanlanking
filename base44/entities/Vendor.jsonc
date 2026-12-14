@@ -1,0 +1,200 @@
+{
+  "name": "Vendor",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "Nom public"
+    },
+    "slug": {
+      "type": "string",
+      "title": "Identifiant d'URL"
+    },
+    "tagline": {
+      "type": "string",
+      "title": "Accroche"
+    },
+    "description": {
+      "type": "string",
+      "title": "Pr\u00e9sentation"
+    },
+    "commune": {
+      "type": "string",
+      "title": "Commune"
+    },
+    "quartier": {
+      "type": "string",
+      "title": "Quartier"
+    },
+    "landmark": {
+      "type": "string",
+      "title": "Rep\u00e8re d'acc\u00e8s"
+    },
+    "phone": {
+      "type": "string",
+      "title": "T\u00e9l\u00e9phone public"
+    },
+    "whatsapp": {
+      "type": "string",
+      "title": "WhatsApp"
+    },
+    "hours": {
+      "type": "string",
+      "title": "Horaires d\u00e9clar\u00e9s"
+    },
+    "closed_days": {
+      "type": "string",
+      "title": "Jours de fermeture"
+    },
+    "is_open": {
+      "type": "boolean",
+      "title": "Prend des commandes",
+      "default": true
+    },
+    "fournee_at": {
+      "type": "string",
+      "title": "Derni\u00e8re fourn\u00e9e (date ISO)"
+    },
+    "status": {
+      "type": "string",
+      "title": "Statut de publication",
+      "enum": [
+        "brouillon",
+        "en_attente",
+        "publie",
+        "suspendu"
+      ],
+      "enumColors": [
+        "gray",
+        "yellow",
+        "green",
+        "red"
+      ],
+      "default": "en_attente"
+    },
+    "verified": {
+      "type": "boolean",
+      "title": "Profil v\u00e9rifi\u00e9",
+      "default": false
+    },
+    "verified_at": {
+      "type": "string",
+      "title": "Date de v\u00e9rification"
+    },
+    "verification_scope": {
+      "type": "string",
+      "title": "P\u00e9rim\u00e8tre v\u00e9rifi\u00e9"
+    },
+    "offers_pickup": {
+      "type": "boolean",
+      "title": "Retrait sur place",
+      "default": true
+    },
+    "offers_delivery": {
+      "type": "boolean",
+      "title": "Livraison",
+      "default": false
+    },
+    "delivery_zones": {
+      "type": "string",
+      "title": "Zones de livraison confirm\u00e9es"
+    },
+    "min_order_xof": {
+      "type": "number",
+      "title": "Minimum de commande (FCFA)"
+    },
+    "prep_minutes": {
+      "type": "number",
+      "title": "Temps de pr\u00e9paration (minutes)"
+    },
+    "easy_access": {
+      "type": "boolean",
+      "title": "Acc\u00e8s facile d\u00e9clar\u00e9",
+      "default": false
+    },
+    "accessibility": {
+      "type": "array",
+      "title": "Accessibilit\u00e9 d\u00e9clar\u00e9e",
+      "items": {
+        "type": "string"
+      }
+    },
+    "trades": {
+      "type": "array",
+      "title": "M\u00e9tiers",
+      "items": {
+        "type": "string"
+      }
+    },
+    "image_url": {
+      "type": "string",
+      "title": "Photo principale"
+    },
+    "image_alt": {
+      "type": "string",
+      "title": "Description de la photo"
+    },
+    "price_from_xof": {
+      "type": "number",
+      "title": "Prix d'entr\u00e9e (FCFA)"
+    },
+    "search_text": {
+      "type": "string",
+      "title": "Texte de recherche normalis\u00e9"
+    },
+    "owner_email": {
+      "type": "string",
+      "title": "Compte propri\u00e9taire"
+    },
+    "is_demo": {
+      "type": "boolean",
+      "title": "Fiche de d\u00e9monstration",
+      "default": false
+    }
+  },
+  "required": [
+    "name",
+    "slug",
+    "commune",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.status": "publie"
+        },
+        {
+          "data.owner_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "$or": [
+        {
+          "data.owner_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

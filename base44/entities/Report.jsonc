@@ -1,0 +1,84 @@
+{
+  "name": "Report",
+  "type": "object",
+  "properties": {
+    "vendor_id": {
+      "type": "string",
+      "title": "Professionnel"
+    },
+    "vendor_name": {
+      "type": "string",
+      "title": "Nom du professionnel"
+    },
+    "category": {
+      "type": "string",
+      "title": "Motif",
+      "enum": [
+        "donnee_erronee",
+        "etablissement_ferme",
+        "contenu_inapproprie",
+        "usurpation",
+        "autre"
+      ],
+      "enumColors": [
+        "yellow",
+        "gray",
+        "red",
+        "red",
+        "gray"
+      ],
+      "default": "donnee_erronee"
+    },
+    "message": {
+      "type": "string",
+      "title": "Message"
+    },
+    "contact": {
+      "type": "string",
+      "title": "Contact du d\u00e9clarant (facultatif)"
+    },
+    "status": {
+      "type": "string",
+      "title": "Traitement",
+      "enum": [
+        "nouveau",
+        "en_cours",
+        "traite"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "green"
+      ],
+      "default": "nouveau"
+    }
+  },
+  "required": [
+    "vendor_id",
+    "category",
+    "message",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
