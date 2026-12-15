@@ -1,0 +1,61 @@
+{
+  "name": "Lexicon",
+  "type": "object",
+  "properties": {
+    "term": {
+      "type": "string",
+      "title": "Terme"
+    },
+    "slug": {
+      "type": "string",
+      "title": "Identifiant d'URL"
+    },
+    "language": {
+      "type": "string",
+      "title": "Langue ou origine"
+    },
+    "meaning": {
+      "type": "string",
+      "title": "Signification en fran\u00e7ais"
+    },
+    "description": {
+      "type": "string",
+      "title": "Explication culinaire"
+    },
+    "image_url": {
+      "type": "string",
+      "title": "Illustration"
+    },
+    "image_alt": {
+      "type": "string",
+      "title": "Description de l'illustration"
+    },
+    "position": {
+      "type": "number",
+      "title": "Ordre d'affichage",
+      "default": 0
+    }
+  },
+  "required": [
+    "term",
+    "meaning"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

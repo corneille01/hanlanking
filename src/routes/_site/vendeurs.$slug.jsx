@@ -6,7 +6,9 @@ import { formatHeure } from "@/lib/format";
 import { OpenTag } from "@/components/OpenTag";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { FourneePill } from "@/components/FourneePill";
-import { MenuCard } from "@/components/vendors/MenuCard";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { StructuredData } from "@/components/StructuredData";
+import { MenuComposer } from "@/components/vendors/MenuComposer";
 import { ReportDialog } from "@/components/vendors/ReportDialog";
 
 const VendorMap = lazy(() => import("@/components/vendors/VendorMap"));
@@ -15,199 +17,241 @@ const MapFallback = () => (
   <div className="h-[300px] w-full border border-[var(--filet)] bg-[var(--cendre-2)]" />
 );
 
+const summaryOf = (vendor) =>
+  (vendor.tagline || vendor.description || "").replace(/\s+/g, " ").trim().slice(0, 155);
+
 export const Route = createFileRoute("/_site/vendeurs/$slug")({
   loader: async ({ params }) => {
     const data = await getVendor({ data: { slug: params.slug } });
     if (!data) throw notFound();
     return data;
   },
-  head: ({ loaderData }) => ({
-    meta: [
-      {
-        title: loaderData
-          ? `${loaderData.vendor.name} — HANLAN BÉNIN`
-          : "Fiche professionnel — HANLAN BÉNIN",
-      },
-      {
-        name: "description",
-        content: loaderData
-          ? `${loaderData.vendor.name}, ${loaderData.vendor.commune}. ${loaderData.vendor.tagline || ""}`
-          : "Fiche professionnel du hanlan.",
-      },
-    ],
-  }),
+  head: ({ loaderData }) => {
+    const vendor = loaderData?.vendor;
+    if (!vendor) {
+      return { meta: [{ title: "Professionnel du hanlan — HANLAN BÉNIN" }] };
+    }
+    const title = `${vendor.name} — hanlan à ${vendor.commune}`;
+    return {
+      meta: [
+        { title: `${title} — HANLAN BÉNIN` },
+        { name: "description", content: summaryOf(vendor) },
+        { property: "og:title", content: title },
+        { property: "og:description", content: summaryOf(vendor) },
+        { property: "og:type", content: "website" },
+        ...(vendor.image_url ? [{ property: "og:image", content: vendor.image_url }] : []),
+      ],
+      links: [{ rel: "canonical", href: `/vendeurs/${vendor.slug}` }],
+    };
+  },
   component: VendorPage,
 });
 
 function VendorPage() {
-  const { vendor, products, options } = Route.useLoaderData();
-  const fournee = formatHeure(vendor.fournee_at);
-  const hasCoords = vendor.latitude != null && vendor.longitude != null;
+  const { vendor, products, lexicon } = Route.useLoaderData();
+  const since = vendor.fournee_at ? formatHeure(vendor.fournee_at) : null;
+  const cover = vendor.cover_image_url || vendor.image_url;
+  const hasGeo = Boolean(vendor.latitude && vendor.longitude);
 
   return (
-    <div className="u-container py-[var(--s6)]">
-      <nav aria-label="Fil d'Ariane" className="text-[0.9rem] text-[var(--gris)]">
-        <Link to="/" className="hover:underline">
-          Accueil
-        </Link>
-        <span aria-hidden="true"> / </span>
-        <Link to="/vendeurs" className="hover:underline">
-          Annuaire
-        </Link>
-        <span aria-hidden="true"> / </span>
-        <span>{vendor.name}</span>
-      </nav>
+    <div className="u-container py-[var(--s5)] justifie">
+      <Breadcrumbs
+        items={[
+          { label: "Professionnels", to: "/vendeurs" },
+          {
+            label: vendor.commune,
+            to: "/vendeurs",
+            search: { commune: vendor.commune },
+          },
+          { label: vendor.name },
+        ]}
+      />
 
-      <div className="mt-[var(--s4)] grid gap-[var(--s5)] lg:grid-cols-[1.1fr_1fr] lg:items-start">
-        <div className="aspect-[4/3] overflow-hidden bg-[var(--cendre-2)]">
+      <header className="mt-[var(--s3)]">
+        <div className="relative aspect-[16/10] overflow-hidden bg-[var(--cendre-2)] sm:aspect-[21/9]">
           <Image
-            src={vendor.image_url}
+            src={cover}
             alt={vendor.image_alt || vendor.name}
             fittingType="fill"
             className="h-full w-full object-cover"
           />
-        </div>
-
-        <div>
-          <div className="flex flex-wrap items-center gap-[var(--s3)]">
-            <OpenTag open={vendor.is_open} />
-            {vendor.verified ? <VerifiedBadge /> : null}
-            {vendor.is_demo ? (
-              <span className="bg-[var(--gari)] px-[var(--s2)] py-[2px] text-[0.75rem] font-bold text-[var(--sur-gari)]">
-                Fiche de démonstration
-              </span>
-            ) : null}
-          </div>
-
-          <h1 className="mt-[var(--s3)] font-titre text-[clamp(1.8rem,4vw,2.6rem)]">{vendor.name}</h1>
-          <p className="mt-[var(--s2)] text-[var(--gris)]">
-            {vendor.commune}
-            {vendor.quartier ? ` · ${vendor.quartier}` : ""}
-            {vendor.landmark ? ` · ${vendor.landmark}` : ""}
-          </p>
-
-          {vendor.is_open && fournee ? (
-            <div className="mt-[var(--s3)]">
-              <FourneePill since={`mise à jour à ${fournee}`} />
+          {vendor.is_open && since ? (
+            <div className="absolute left-[var(--s3)] top-[var(--s3)]">
+              <FourneePill since={since} onImage />
             </div>
           ) : null}
+        </div>
 
-          <p className="mesure mt-[var(--s4)]">{vendor.description}</p>
+        <div className="mt-[var(--s4)] flex flex-col gap-[var(--s3)] sm:flex-row sm:items-start">
+          <div className="h-[88px] w-[88px] shrink-0 overflow-hidden border border-[var(--filet)] bg-[var(--surface)]">
+            <Image
+              src={vendor.image_url}
+              alt={vendor.image_alt || vendor.name}
+              fittingType="fill"
+              className="h-full w-full object-cover"
+            />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h1 className="font-titre text-[clamp(1.7rem,4.2vw,2.4rem)]">{vendor.name}</h1>
+            {vendor.tagline ? (
+              <p className="mt-[var(--s1)] text-[1rem] text-[var(--gris)]">{vendor.tagline}</p>
+            ) : null}
+            <div className="mt-[var(--s3)] flex flex-wrap items-center gap-x-[var(--s3)] gap-y-[var(--s2)]">
+              <OpenTag open={vendor.is_open} />
+              {vendor.verified ? <VerifiedBadge /> : null}
+              <span className="text-[0.9rem] text-[var(--gris)]">
+                {vendor.commune}
+                {vendor.quartier ? ` · ${vendor.quartier}` : ""}
+              </span>
+            </div>
+          </div>
+        </div>
+      </header>
 
-          <dl className="mt-[var(--s5)] grid gap-[var(--s3)] border-t border-[var(--filet)] pt-[var(--s4)] text-[0.95rem] sm:grid-cols-2">
+      <div className="mt-[var(--s5)] grid gap-[var(--s5)] lg:grid-cols-[1.5fr_1fr] lg:items-start">
+        <section aria-labelledby="presentation-titre">
+          <h2 id="presentation-titre" className="font-titre text-[1.3rem]">
+            La maison
+          </h2>
+          {vendor.description ? (
+            <p className="mt-[var(--s2)]">{vendor.description}</p>
+          ) : (
+            <p className="mt-[var(--s2)] text-[var(--gris)]">
+              Ce professionnel n'a pas encore rédigé sa présentation.
+            </p>
+          )}
+
+          <dl className="mt-[var(--s4)] grid gap-[var(--s2)] text-[0.95rem] sm:grid-cols-2">
+            {vendor.hours ? (
+              <div>
+                <dt className="font-bold">Horaires</dt>
+                <dd className="text-[var(--gris)]">{vendor.hours}</dd>
+              </div>
+            ) : null}
+            {vendor.closed_days ? (
+              <div>
+                <dt className="font-bold">Fermeture</dt>
+                <dd className="text-[var(--gris)]">{vendor.closed_days}</dd>
+              </div>
+            ) : null}
+            {vendor.landmark ? (
+              <div>
+                <dt className="font-bold">Repère d'accès</dt>
+                <dd className="text-[var(--gris)]">{vendor.landmark}</dd>
+              </div>
+            ) : null}
             <div>
-              <dt className="font-bold">Horaires déclarés</dt>
-              <dd className="text-[var(--gris)]">{vendor.hours || "Non renseignés"}</dd>
-            </div>
-            <div>
-              <dt className="font-bold">Jours de fermeture</dt>
-              <dd className="text-[var(--gris)]">{vendor.closed_days || "Non renseignés"}</dd>
-            </div>
-            <div>
-              <dt className="font-bold">Modes de réception</dt>
+              <dt className="font-bold">Réception</dt>
               <dd className="text-[var(--gris)]">
                 {[
-                  vendor.offers_pickup ? "Retrait sur place" : null,
-                  vendor.offers_delivery ? "Livraison" : null,
+                  vendor.offers_pickup ? "retrait sur place" : null,
+                  vendor.offers_delivery ? "remise à votre livreur" : null,
                 ]
                   .filter(Boolean)
-                  .join(" · ") || "À confirmer"}
+                  .join(" · ") || "à confirmer avec le professionnel"}
               </dd>
             </div>
-            <div>
-              <dt className="font-bold">Contact</dt>
-              <dd className="text-[var(--gris)]">
-                Par la messagerie interne, dès votre commande validée
-              </dd>
-            </div>
-            {vendor.offers_delivery ? (
-              <div className="sm:col-span-2">
-                <dt className="font-bold">Remise au livreur</dt>
+            {vendor.prep_minutes ? (
+              <div>
+                <dt className="font-bold">Préparation</dt>
+                <dd className="text-[var(--gris)]">environ {vendor.prep_minutes} minutes</dd>
+              </div>
+            ) : null}
+            {vendor.min_order_xof ? (
+              <div>
+                <dt className="font-bold">Minimum de commande</dt>
                 <dd className="text-[var(--gris)]">
-                  Vous envoyez votre propre livreur : le professionnel lui remet la commande contre
-                  le code de retrait. Aucun frais de livraison n'est prélevé par la plateforme.
+                  {new Intl.NumberFormat("fr-FR").format(vendor.min_order_xof)} FCFA
                 </dd>
               </div>
             ) : null}
           </dl>
 
-          {vendor.accessibility?.length ? (
-            <div className="mt-[var(--s4)] border border-[var(--filet)] p-[var(--s3)]">
-              <h2 className="font-titre text-[1rem]">Accessibilité du lieu — déclarée par le vendeur</h2>
-              <ul className="mt-[var(--s2)] flex flex-wrap gap-x-[var(--s4)] gap-y-[var(--s1)] text-[0.9rem] text-[var(--gris)]">
-                {vendor.accessibility.map((item) => (
-                  <li key={item} className="flex items-center gap-[var(--s2)]">
-                    <i className="fa-solid fa-check text-[var(--piment)]" aria-hidden="true" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
+          {hasGeo ? (
+            <div className="mt-[var(--s5)]">
+              <h2 className="font-titre text-[1.15rem]">Où le trouver</h2>
+              <div className="mt-[var(--s2)] overflow-hidden border border-[var(--filet)]">
+                <ClientOnly fallback={<MapFallback />}>
+                  <Suspense fallback={<MapFallback />}>
+                    <VendorMap vendor={vendor} />
+                  </Suspense>
+                </ClientOnly>
+              </div>
             </div>
           ) : null}
+        </section>
 
-          <div className="mt-[var(--s4)] flex flex-wrap gap-[var(--s2)]">
-            <span className="inline-flex min-h-[var(--cible-min)] items-center gap-[var(--s2)] border border-[var(--filet)] px-[var(--s3)] text-[0.9rem] text-[var(--gris)]">
-              <i className="fa-solid fa-comment-dots" aria-hidden="true" />
-              Échanges dans l'application
-            </span>
+        <aside className="card p-[var(--s4)]">
+          <h2 className="font-titre text-[1.15rem]">Commander</h2>
+          <p className="mt-[var(--s2)] text-[0.92rem]">
+            Composez votre carte juste en dessous : montant de hanlan grillée, de kpètè et de sauce
+            kpètèssin, garnitures, accompagnements puis boissons. Le total s'affiche au fur et à
+            mesure.
+          </p>
+          <a href="#carte" className="btn btn-primary mt-[var(--s4)] w-full">
+            <i className="fa-solid fa-utensils" aria-hidden="true" />
+            Voir la carte
+          </a>
+          <p className="aide mt-[var(--s3)]">
+            <i className="fa-solid fa-comment-dots mr-[var(--s2)]" aria-hidden="true" />
+            Les échanges avec le professionnel passent par la messagerie de la commande. Aucun
+            numéro personnel n'est publié.
+          </p>
+          <div className="mt-[var(--s3)]">
             <ReportDialog vendor={vendor} />
           </div>
-
-          <p className="aide mt-[var(--s4)]">
-            {vendor.verified
-              ? "Profil vérifié : identité, activité, adresse et téléphone contrôlés. Ce badge ne remplace pas un contrôle sanitaire."
-              : "Profil référencé : informations déclarées par le professionnel, non encore contrôlées par l'équipe."}
-          </p>
-        </div>
+        </aside>
       </div>
 
-      {hasCoords ? (
-        <section className="mt-[var(--s7)]" aria-labelledby="acces-titre">
-          <h2 id="acces-titre" className="font-titre text-[1.5rem]">
-            Accès au point de vente
-          </h2>
-          <p className="mt-[var(--s2)] text-[var(--gris)]">
-            {vendor.commune}
-            {vendor.quartier ? ` · ${vendor.quartier}` : ""}
-            {vendor.landmark ? ` · ${vendor.landmark}` : ""}
-          </p>
-          <div className="mt-[var(--s4)]">
-            <ClientOnly fallback={<MapFallback />}>
-              <Suspense fallback={<MapFallback />}>
-                <VendorMap vendor={vendor} />
-              </Suspense>
-            </ClientOnly>
-          </div>
-        </section>
-      ) : null}
-
-      <section className="mt-[var(--s7)]" aria-labelledby="carte-titre">
-        <h2 id="carte-titre" className="font-titre text-[1.5rem]">
+      <section id="carte" aria-labelledby="carte-titre" className="mt-[var(--s6)] scroll-mt-[84px]">
+        <h2 id="carte-titre" className="font-titre text-[clamp(1.4rem,3.4vw,1.9rem)]">
           La carte
         </h2>
-        <p className="mt-[var(--s2)] text-[var(--gris)]">
-          Composez votre menu comme vous l'aimez : cochez votre base puis saisissez le montant
-          voulu, choisissez l'accompagnement, les garnitures puis les suppléments facturés au poids.
-          Tous les articles contiennent du porc sauf mention contraire.
+        <p className="mt-[var(--s2)]">
+          Une seule composition pour toute l'offre du professionnel. Tous les articles contiennent du
+          porc sauf mention contraire.
         </p>
-
-        {products.length ? (
-          <div className="mt-[var(--s5)] grid gap-[var(--s4)] sm:grid-cols-2 lg:grid-cols-3">
-            {products.map((product) => (
-              <MenuCard
-                key={product.id}
-                product={product}
-                options={options.filter((option) => option.product_id === product.id)}
-                vendor={vendor}
-              />
-            ))}
-          </div>
-        ) : (
-          <p className="mt-[var(--s4)] border border-[var(--filet)] p-[var(--s4)] text-[var(--gris)]">
-            La carte de ce professionnel n'est pas encore publiée.
-          </p>
-        )}
+        <div className="mt-[var(--s4)]">
+          <MenuComposer vendor={vendor} products={products} lexicon={lexicon} />
+        </div>
       </section>
+
+      <p className="mt-[var(--s6)] border-t border-[var(--filet)] pt-[var(--s3)] text-[0.85rem] text-[var(--gris)]">
+        <Link to="/vendeurs" className="lien">
+          Revenir à l'annuaire des professionnels
+        </Link>
+        {vendor.is_demo ? " · Cette fiche est une fiche de démonstration, elle ne représente pas un professionnel réel." : ""}
+      </p>
+
+      <StructuredData
+        build={(origin) => ({
+          "@context": "https://schema.org",
+          "@type": "Restaurant",
+          name: vendor.name,
+          description: vendor.description || vendor.tagline || "",
+          url: `${origin}/vendeurs/${vendor.slug}`,
+          servesCuisine: "Cuisine béninoise",
+          priceRange: "FCFA",
+          ...(vendor.image_url ? { image: vendor.image_url } : {}),
+          ...(vendor.hours ? { openingHours: vendor.hours } : {}),
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: [vendor.quartier, vendor.landmark].filter(Boolean).join(", "),
+            addressLocality: vendor.commune,
+            addressRegion: vendor.department || "",
+            addressCountry: "BJ",
+          },
+          ...(hasGeo
+            ? {
+                geo: {
+                  "@type": "GeoCoordinates",
+                  latitude: vendor.latitude,
+                  longitude: vendor.longitude,
+                },
+              }
+            : {}),
+        })}
+      />
     </div>
   );
 }

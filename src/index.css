@@ -158,6 +158,35 @@
     line-height: 1.14;
     letter-spacing: -0.015em;
     text-transform: none;
+    text-align: start;
+  }
+
+  /* Texte rédactionnel : justification typographique, coupure des mots pour
+     éviter les blancs excessifs. Les titres et contrôles ci-dessus restent
+     alignés normalement. */
+  .justifie {
+    text-align: justify;
+    text-justify: inter-word;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    overflow-wrap: break-word;
+  }
+
+  .justifie p,
+  .justifie li {
+    hyphens: auto;
+    -webkit-hyphens: auto;
+  }
+
+  .justifie .btn,
+  .justifie button,
+  .justifie label,
+  .justifie h1,
+  .justifie h2,
+  .justifie h3,
+  .justifie h4,
+  .justifie th {
+    text-align: start;
   }
 
   :focus-visible {

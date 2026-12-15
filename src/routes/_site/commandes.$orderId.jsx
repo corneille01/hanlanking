@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { getOrder } from "@/lib/server-fns";
-import { describeOption, formatXof } from "@/lib/format";
+import { formatXof } from "@/lib/format";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ORDER_FLOW, ORDER_STATUS } from "@/lib/order-status";
 import { StatusBadge } from "@/components/StatusBadge";
 import { OrderThread } from "@/components/order/OrderThread";
@@ -27,7 +28,13 @@ function OrderPage() {
 
   return (
     <div className="u-container py-[var(--s6)]">
-      <p className="text-[0.9rem] text-[var(--gris)]">Commande {order.reference}</p>
+      <Breadcrumbs
+        items={[
+          { label: "Mes commandes", to: "/compte" },
+          { label: `Commande ${order.reference}` },
+        ]}
+      />
+      <p className="mt-[var(--s3)] text-[0.9rem] text-[var(--gris)]">Commande {order.reference}</p>
       <h1 className="mt-[var(--s2)] font-titre text-[clamp(1.8rem,4vw,2.4rem)]">
         {order.status === "remise" ? "Commande remise" : "Commande enregistrée"}
       </h1>
@@ -85,21 +92,27 @@ function OrderPage() {
 
           <section className="card p-[var(--s4)]">
             <h2 className="font-titre text-[1.15rem]">Détail</h2>
-            <ul className="mt-[var(--s3)] space-y-[var(--s2)] text-[0.95rem]">
-              {(order.items || []).map((item, index) => (
-                <li key={`${item.product_id}-${index}`} className="flex justify-between gap-[var(--s3)]">
+            <ul className="mt-[var(--s3)] divide-y divide-[var(--filet)] text-[0.95rem]">
+              {(order.menu?.lines || []).map((line, index) => (
+                <li
+                  key={`${line.label}-${index}`}
+                  className="flex items-start justify-between gap-[var(--s3)] py-[var(--s2)]"
+                >
                   <span>
-                    {item.qty} × {item.name}
-                    {item.options?.length ? (
-                      <span className="block text-[0.8rem] text-[var(--gris)]">
-                        {item.options.map(describeOption).join(" — ")}
-                      </span>
+                    {line.label}
+                    {line.detail ? (
+                      <span className="block text-[0.8rem] text-[var(--gris)]">{line.detail}</span>
                     ) : null}
                   </span>
-                  <span className="whitespace-nowrap font-bold">{formatXof(item.line_total_xof)}</span>
+                  <span className="whitespace-nowrap font-bold">{formatXof(line.amount_xof)}</span>
                 </li>
               ))}
             </ul>
+            {order.menu?.lines?.length ? null : (
+              <p className="aide mt-[var(--s2)]">
+                Le détail de cette composition n'est pas disponible.
+              </p>
+            )}
             <div className="mt-[var(--s3)] space-y-[var(--s2)] border-t border-[var(--filet)] pt-[var(--s3)] text-[0.95rem]">
               <div className="flex justify-between">
                 <span className="text-[var(--gris)]">Sous-total</span>

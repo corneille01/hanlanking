@@ -6,47 +6,83 @@
       "type": "string",
       "title": "Professionnel"
     },
+    "menu_part": {
+      "type": "string",
+      "title": "Partie de la carte",
+      "enum": [
+        "hanlan",
+        "kpete",
+        "kpetessin",
+        "garniture",
+        "accompagnement",
+        "boisson"
+      ],
+      "enumColors": [
+        "red",
+        "red",
+        "red",
+        "green",
+        "yellow",
+        "blue"
+      ],
+      "default": "boisson"
+    },
     "name": {
       "type": "string",
-      "title": "Nom de l'article"
+      "title": "Nom affich\u00e9"
     },
     "description": {
       "type": "string",
       "title": "Description"
     },
-    "category": {
-      "type": "string",
-      "title": "Cat\u00e9gorie",
-      "enum": [
-        "menu",
-        "boisson",
-        "accompagnement"
-      ],
-      "enumColors": [
-        "red",
-        "blue",
-        "yellow"
-      ],
-      "default": "menu"
-    },
-    "base_type": {
-      "type": "string",
-      "title": "Base du menu",
-      "enum": [
-        "viande",
-        "kpete",
-        "sans_viande"
-      ],
-      "enumColors": [
-        "red",
-        "purple",
-        "green"
-      ],
-      "default": "viande"
-    },
     "price_xof": {
       "type": "number",
-      "title": "Prix (FCFA)"
+      "title": "Prix unitaire ou prix du palier (FCFA)",
+      "default": 0
+    },
+    "min_amount_xof": {
+      "type": "number",
+      "title": "Montant minimum \u00e0 saisir (FCFA)",
+      "default": 0
+    },
+    "amount_step_xof": {
+      "type": "number",
+      "title": "Palier de saisie du montant (FCFA)",
+      "default": 100
+    },
+    "max_amount_xof": {
+      "type": "number",
+      "title": "Montant maximum accept\u00e9 (FCFA)",
+      "default": 50000
+    },
+    "included_grams": {
+      "type": "number",
+      "title": "Grammes inclus dans la commande",
+      "default": 0
+    },
+    "supplement_step_grams": {
+      "type": "number",
+      "title": "Palier de suppl\u00e9ment (g)",
+      "default": 5
+    },
+    "drink_family": {
+      "type": "string",
+      "title": "Famille de boisson",
+      "enum": [
+        "local",
+        "gazeuse",
+        "eau",
+        "jus",
+        "autre"
+      ],
+      "enumColors": [
+        "purple",
+        "red",
+        "blue",
+        "green",
+        "gray"
+      ],
+      "default": "autre"
     },
     "image_url": {
       "type": "string",
@@ -55,20 +91,6 @@
     "image_alt": {
       "type": "string",
       "title": "Description de la photo"
-    },
-    "contains_pork": {
-      "type": "boolean",
-      "title": "Contient du porc",
-      "default": true
-    },
-    "sauce_composition": {
-      "type": "string",
-      "title": "Composition de la sauce d\u00e9clar\u00e9e"
-    },
-    "contains_blood": {
-      "type": "boolean",
-      "title": "La sauce contient du sang animal",
-      "default": false
     },
     "is_available": {
       "type": "boolean",
@@ -83,8 +105,8 @@
   },
   "required": [
     "vendor_id",
-    "name",
-    "price_xof"
+    "menu_part",
+    "name"
   ],
   "rls": {
     "read": {},

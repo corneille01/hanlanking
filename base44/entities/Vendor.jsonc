@@ -4,7 +4,11 @@
   "properties": {
     "name": {
       "type": "string",
-      "title": "Nom public"
+      "title": "Nom commercial"
+    },
+    "contact_name": {
+      "type": "string",
+      "title": "Nom et pr\u00e9nom du responsable"
     },
     "slug": {
       "type": "string",
@@ -17,6 +21,10 @@
     "description": {
       "type": "string",
       "title": "Pr\u00e9sentation"
+    },
+    "department": {
+      "type": "string",
+      "title": "D\u00e9partement"
     },
     "commune": {
       "type": "string",
@@ -45,6 +53,10 @@
     "whatsapp": {
       "type": "string",
       "title": "WhatsApp (usage interne)"
+    },
+    "email": {
+      "type": "string",
+      "title": "Adresse \u00e9lectronique (usage interne)"
     },
     "hours": {
       "type": "string",
@@ -136,11 +148,15 @@
     },
     "image_url": {
       "type": "string",
-      "title": "Photo principale"
+      "title": "Photo de profil"
     },
     "image_alt": {
       "type": "string",
-      "title": "Description de la photo"
+      "title": "Description de la photo de profil"
+    },
+    "cover_image_url": {
+      "type": "string",
+      "title": "Photo de couverture"
     },
     "price_from_xof": {
       "type": "number",

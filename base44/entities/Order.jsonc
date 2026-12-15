@@ -125,71 +125,92 @@
       "type": "string",
       "title": "Cr\u00e9neau souhait\u00e9"
     },
-    "items": {
-      "type": "array",
-      "title": "Articles",
-      "items": {
-        "type": "object",
-        "properties": {
-          "product_id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "image_url": {
-            "type": "string"
-          },
-          "contains_pork": {
-            "type": "boolean"
-          },
-          "base_type": {
-            "type": "string"
-          },
-          "qty": {
-            "type": "number"
-          },
-          "unit_price_xof": {
-            "type": "number"
-          },
-          "line_total_xof": {
-            "type": "number"
-          },
-          "options": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "name": {
-                  "type": "string"
-                },
-                "group": {
-                  "type": "string"
-                },
-                "unit": {
-                  "type": "string"
-                },
-                "gram_step": {
-                  "type": "number"
-                },
-                "price_xof": {
-                  "type": "number"
-                },
-                "qty": {
-                  "type": "number"
-                },
-                "included_qty": {
-                  "type": "number"
-                },
-                "billed_qty": {
-                  "type": "number"
-                },
-                "line_xof": {
-                  "type": "number"
-                }
+    "menu": {
+      "type": "object",
+      "title": "Carte compos\u00e9e",
+      "properties": {
+        "hanlan_xof": {
+          "type": "number"
+        },
+        "kpete_xof": {
+          "type": "number"
+        },
+        "kpetessin_xof": {
+          "type": "number"
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "string"
+              },
+              "amount_xof": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "garnitures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "included_grams": {
+                "type": "number"
+              },
+              "extra_grams": {
+                "type": "number"
+              },
+              "line_xof": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "accompagnements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "qty": {
+                "type": "number"
+              },
+              "unit_price_xof": {
+                "type": "number"
+              },
+              "line_xof": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "boissons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "qty": {
+                "type": "number"
+              },
+              "unit_price_xof": {
+                "type": "number"
+              },
+              "line_xof": {
+                "type": "number"
               }
             }
           }
@@ -203,11 +224,6 @@
     "delivery_fee_xof": {
       "type": "number",
       "title": "Frais de livraison (FCFA)"
-    },
-    "delivery_fee_pending": {
-      "type": "boolean",
-      "title": "Frais de livraison \u00e0 confirmer",
-      "default": false
     },
     "total_xof": {
       "type": "number",

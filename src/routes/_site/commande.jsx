@@ -1,60 +1,107 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
+import { createOrder, quote } from "@/lib/server-fns";
 import { useCart } from "@/lib/CartContext";
-import { createOrder } from "@/lib/server-fns";
-import { describeOption, formatXof } from "@/lib/format";
+import { useAuth } from "@/lib/AuthContext";
+import { formatXof } from "@/lib/format";
+import { MenuRecap } from "@/components/vendors/MenuRecap";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { EmptyState } from "@/components/EmptyState";
 
 export const Route = createFileRoute("/_site/commande")({
-  head: () => ({ meta: [{ title: "Valider ma commande — HANLAN BÉNIN" }] }),
+  head: () => ({
+    meta: [
+      { title: "Valider ma commande — HANLAN BÉNIN" },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
   component: CheckoutPage,
 });
 
 function CheckoutPage() {
-  const { cart, itemsPayload, clear } = useCart();
-  const submitOrder = useServerFn(createOrder);
+  const { cart, clear } = useCart();
+  const { user } = useAuth();
   const navigate = useNavigate();
+  const fetchQuote = useServerFn(quote);
+  const submitOrder = useServerFn(createOrder);
+  const [state, setState] = useState({ loading: false, menu: null, vendor: null, error: "" });
   const [mode, setMode] = useState("retrait");
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
+  const [formError, setFormError] = useState("");
 
-  if (!cart.lines.length) {
+  useEffect(() => {
+    if (!cart.vendor) {
+      setState({ loading: false, menu: null, vendor: null, error: "" });
+      return undefined;
+    }
+    let active = true;
+    setState((current) => ({ ...current, loading: true, error: "" }));
+    fetchQuote({ data: { vendor_id: cart.vendor.id, draft: cart.draft } })
+      .then((result) => {
+        if (!active) return;
+        setState({ loading: false, menu: result.menu, vendor: result.vendor, error: "" });
+        setMode(result.vendor.offers_pickup ? "retrait" : "livraison");
+      })
+      .catch((caught) => {
+        if (!active) return;
+        setState({
+          loading: false,
+          menu: null,
+          vendor: null,
+          error: caught?.message || "Le panier n'a pas pu être vérifié.",
+        });
+      });
+    return () => {
+      active = false;
+    };
+  }, [cart.vendor, cart.draft, fetchQuote]);
+
+  if (!cart.vendor) {
     return (
-      <div className="u-container py-[var(--s7)]">
-        <EmptyState
-          title="Aucun article à commander"
-          text="Votre panier est vide. Choisissez un professionnel et composez votre portion."
-          action={
-            <Link to="/vendeurs" className="btn btn-primary">
-              Parcourir l'annuaire
-            </Link>
-          }
-        />
+      <div className="u-container py-[var(--s6)]">
+        <Breadcrumbs items={[{ label: "Panier", to: "/panier" }, { label: "Commande" }]} />
+        <h1 className="mt-[var(--s3)] font-titre text-[clamp(1.8rem,4vw,2.4rem)]">
+          Valider ma commande
+        </h1>
+        <div className="mt-[var(--s5)]">
+          <EmptyState
+            title="Aucune composition en cours"
+            text="Choisissez un professionnel et composez votre carte avant de valider une commande."
+            action={
+              <Link to="/vendeurs" className="btn btn-primary">
+                Trouver un professionnel
+              </Link>
+            }
+          />
+        </div>
       </div>
     );
   }
+
+  const vendor = state.vendor;
 
   const submit = async (event) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     setPending(true);
-    setError("");
+    setFormError("");
+    const text = (name) => String(form.get(name) || "").trim();
     try {
       const result = await submitOrder({
         data: {
           vendor_id: cart.vendor.id,
           mode,
-          customer_name: String(form.get("customer_name")),
-          customer_phone: String(form.get("customer_phone")),
-          customer_note: String(form.get("customer_note") || ""),
-          pickup_contact: String(form.get("pickup_contact") || ""),
-          delivery_quartier: String(form.get("delivery_quartier") || ""),
-          delivery_landmark: String(form.get("delivery_landmark") || ""),
-          courier_name: String(form.get("courier_name") || ""),
-          courier_phone: String(form.get("courier_phone") || ""),
-          scheduled_for: String(form.get("scheduled_for") || ""),
-          items: itemsPayload,
+          customer_name: text("customer_name"),
+          customer_phone: text("customer_phone"),
+          customer_note: text("customer_note"),
+          pickup_contact: mode === "retrait" ? text("pickup_contact") : "",
+          delivery_quartier: mode === "livraison" ? text("delivery_quartier") : "",
+          delivery_landmark: mode === "livraison" ? text("delivery_landmark") : "",
+          courier_name: mode === "livraison" ? text("courier_name") : "",
+          courier_phone: mode === "livraison" ? text("courier_phone") : "",
+          scheduled_for: text("scheduled_for"),
+          draft: cart.draft,
         },
       });
       clear();
@@ -64,7 +111,7 @@ function CheckoutPage() {
         search: { code: result.access_code },
       });
     } catch (caught) {
-      setError(caught?.message || "La commande n'a pas pu être enregistrée.");
+      setFormError(caught?.message || "La commande n'a pas pu être enregistrée.");
     } finally {
       setPending(false);
     }
@@ -72,104 +119,113 @@ function CheckoutPage() {
 
   return (
     <div className="u-container py-[var(--s6)]">
-      <h1 className="font-titre text-[clamp(1.8rem,4vw,2.4rem)]">Valider ma commande</h1>
+      <Breadcrumbs items={[{ label: "Panier", to: "/panier" }, { label: "Commande" }]} />
+      <h1 className="mt-[var(--s3)] font-titre text-[clamp(1.8rem,4vw,2.4rem)]">
+        Valider ma commande
+      </h1>
       <p className="mt-[var(--s2)] text-[var(--gris)]">
-        Chez <strong className="text-[var(--charbon)]">{cart.vendor.name}</strong>. Le paiement se fait
-        au retrait ou à la livraison : aucun paiement en ligne n'est demandé.
+        Commande chez <strong className="text-[var(--charbon)]">{vendor?.name || cart.vendor.name}</strong>.
+        Aucun paiement en ligne : vous réglez au retrait ou à la remise.
       </p>
 
-      <form onSubmit={submit} className="mt-[var(--s5)] grid gap-[var(--s5)] lg:grid-cols-[1.5fr_1fr] lg:items-start">
-        <div className="space-y-[var(--s5)]">
-          <fieldset className="card p-[var(--s4)]">
-            <legend className="label px-[var(--s2)]">Comment souhaitez-vous recevoir votre commande ?</legend>
-            <div className="mt-[var(--s2)] grid gap-[var(--s2)] sm:grid-cols-2">
-              {[
-                { value: "retrait", label: "Retirer chez le professionnel", icon: "fa-store" },
-                { value: "livraison", label: "Envoyer mon livreur", icon: "fa-truck" },
-              ].map((option) => (
-                <label
-                  key={option.value}
-                  className="flex min-h-[var(--cible-min)] cursor-pointer items-center gap-[var(--s3)] border p-[var(--s3)]"
-                  style={{
-                    borderColor: mode === option.value ? "var(--kpete)" : "var(--filet)",
-                    background: mode === option.value ? "var(--cendre-2)" : "transparent",
-                  }}
-                >
+      <div className="mt-[var(--s5)] grid gap-[var(--s5)] lg:grid-cols-[1.6fr_1fr] lg:items-start">
+        <form className="space-y-[var(--s5)]" onSubmit={submit}>
+          <section className="card p-[var(--s4)]">
+            <h2 className="font-titre text-[1.15rem]">Vos coordonnées</h2>
+            <div className="mt-[var(--s3)] grid gap-[var(--s3)] sm:grid-cols-2">
+              <div>
+                <label className="label" htmlFor="customer_name">
+                  Nom et prénom
+                </label>
+                <input
+                  id="customer_name"
+                  name="customer_name"
+                  required
+                  minLength={2}
+                  maxLength={80}
+                  defaultValue={user?.full_name || ""}
+                  className="field"
+                  autoComplete="name"
+                />
+              </div>
+              <div>
+                <label className="label" htmlFor="customer_phone">
+                  Téléphone
+                </label>
+                <input
+                  id="customer_phone"
+                  name="customer_phone"
+                  required
+                  minLength={6}
+                  maxLength={30}
+                  className="field"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  placeholder="+229 …"
+                />
+              </div>
+            </div>
+            <p className="aide mt-[var(--s2)]">
+              Votre numéro sert uniquement au professionnel pour cette commande. Il n'est pas publié.
+            </p>
+          </section>
+
+          <section className="card p-[var(--s4)]">
+            <h2 className="font-titre text-[1.15rem]">Comment récupérer la commande</h2>
+            <div className="mt-[var(--s3)] space-y-[var(--s2)]">
+              {vendor?.offers_pickup !== false ? (
+                <label className="flex items-start gap-[var(--s2)] text-[0.95rem]">
                   <input
                     type="radio"
                     name="mode"
-                    value={option.value}
-                    checked={mode === option.value}
-                    onChange={() => setMode(option.value)}
-                    className="h-[20px] w-[20px]"
+                    value="retrait"
+                    checked={mode === "retrait"}
+                    onChange={() => setMode("retrait")}
+                    className="mt-[6px]"
                   />
-                  <i className={`fa-solid ${option.icon}`} aria-hidden="true" />
-                  <span className="font-semibold">{option.label}</span>
+                  <span>
+                    <strong>Retrait sur place</strong>
+                    <span className="block text-[0.85rem] text-[var(--gris)]">
+                      Vous venez, ou vous envoyez une personne de confiance.
+                    </span>
+                  </span>
                 </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <div className="card space-y-[var(--s4)] p-[var(--s4)]">
-            <div>
-              <label className="label" htmlFor="customer_name">
-                Nom du client
-              </label>
-              <input id="customer_name" name="customer_name" className="field" required maxLength={80} />
-            </div>
-            <div>
-              <label className="label" htmlFor="customer_phone">
-                Téléphone
-              </label>
-              <input
-                id="customer_phone"
-                name="customer_phone"
-                type="tel"
-                className="field"
-                required
-                minLength={6}
-                maxLength={30}
-                placeholder="+229 …"
-              />
-              <p className="aide mt-[var(--s2)]">
-                Utilisé uniquement pour vous joindre au sujet de cette commande.
-              </p>
+              ) : null}
+              {vendor?.offers_delivery ? (
+                <label className="flex items-start gap-[var(--s2)] text-[0.95rem]">
+                  <input
+                    type="radio"
+                    name="mode"
+                    value="livraison"
+                    checked={mode === "livraison"}
+                    onChange={() => setMode("livraison")}
+                    className="mt-[6px]"
+                  />
+                  <span>
+                    <strong>Remise à mon livreur</strong>
+                    <span className="block text-[0.85rem] text-[var(--gris)]">
+                      Vous mandatez votre propre livreur, la plateforme ne prélève aucun frais.
+                    </span>
+                  </span>
+                </label>
+              ) : null}
             </div>
 
             {mode === "retrait" ? (
-              <>
-                <div>
-                  <label className="label" htmlFor="pickup_contact">
-                    Personne qui retire (facultatif)
-                  </label>
-                  <input
-                    id="pickup_contact"
-                    name="pickup_contact"
-                    className="field"
-                    maxLength={80}
-                    placeholder="Si un proche vient à votre place"
-                  />
-                </div>
-                <div>
-                  <label className="label" htmlFor="scheduled_for">
-                    Créneau souhaité
-                  </label>
-                  <input
-                    id="scheduled_for"
-                    name="scheduled_for"
-                    className="field"
-                    maxLength={80}
-                    placeholder="Ex. aujourd'hui vers 19 h"
-                  />
-                </div>
-              </>
+              <div className="mt-[var(--s3)]">
+                <label className="label" htmlFor="pickup_contact">
+                  Personne qui vient retirer (facultatif)
+                </label>
+                <input
+                  id="pickup_contact"
+                  name="pickup_contact"
+                  maxLength={80}
+                  className="field"
+                  placeholder="Nom de la personne"
+                />
+              </div>
             ) : (
-              <>
-                <p className="border border-[var(--filet)] p-[var(--s3)] text-[0.9rem]">
-                  <i className="fa-solid fa-truck mr-[var(--s2)]" aria-hidden="true" />
-                  Vous envoyez votre propre livreur. Indiquez-le pour que le professionnel lui remette
-                  la commande contre votre code de retrait.
-                </p>
+              <div className="mt-[var(--s3)] grid gap-[var(--s3)] sm:grid-cols-2">
                 <div>
                   <label className="label" htmlFor="courier_name">
                     Nom du livreur
@@ -177,9 +233,9 @@ function CheckoutPage() {
                   <input
                     id="courier_name"
                     name="courier_name"
-                    className="field"
                     required
                     maxLength={80}
+                    className="field"
                   />
                 </div>
                 <div>
@@ -189,89 +245,118 @@ function CheckoutPage() {
                   <input
                     id="courier_phone"
                     name="courier_phone"
-                    type="tel"
-                    className="field"
                     required
-                    minLength={6}
                     maxLength={30}
-                    placeholder="+229 …"
+                    className="field"
+                    inputMode="tel"
                   />
                 </div>
                 <div>
                   <label className="label" htmlFor="delivery_quartier">
                     Quartier de livraison
                   </label>
-                  <input id="delivery_quartier" name="delivery_quartier" className="field" maxLength={80} />
+                  <input
+                    id="delivery_quartier"
+                    name="delivery_quartier"
+                    maxLength={80}
+                    className="field"
+                  />
                 </div>
                 <div>
                   <label className="label" htmlFor="delivery_landmark">
-                    Repère d'accès
+                    Repère
                   </label>
                   <input
                     id="delivery_landmark"
                     name="delivery_landmark"
-                    className="field"
                     maxLength={160}
-                    placeholder="Rue, portail, étage, appel avant arrivée"
+                    className="field"
                   />
                 </div>
-              </>
+              </div>
             )}
 
-            <div>
-              <label className="label" htmlFor="customer_note">
-                Précision pour le professionnel (facultatif)
-              </label>
-              <textarea id="customer_note" name="customer_note" className="field" maxLength={400} />
+            <div className="mt-[var(--s3)] grid gap-[var(--s3)] sm:grid-cols-2">
+              <div>
+                <label className="label" htmlFor="scheduled_for">
+                  Créneau souhaité (facultatif)
+                </label>
+                <input
+                  id="scheduled_for"
+                  name="scheduled_for"
+                  maxLength={80}
+                  className="field"
+                  placeholder="Vers 19 h, samedi…"
+                />
+              </div>
+              <div>
+                <label className="label" htmlFor="customer_note">
+                  Précision pour le professionnel
+                </label>
+                <input
+                  id="customer_note"
+                  name="customer_note"
+                  maxLength={400}
+                  className="field"
+                  placeholder="Bien pimenté, sans oignon…"
+                />
+              </div>
             </div>
-          </div>
-        </div>
+          </section>
 
-        <aside className="card p-[var(--s5)]">
-          <h2 className="font-titre text-[1.2rem]">Votre commande</h2>
-          <ul className="mt-[var(--s3)] space-y-[var(--s2)] text-[0.95rem]">
-            {cart.lines.map((line) => (
-              <li key={line.key} className="flex justify-between gap-[var(--s3)]">
-                <span>
-                  {line.qty} × {line.name}
-                  {line.options.length ? (
-                    <span className="block text-[0.8rem] text-[var(--gris)]">
-                      {line.options.map(describeOption).join(" — ")}
-                    </span>
-                  ) : null}
-                </span>
-                <span className="whitespace-nowrap font-bold">
-                  {formatXof(line.unit_price_xof * line.qty)}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-[var(--s4)] flex justify-between border-t border-[var(--filet)] pt-[var(--s3)]">
-            <span className="font-bold">Total à régler</span>
-            <span className="font-bold">
-              {formatXof(cart.lines.reduce((sum, line) => sum + line.unit_price_xof * line.qty, 0))}
-            </span>
-          </div>
-          <p className="aide mt-[var(--s2)]">
-            Paiement {mode === "retrait" ? "au retrait" : "à la livraison"}. Le montant définitif est
-            recalculé et confirmé par la plateforme.
-          </p>
-
-          {error ? (
-            <p className="mt-[var(--s3)] border border-[var(--erreur)] p-[var(--s3)] text-[0.9rem] text-[var(--erreur)]">
+          {formError ? (
+            <p
+              role="alert"
+              className="border border-[var(--erreur)] p-[var(--s3)] text-[0.9rem] text-[var(--erreur)]"
+            >
               <i className="fa-solid fa-circle-exclamation mr-[var(--s2)]" aria-hidden="true" />
-              {error}
+              {formError}
             </p>
           ) : null}
 
-          <button type="submit" className="btn btn-primary mt-[var(--s4)] w-full" disabled={pending}>
-            {pending ? "Enregistrement…" : "Confirmer la commande"}
-          </button>
-          <Link to="/panier" className="btn btn-quiet mt-[var(--s2)] w-full text-[0.9rem]">
-            Revenir au panier
-          </Link>
+          <div className="flex flex-col gap-[var(--s2)] sm:flex-row">
+            <button type="submit" className="btn btn-primary flex-1" disabled={pending}>
+              {pending ? (
+                <>
+                  <i className="fa-solid fa-spinner fa-spin" aria-hidden="true" />
+                  Enregistrement…
+                </>
+              ) : (
+                "Enregistrer la commande"
+              )}
+            </button>
+            <Link to="/panier" className="btn btn-outline flex-1">
+              Revenir au panier
+            </Link>
+          </div>
+        </form>
+
+        <aside className="card p-[var(--s4)] lg:sticky lg:top-[84px]">
+          <h2 className="font-titre text-[1.15rem]">Récapitulatif</h2>
+          <div className="mt-[var(--s3)]">
+            {state.loading || !state.menu ? (
+              <p className="text-[0.9rem] text-[var(--gris)]">
+                <i className="fa-solid fa-spinner fa-spin mr-[var(--s2)]" aria-hidden="true" />
+                Vérification des prix…
+              </p>
+            ) : (
+              <MenuRecap menu={state.menu} />
+            )}
+          </div>
+          {state.menu ? (
+            <div className="mt-[var(--s3)] flex items-center justify-between border-t border-[var(--filet)] pt-[var(--s3)]">
+              <span className="font-bold">Total</span>
+              <span className="font-titre text-[1.2rem] font-bold">
+                {formatXof(state.menu.subtotal_xof)}
+              </span>
+            </div>
+          ) : null}
+          <p className="aide mt-[var(--s3)]">
+            Paiement au retrait ou à la remise. Les prix sont vérifiés par la plateforme au moment de
+            l'enregistrement.
+          </p>
         </aside>
-      </form>
+      </div>
     </div>
   );
 }

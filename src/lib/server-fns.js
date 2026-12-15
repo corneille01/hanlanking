@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
 import { normalize } from "@/lib/format";
+import { buildMenu, emptyDraft, PART } from "@/lib/menu";
 
 const listOf = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
 
@@ -39,8 +40,10 @@ export const listVendors = createServerFn({ method: "GET" })
     const q = normalize(data.q);
     if (q) query.search_text = { $regex: q };
 
-    const page = await db.entities.Vendor.filter(query, { sort: "-verified", limit: 60 });
-    const all = await db.entities.Vendor.filter({ status: "publie" }, { limit: 200 });
+    const [page, all] = await Promise.all([
+      db.entities.Vendor.filter(query, { sort: "-verified", limit: 60 }),
+      db.entities.Vendor.filter({ status: "publie" }, { limit: 200 }),
+    ]);
     const communes = [...new Set(listOf(all).map((vendor) => vendor.commune).filter(Boolean))].sort();
 
     return { vendors: listOf(page), communes };
@@ -56,128 +59,58 @@ export const getVendor = createServerFn({ method: "GET" })
     );
     const vendor = listOf(vendors)[0];
     if (!vendor) return null;
-    const [products, options] = await Promise.all([
-      db.entities.Product.filter({ vendor_id: vendor.id }, { sort: "position", limit: 60 }),
-      db.entities.ProductOption.filter({ vendor_id: vendor.id }, { limit: 200 }),
+    const [products, lexicon] = await Promise.all([
+      db.entities.Product.filter({ vendor_id: vendor.id }, { sort: "position", limit: 120 }),
+      db.entities.Lexicon.list({ sort: "position", limit: 60 }),
     ]);
-    return { vendor, products: listOf(products), options: listOf(options) };
+    return { vendor, products: listOf(products), lexicon: listOf(lexicon) };
   });
+
+export const listLexicon = createServerFn({ method: "GET" }).handler(async ({ context }) => {
+  const page = await context.getBase44().entities.Lexicon.list({ sort: "position", limit: 60 });
+  return { terms: listOf(page) };
+});
 
 /* ------------------------------------------------------------------- devis */
 
-const itemSchema = z.object({
-  product_id: z.string().min(1).max(80),
-  qty: z.number().int().min(1).max(50),
-  options: z
-    .array(
-      z.object({
-        option_id: z.string().min(1).max(80),
-        qty: z.number().int().min(0).max(30),
-      }),
-    )
-    .max(20)
-    .default([]),
+const draftSchema = z.object({
+  amounts: z.record(z.string(), z.number().min(0).max(100000)).default({}),
+  garnitures: z.record(z.string(), z.number().min(0).max(8)).default({}),
+  accompagnements: z.record(z.string(), z.number().min(0).max(20)).default({}),
+  boissons: z.record(z.string(), z.number().min(0).max(20)).default({}),
 });
 
-async function computeQuote(db, vendorId, items) {
-  const productIds = [...new Set(items.map((item) => item.product_id))];
-
-  // Deux requêtes menées en parallèle : les articles et tous leurs choix.
-  const [productPage, optionPage] = await Promise.all([
-    db.entities.Product.filter({ vendor_id: vendorId, id: { $in: productIds } }, { limit: 100 }),
-    db.entities.ProductOption.filter(
-      { vendor_id: vendorId, product_id: { $in: productIds } },
-      { limit: 400 },
-    ),
-  ]);
-  const products = new Map(listOf(productPage).map((product) => [product.id, product]));
-
-  const optionsByProduct = new Map();
-  for (const option of listOf(optionPage)) {
-    const list = optionsByProduct.get(option.product_id) || [];
-    list.push(option);
-    optionsByProduct.set(option.product_id, list);
-  }
-
-  const lines = items.map((item) => {
-    const product = products.get(item.product_id);
-    if (!product || product.is_available === false) {
-      throw refuse("Un article de votre panier n'est plus disponible.", 409);
-    }
-
-    const productOptions = optionsByProduct.get(product.id) || [];
-    const available = new Map(productOptions.map((option) => [option.id, option]));
-    const picked = (item.options || [])
-      .map(({ option_id, qty }) => ({ option: available.get(option_id), qty }))
-      .filter(({ option, qty }) => option && qty > 0);
-
-    // Un menu composé exige une base : sans choix, la base par défaut s'applique.
-    const bases = productOptions.filter((option) => option.group === "base");
-    if (bases.length && !picked.some(({ option }) => option.group === "base")) {
-      const fallback = bases.find((option) => option.is_default) || bases[0];
-      picked.push({ option: fallback, qty: fallback.unit === "gramme" ? 5 : 1 });
-    }
-
-    // Base et accompagnement sont uniques : on ne retient que le premier de chaque.
-    const seen = new Set();
-    const chosen = picked
-      .filter(({ option }) => {
-        if (option.group !== "base" && option.group !== "accompagnement") return true;
-        if (seen.has(option.group)) return false;
-        seen.add(option.group);
-        return true;
-      })
-      .map(({ option, qty }) => {
-        const included = Number(option.included_qty) || 0;
-        const max = Number(option.max_qty) || 6;
-        const total = Math.min(qty, max);
-        const billed = Math.max(0, total - included);
-        return {
-          id: option.id,
-          name: option.name,
-          group: option.group || "accompagnement",
-          unit: option.unit || "piece",
-          gram_step: option.gram_step || 0,
-          price_xof: option.price_xof || 0,
-          qty: total,
-          included_qty: included,
-          billed_qty: billed,
-          line_xof: billed * (option.price_xof || 0),
-        };
-      });
-
-    const hasBase = chosen.some((option) => option.group === "base");
-    const unit =
-      (hasBase ? 0 : product.price_xof || 0) +
-      chosen.reduce((sum, option) => sum + option.line_xof, 0);
-
-    return {
-      product_id: product.id,
-      name: product.name,
-      image_url: product.image_url || "",
-      contains_pork: product.contains_pork !== false,
-      base_type: product.base_type || "",
-      options: chosen,
-      qty: item.qty,
-      unit_price_xof: unit,
-      line_total_xof: unit * item.qty,
-    };
-  });
-
-  return { lines, subtotal_xof: lines.reduce((sum, line) => sum + line.line_total_xof, 0) };
+async function menuOf(db, vendorId) {
+  const page = await db.entities.Product.filter(
+    { vendor_id: vendorId },
+    { sort: "position", limit: 120 },
+  );
+  return listOf(page);
 }
 
 export const quote = createServerFn({ method: "POST" })
-  .validator(
-    z.object({
-      vendor_id: z.string().min(1).max(80),
-      items: z.array(itemSchema).max(30),
-    }),
-  )
+  .validator(z.object({ vendor_id: z.string().min(1).max(80), draft: draftSchema }))
   .handler(async ({ data, context }) => {
     const db = context.getBase44();
-    if (!data.items.length) return { lines: [], subtotal_xof: 0 };
-    return computeQuote(db, data.vendor_id, data.items);
+    const vendors = await db.entities.Vendor.filter(
+      { id: data.vendor_id, status: "publie" },
+      { limit: 1 },
+    );
+    const vendor = listOf(vendors)[0];
+    if (!vendor) throw refuse("Ce professionnel n'est plus disponible.", 404);
+    const products = await menuOf(db, vendor.id);
+    return {
+      menu: buildMenu(products, data.draft || emptyDraft()),
+      vendor: {
+        id: vendor.id,
+        name: vendor.name,
+        slug: vendor.slug,
+        offers_pickup: vendor.offers_pickup !== false,
+        offers_delivery: vendor.offers_delivery === true,
+        min_order_xof: vendor.min_order_xof || 0,
+        prep_minutes: vendor.prep_minutes || 0,
+      },
+    };
   });
 
 /* ----------------------------------------------------------------- commandes */
@@ -194,7 +127,7 @@ const orderSchema = z.object({
   courier_name: z.string().max(80).optional(),
   courier_phone: z.string().max(30).optional(),
   scheduled_for: z.string().max(80).optional(),
-  items: z.array(itemSchema).min(1).max(30),
+  draft: draftSchema,
 });
 
 export const createOrder = createServerFn({ method: "POST" })
@@ -220,8 +153,12 @@ export const createOrder = createServerFn({ method: "POST" })
       );
     }
 
-    const computed = await computeQuote(service, vendor.id, data.items);
-    if (vendor.min_order_xof && computed.subtotal_xof < vendor.min_order_xof) {
+    const products = await menuOf(service, vendor.id);
+    const menu = buildMenu(products, data.draft);
+    if (menu.subtotal_xof <= 0) {
+      throw refuse("Votre commande est vide : indiquez au moins un montant ou un article.", 409);
+    }
+    if (vendor.min_order_xof && menu.subtotal_xof < vendor.min_order_xof) {
       throw refuse(
         `Le minimum de commande chez ${vendor.name} est de ${vendor.min_order_xof} FCFA.`,
         409,
@@ -253,13 +190,39 @@ export const createOrder = createServerFn({ method: "POST" })
       delivery_quartier: data.delivery_quartier || "",
       delivery_landmark: data.delivery_landmark || "",
       scheduled_for: data.scheduled_for || "",
-      items: computed.lines,
-      subtotal_xof: computed.subtotal_xof,
       courier_name: data.courier_name || "",
       courier_phone: data.courier_phone || "",
+      menu: {
+        hanlan_xof: menu.amounts[PART.HANLAN] || 0,
+        kpete_xof: menu.amounts[PART.KPETE] || 0,
+        kpetessin_xof: menu.amounts[PART.KPETESSIN] || 0,
+        lines: menu.lines,
+        garnitures: menu.garnitures.map((item) => ({
+          name: item.name,
+          included_grams: item.included_grams,
+          extra_grams: item.extra_grams,
+          line_xof: item.line_xof,
+        })),
+        accompagnements: menu.accompagnements
+          .filter((item) => item.qty > 0)
+          .map((item) => ({
+            name: item.name,
+            qty: item.qty,
+            unit_price_xof: item.price_xof,
+            line_xof: item.line_xof,
+          })),
+        boissons: menu.boissons
+          .filter((item) => item.qty > 0)
+          .map((item) => ({
+            name: item.name,
+            qty: item.qty,
+            unit_price_xof: item.price_xof,
+            line_xof: item.line_xof,
+          })),
+      },
+      subtotal_xof: menu.subtotal_xof,
       delivery_fee_xof: 0,
-      delivery_fee_pending: false,
-      total_xof: computed.subtotal_xof,
+      total_xof: menu.subtotal_xof,
       pickup_code: String(Math.floor(1000 + Math.random() * 9000)),
     });
 
@@ -315,23 +278,17 @@ export const getProSpace = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const service = context.getBase44().asServiceRole;
     const vendor = await vendorForUser(context);
-    if (!vendor) return { vendor: null, products: [], options: [], orders: [] };
-    const products = await service.entities.Product.filter(
-      { vendor_id: vendor.id },
-      { sort: "position", limit: 60 },
-    );
-    const options = await service.entities.ProductOption.filter(
-      { vendor_id: vendor.id },
-      { limit: 200 },
-    );
-    const orders = await service.entities.Order.filter(
-      { vendor_id: vendor.id },
-      { sort: "-created_date", limit: 40 },
-    );
+    if (!vendor) return { vendor: null, products: [], orders: [] };
+    const [products, orders] = await Promise.all([
+      service.entities.Product.filter({ vendor_id: vendor.id }, { sort: "position", limit: 120 }),
+      service.entities.Order.filter(
+        { vendor_id: vendor.id },
+        { sort: "-created_date", limit: 40 },
+      ),
+    ]);
     return {
       vendor,
       products: listOf(products),
-      options: listOf(options),
       orders: listOf(orders),
     };
   });
@@ -341,10 +298,13 @@ export const applyAsVendor = createServerFn({ method: "POST" })
   .validator(
     z.object({
       name: z.string().min(2).max(80),
+      contact_name: z.string().max(80).optional(),
       commune: z.string().min(2).max(60),
+      department: z.string().max(60).optional(),
       quartier: z.string().max(60).optional(),
       landmark: z.string().max(160).optional(),
       phone: z.string().min(6).max(30),
+      email: z.string().max(120).optional(),
       description: z.string().min(20).max(1200),
       offers_pickup: z.boolean(),
       offers_delivery: z.boolean(),
@@ -357,11 +317,16 @@ export const applyAsVendor = createServerFn({ method: "POST" })
     const existing = await vendorForUser(context);
     if (existing) throw refuse("Un profil est déjà associé à votre compte.", 409);
 
-    const slugBase = normalize(data.name).replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+    const slugBase = normalize(data.name)
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "");
     const slug = `${slugBase || "profil"}-${Math.random().toString(36).slice(2, 6)}`;
 
     return service.entities.Vendor.create({
       ...data,
+      contact_name: data.contact_name || "",
+      department: data.department || "",
+      email: data.email || "",
       quartier: data.quartier || "",
       landmark: data.landmark || "",
       slug,
@@ -377,6 +342,59 @@ export const applyAsVendor = createServerFn({ method: "POST" })
     });
   });
 
+const profileSchema = z.object({
+  name: z.string().min(2).max(80).optional(),
+  contact_name: z.string().max(80).optional(),
+  tagline: z.string().max(160).optional(),
+  description: z.string().max(1600).optional(),
+  department: z.string().max(60).optional(),
+  commune: z.string().min(2).max(60).optional(),
+  quartier: z.string().max(60).optional(),
+  landmark: z.string().max(160).optional(),
+  phone: z.string().min(6).max(30).optional(),
+  email: z.string().max(120).optional(),
+  hours: z.string().max(160).optional(),
+  closed_days: z.string().max(160).optional(),
+  delivery_zones: z.string().max(240).optional(),
+  min_order_xof: z.number().min(0).max(100000).optional(),
+  prep_minutes: z.number().min(0).max(600).optional(),
+  offers_pickup: z.boolean().optional(),
+  offers_delivery: z.boolean().optional(),
+  easy_access: z.boolean().optional(),
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
+  image_url: z.string().max(600).optional(),
+  image_alt: z.string().max(200).optional(),
+  cover_image_url: z.string().max(600).optional(),
+});
+
+export const updateVendorProfile = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(profileSchema)
+  .handler(async ({ data, context }) => {
+    const service = context.getBase44().asServiceRole;
+    const vendor = await vendorForUser(context);
+    if (!vendor) throw refuse("Aucun profil associé à votre compte.");
+    if (context.user.role !== "admin" && vendor.status === "suspendu") {
+      throw refuse("Votre fiche est suspendue : contactez la modération.", 409);
+    }
+
+    const patch = { ...data };
+    const search = normalize(
+      [
+        data.name || vendor.name,
+        data.commune || vendor.commune,
+        data.quartier ?? vendor.quartier,
+        "hanlan porc grillé",
+      ]
+        .filter(Boolean)
+        .join(" "),
+    );
+    patch.search_text = search;
+
+    return service.entities.Vendor.update(vendor.id, patch);
+  });
+
 export const setVendorOpen = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .validator(z.object({ is_open: z.boolean() }))
@@ -390,6 +408,66 @@ export const setVendorOpen = createServerFn({ method: "POST" })
     });
   });
 
+const menuProductSchema = z.object({
+  id: z.string().max(80).optional(),
+  menu_part: z.enum(["hanlan", "kpete", "kpetessin", "garniture", "accompagnement", "boisson"]),
+  name: z.string().min(2).max(80),
+  description: z.string().max(400).optional(),
+  price_xof: z.number().min(0).max(100000),
+  min_amount_xof: z.number().min(0).max(100000).optional(),
+  amount_step_xof: z.number().min(1).max(10000).optional(),
+  max_amount_xof: z.number().min(0).max(200000).optional(),
+  included_grams: z.number().min(0).max(1000).optional(),
+  supplement_step_grams: z.number().min(1).max(1000).optional(),
+  drink_family: z.enum(["local", "gazeuse", "eau", "jus", "autre"]).optional(),
+  image_url: z.string().max(600).optional(),
+  image_alt: z.string().max(200).optional(),
+  is_available: z.boolean().optional(),
+  position: z.number().min(0).max(999).optional(),
+});
+
+export const saveMenuProduct = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(menuProductSchema)
+  .handler(async ({ data, context }) => {
+    const service = context.getBase44().asServiceRole;
+    const vendor = await vendorForUser(context);
+    if (!vendor) throw refuse("Aucun profil associé à votre compte.");
+
+    if (data.id) {
+      const existing = await service.entities.Product.get(data.id).catch(() => null);
+      if (!existing || existing.vendor_id !== vendor.id) {
+        throw refuse("Cet article n'appartient pas à votre carte.");
+      }
+      const { id, ...patch } = data;
+      return service.entities.Product.update(id, patch);
+    }
+
+    const current = await service.entities.Product.count({ vendor_id: vendor.id });
+    if (current >= 80) throw refuse("Votre carte a atteint la limite de 80 articles.", 409);
+
+    return service.entities.Product.create({
+      ...data,
+      vendor_id: vendor.id,
+      is_available: data.is_available !== false,
+    });
+  });
+
+export const deleteMenuProduct = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ product_id: z.string().min(1).max(80) }))
+  .handler(async ({ data, context }) => {
+    const service = context.getBase44().asServiceRole;
+    const vendor = await vendorForUser(context);
+    if (!vendor) throw refuse("Aucun profil associé à votre compte.");
+    const existing = await service.entities.Product.get(data.product_id).catch(() => null);
+    if (!existing || existing.vendor_id !== vendor.id) {
+      throw refuse("Cet article n'appartient pas à votre carte.");
+    }
+    await service.entities.Product.delete(data.product_id);
+    return { ok: true };
+  });
+
 export const setProductAvailability = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .validator(z.object({ product_id: z.string().min(1).max(80), is_available: z.boolean() }))
@@ -397,11 +475,10 @@ export const setProductAvailability = createServerFn({ method: "POST" })
     const service = context.getBase44().asServiceRole;
     const vendor = await vendorForUser(context);
     if (!vendor) throw refuse("Aucun profil associé à votre compte.");
-    const products = await service.entities.Product.filter(
-      { id: data.product_id, vendor_id: vendor.id },
-      { limit: 1 },
-    );
-    if (!listOf(products)[0]) throw refuse("Cet article n'appartient pas à votre boutique.");
+    const product = await service.entities.Product.get(data.product_id).catch(() => null);
+    if (!product || product.vendor_id !== vendor.id) {
+      throw refuse("Cet article n'appartient pas à votre boutique.");
+    }
     return service.entities.Product.update(data.product_id, { is_available: data.is_available });
   });
 

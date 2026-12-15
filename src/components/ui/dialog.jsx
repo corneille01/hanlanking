@@ -37,9 +37,9 @@ const DialogContent = React.forwardRef(({ className, children, ...props }, ref) 
       {...props}>
       {children}
       <DialogPrimitive.Close
-        className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
-        <X className="h-4 w-4" />
-        <span className="sr-only">Close</span>
+        className="absolute right-2 top-2 z-10 inline-flex h-11 w-11 items-center justify-center border border-[var(--filet)] bg-[var(--surface)] text-[var(--charbon)] transition-colors hover:bg-[var(--cendre-2)] focus:outline-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[var(--lagune)]">
+        <X className="h-5 w-5" aria-hidden="true" />
+        <span className="sr-only">Fermer la fenêtre</span>
       </DialogPrimitive.Close>
     </DialogPrimitive.Content>
   </DialogPortal>
