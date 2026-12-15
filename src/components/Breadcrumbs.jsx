@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { JsonLd } from "@/components/JsonLd";
 
 /**
  * Fil d'Ariane visible + données structurées BreadcrumbList.
- * `items` suit la hiérarchie réelle : { label, to?, params? }.
+ * `items` suit la hiérarchie réelle : { label, to?, params?, search? }.
  */
 export function Breadcrumbs({ items, className = "" }) {
   const [origin, setOrigin] = useState("");
@@ -14,22 +15,24 @@ export function Breadcrumbs({ items, className = "" }) {
 
   const trail = [{ label: "Accueil", to: "/" }, ...items];
 
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: trail.map((item, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: item.label,
-      ...(item.to
-        ? {
-            item: `${origin}${item.to === "/" ? "" : item.to}${
-              item.params?.slug ? `/${item.params.slug}` : ""
-            }`,
-          }
-        : {}),
-    })),
-  };
+  const json = origin
+    ? JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: trail.map((item, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: item.label,
+          ...(item.to
+            ? {
+                item: `${origin}${item.to === "/" ? "" : item.to}${
+                  item.params?.slug ? `/${item.params.slug}` : ""
+                }`,
+              }
+            : {}),
+        })),
+      })
+    : "";
 
   return (
     <nav aria-label="Fil d'Ariane" className={className}>
@@ -57,12 +60,7 @@ export function Breadcrumbs({ items, className = "" }) {
           );
         })}
       </ol>
-      {origin ? (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-        />
-      ) : null}
+      <JsonLd json={json} />
     </nav>
   );
 }

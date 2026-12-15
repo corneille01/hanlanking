@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { JsonLd } from "@/components/JsonLd";
 
 /**
- * Injecte un bloc JSON-LD (Schema.org) une fois l'origine connue du navigateur,
+ * Bloc JSON-LD (Schema.org) d'une page, construit avec l'origine du navigateur
  * pour que les URL soient absolues sans figer de domaine dans le code.
  */
 export function StructuredData({ build }) {
@@ -17,6 +18,5 @@ export function StructuredData({ build }) {
     }
   }, []);
 
-  if (!json) return null;
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />;
+  return <JsonLd json={json} />;
 }
