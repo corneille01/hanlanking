@@ -56,14 +56,10 @@ export const getVendor = createServerFn({ method: "GET" })
     );
     const vendor = listOf(vendors)[0];
     if (!vendor) return null;
-    const products = await db.entities.Product.filter(
-      { vendor_id: vendor.id },
-      { sort: "position", limit: 60 },
-    );
-    const options = await db.entities.ProductOption.filter(
-      { vendor_id: vendor.id },
-      { limit: 200 },
-    );
+    const [products, options] = await Promise.all([
+      db.entities.Product.filter({ vendor_id: vendor.id }, { sort: "position", limit: 60 }),
+      db.entities.ProductOption.filter({ vendor_id: vendor.id }, { limit: 200 }),
+    ]);
     return { vendor, products: listOf(products), options: listOf(options) };
   });
 
@@ -76,32 +72,32 @@ const itemSchema = z.object({
     .array(
       z.object({
         option_id: z.string().min(1).max(80),
-        qty: z.number().int().min(0).max(12),
+        qty: z.number().int().min(0).max(30),
       }),
     )
-    .max(8)
+    .max(20)
     .default([]),
 });
 
 async function computeQuote(db, vendorId, items) {
   const productIds = [...new Set(items.map((item) => item.product_id))];
-  const optionIds = [
-    ...new Set(items.flatMap((item) => (item.options || []).map((option) => option.option_id))),
-  ];
 
-  const productPage = await db.entities.Product.filter(
-    { vendor_id: vendorId, id: { $in: productIds } },
-    { limit: 100 },
-  );
+  // Deux requêtes menées en parallèle : les articles et tous leurs choix.
+  const [productPage, optionPage] = await Promise.all([
+    db.entities.Product.filter({ vendor_id: vendorId, id: { $in: productIds } }, { limit: 100 }),
+    db.entities.ProductOption.filter(
+      { vendor_id: vendorId, product_id: { $in: productIds } },
+      { limit: 400 },
+    ),
+  ]);
   const products = new Map(listOf(productPage).map((product) => [product.id, product]));
 
-  const optionPage = optionIds.length
-    ? await db.entities.ProductOption.filter(
-        { vendor_id: vendorId, id: { $in: optionIds } },
-        { limit: 100 },
-      )
-    : { items: [] };
-  const options = new Map(listOf(optionPage).map((option) => [option.id, option]));
+  const optionsByProduct = new Map();
+  for (const option of listOf(optionPage)) {
+    const list = optionsByProduct.get(option.product_id) || [];
+    list.push(option);
+    optionsByProduct.set(option.product_id, list);
+  }
 
   const lines = items.map((item) => {
     const product = products.get(item.product_id);
@@ -109,9 +105,28 @@ async function computeQuote(db, vendorId, items) {
       throw refuse("Un article de votre panier n'est plus disponible.", 409);
     }
 
-    const chosen = (item.options || [])
-      .map(({ option_id, qty }) => ({ option: options.get(option_id), qty }))
-      .filter(({ option, qty }) => option && option.product_id === product.id && qty > 0)
+    const productOptions = optionsByProduct.get(product.id) || [];
+    const available = new Map(productOptions.map((option) => [option.id, option]));
+    const picked = (item.options || [])
+      .map(({ option_id, qty }) => ({ option: available.get(option_id), qty }))
+      .filter(({ option, qty }) => option && qty > 0);
+
+    // Un menu composé exige une base : sans choix, la base par défaut s'applique.
+    const bases = productOptions.filter((option) => option.group === "base");
+    if (bases.length && !picked.some(({ option }) => option.group === "base")) {
+      const fallback = bases.find((option) => option.is_default) || bases[0];
+      picked.push({ option: fallback, qty: fallback.unit === "gramme" ? 5 : 1 });
+    }
+
+    // Base et accompagnement sont uniques : on ne retient que le premier de chaque.
+    const seen = new Set();
+    const chosen = picked
+      .filter(({ option }) => {
+        if (option.group !== "base" && option.group !== "accompagnement") return true;
+        if (seen.has(option.group)) return false;
+        seen.add(option.group);
+        return true;
+      })
       .map(({ option, qty }) => {
         const included = Number(option.included_qty) || 0;
         const max = Number(option.max_qty) || 6;
@@ -120,6 +135,9 @@ async function computeQuote(db, vendorId, items) {
         return {
           id: option.id,
           name: option.name,
+          group: option.group || "accompagnement",
+          unit: option.unit || "piece",
+          gram_step: option.gram_step || 0,
           price_xof: option.price_xof || 0,
           qty: total,
           included_qty: included,
@@ -128,7 +146,10 @@ async function computeQuote(db, vendorId, items) {
         };
       });
 
-    const unit = (product.price_xof || 0) + chosen.reduce((sum, option) => sum + option.line_xof, 0);
+    const hasBase = chosen.some((option) => option.group === "base");
+    const unit =
+      (hasBase ? 0 : product.price_xof || 0) +
+      chosen.reduce((sum, option) => sum + option.line_xof, 0);
 
     return {
       product_id: product.id,

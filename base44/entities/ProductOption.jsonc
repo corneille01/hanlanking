@@ -12,11 +12,50 @@
     },
     "name": {
       "type": "string",
-      "title": "Option"
+      "title": "Choix propos\u00e9"
+    },
+    "description": {
+      "type": "string",
+      "title": "Pr\u00e9cision courte"
+    },
+    "group": {
+      "type": "string",
+      "title": "\u00c9tape du menu",
+      "enum": [
+        "base",
+        "accompagnement",
+        "garniture",
+        "supplement"
+      ],
+      "enumColors": [
+        "red",
+        "yellow",
+        "green",
+        "blue"
+      ],
+      "default": "accompagnement"
+    },
+    "unit": {
+      "type": "string",
+      "title": "Unit\u00e9 de facturation",
+      "enum": [
+        "piece",
+        "gramme"
+      ],
+      "enumColors": [
+        "gray",
+        "purple"
+      ],
+      "default": "piece"
     },
     "price_xof": {
       "type": "number",
-      "title": "Suppl\u00e9ment par unit\u00e9 (FCFA)",
+      "title": "Prix par unit\u00e9 ou par palier (FCFA)",
+      "default": 0
+    },
+    "gram_step": {
+      "type": "number",
+      "title": "Grammes ajout\u00e9s par palier",
       "default": 0
     },
     "included_qty": {
@@ -26,29 +65,33 @@
     },
     "max_qty": {
       "type": "number",
-      "title": "Quantit\u00e9 maximale par menu",
+      "title": "Quantit\u00e9 maximale",
       "default": 6
     },
-    "group": {
+    "image_url": {
       "type": "string",
-      "title": "Famille",
-      "enum": [
-        "accompagnement",
-        "sauce",
-        "supplement"
-      ],
-      "enumColors": [
-        "yellow",
-        "red",
-        "blue"
-      ],
-      "default": "accompagnement"
+      "title": "Vignette"
+    },
+    "image_alt": {
+      "type": "string",
+      "title": "Description de la vignette"
+    },
+    "position": {
+      "type": "number",
+      "title": "Ordre d'affichage",
+      "default": 0
+    },
+    "is_default": {
+      "type": "boolean",
+      "title": "Choix coch\u00e9 par d\u00e9faut",
+      "default": false
     }
   },
   "required": [
     "vendor_id",
     "product_id",
-    "name"
+    "name",
+    "group"
   ],
   "rls": {
     "read": {},

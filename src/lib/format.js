@@ -24,9 +24,20 @@ export const formatDate = (iso) => {
   });
 };
 
+export const formatGrammes = (grams) => `${Math.round(Number(grams) || 0)} g`;
+
 export const describeOption = (option) => {
   const quantity = option.qty || 0;
   const extra = Math.max(0, quantity - (option.included_qty || 0));
+
+  if (option.group === "garniture") return option.name;
+
+  if (option.unit === "gramme") {
+    const parts = [`${option.name} +${formatGrammes(quantity * (option.gram_step || 0))}`];
+    if (extra) parts.push(formatXof(extra * (option.price_xof || 0)));
+    return parts.join(" · ");
+  }
+
   const parts = [`${option.name} ×${quantity}`];
   if (option.included_qty) parts.push(`${option.included_qty} inclus`);
   if (extra) parts.push(`+${extra} × ${formatXof(option.price_xof)}`);

@@ -2,20 +2,14 @@ import { lazy, Suspense } from "react";
 import { ClientOnly, createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Image } from "@/components/ui/image";
 import { getVendor } from "@/lib/server-fns";
-import { formatXof, formatHeure } from "@/lib/format";
+import { formatHeure } from "@/lib/format";
 import { OpenTag } from "@/components/OpenTag";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { FourneePill } from "@/components/FourneePill";
-import { MenuPicker } from "@/components/vendors/MenuPicker";
+import { MenuCard } from "@/components/vendors/MenuCard";
 import { ReportDialog } from "@/components/vendors/ReportDialog";
 
 const VendorMap = lazy(() => import("@/components/vendors/VendorMap"));
-
-const BASE_LABELS = {
-  viande: "Viande grillée",
-  kpete: "Kpètè",
-  sans_viande: "Sans viande",
-};
 
 const MapFallback = () => (
   <div className="h-[300px] w-full border border-[var(--filet)] bg-[var(--cendre-2)]" />
@@ -192,63 +186,21 @@ function VendorPage() {
           La carte
         </h2>
         <p className="mt-[var(--s2)] text-[var(--gris)]">
-          Tous les articles contiennent du porc sauf mention contraire. Les accompagnements et
-          sauces sont déclarés par le professionnel.
+          Composez votre menu comme vous l'aimez : cochez votre base puis saisissez le montant
+          voulu, choisissez l'accompagnement, les garnitures puis les suppléments facturés au poids.
+          Tous les articles contiennent du porc sauf mention contraire.
         </p>
 
         {products.length ? (
           <div className="mt-[var(--s5)] grid gap-[var(--s4)] sm:grid-cols-2 lg:grid-cols-3">
-            {products.map((product) => {
-              const productOptions = options.filter((option) => option.product_id === product.id);
-              const included = productOptions.filter((option) => (option.included_qty || 0) > 0);
-              return (
-                <article key={product.id} className="card flex flex-col">
-                  <div className="aspect-[4/3] overflow-hidden bg-[var(--cendre-2)]">
-                    <Image
-                      src={product.image_url}
-                      alt={product.image_alt || product.name}
-                      fittingType="fill"
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                  <div className="flex flex-1 flex-col p-[var(--s4)]">
-                    <h3 className="font-titre text-[1.1rem]">{product.name}</h3>
-                    <p className="mt-[var(--s1)] text-[0.9rem] text-[var(--gris)]">
-                      {product.description}
-                    </p>
-                    {product.category === "menu" && product.base_type ? (
-                      <p className="mt-[var(--s2)] text-[0.8rem] font-bold text-[var(--kpete)]">
-                        {BASE_LABELS[product.base_type] || product.base_type}
-                      </p>
-                    ) : null}
-                    <p className="mt-[var(--s3)] font-bold">
-                      {product.category === "menu"
-                        ? `Dès ${formatXof(product.price_xof)}`
-                        : formatXof(product.price_xof)}
-                    </p>
-                    {included.length ? (
-                      <p className="mt-[var(--s1)] text-[0.85rem] text-[var(--gris)]">
-                        Inclus : {included.map((option) => option.name).join(" · ")}
-                      </p>
-                    ) : null}
-                    {product.contains_pork ? (
-                      <p className="mt-[var(--s1)] text-[0.8rem] font-bold text-[var(--kpete)]">
-                        Contient du porc
-                      </p>
-                    ) : null}
-                    <div className="mt-auto pt-[var(--s4)]">
-                      {product.is_available === false ? (
-                        <p className="border border-[var(--filet)] p-[var(--s2)] text-center text-[0.9rem] text-[var(--gris)]">
-                          Indisponible aujourd'hui
-                        </p>
-                      ) : (
-                        <MenuPicker product={product} options={productOptions} vendor={vendor} />
-                      )}
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
+            {products.map((product) => (
+              <MenuCard
+                key={product.id}
+                product={product}
+                options={options.filter((option) => option.product_id === product.id)}
+                vendor={vendor}
+              />
+            ))}
           </div>
         ) : (
           <p className="mt-[var(--s4)] border border-[var(--filet)] p-[var(--s4)] text-[var(--gris)]">

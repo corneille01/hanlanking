@@ -166,6 +166,15 @@
                 "name": {
                   "type": "string"
                 },
+                "group": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "gram_step": {
+                  "type": "number"
+                },
                 "price_xof": {
                   "type": "number"
                 },

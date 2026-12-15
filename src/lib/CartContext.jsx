@@ -12,12 +12,18 @@ const optionSignature = (options) =>
 
 const lineKey = (productId, options) => `${productId}|${optionSignature(options)}`;
 
-export const unitPriceOf = (product, options) =>
-  (product.price_xof || 0) +
-  options.reduce((sum, option) => {
-    const extra = Math.max(0, (option.qty || 0) - (option.included_qty || 0));
-    return sum + extra * (option.price_xof || 0);
-  }, 0);
+export const unitPriceOf = (product, options) => {
+  // Un menu composé facture ses bases : le prix affiché de l'article ne s'ajoute pas.
+  const hasBase = options.some((option) => option.group === "base" && (option.qty || 0) > 0);
+  const base = hasBase ? 0 : product.price_xof || 0;
+  return (
+    base +
+    options.reduce((sum, option) => {
+      const extra = Math.max(0, (option.qty || 0) - (option.included_qty || 0));
+      return sum + extra * (option.price_xof || 0);
+    }, 0)
+  );
+};
 
 export function CartProvider({ children }) {
   const [cart, setCart] = useState({ vendor: null, lines: [] });
@@ -59,6 +65,9 @@ export function CartProvider({ children }) {
         .map((option) => ({
           id: option.id,
           name: option.name,
+          group: option.group || "accompagnement",
+          unit: option.unit || "piece",
+          gram_step: option.gram_step || 0,
           price_xof: option.price_xof || 0,
           qty: option.qty || 0,
           included_qty: option.included_qty || 0,
