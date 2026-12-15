@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 
 export const Route = createFileRoute("/_site/mentions-legales")({
   head: () => ({
@@ -16,8 +17,9 @@ export const Route = createFileRoute("/_site/mentions-legales")({
 
 function LegalPage() {
   return (
-    <div className="u-container py-[var(--s6)]">
-      <h1 className="font-titre text-[clamp(1.9rem,4.4vw,2.8rem)]">
+    <div className="u-container justifie py-[var(--s6)]">
+      <Breadcrumbs items={[{ label: "Mentions légales" }]} />
+      <h1 className="mt-[var(--s3)] font-titre text-[clamp(1.9rem,4.4vw,2.8rem)]">
         Mentions légales et données personnelles
       </h1>
       <p className="mesure mt-[var(--s4)] border border-[var(--gari)] bg-[var(--surface)] p-[var(--s4)] text-[0.95rem]">

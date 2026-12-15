@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Image } from "@/components/ui/image";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 
 export const Route = createFileRoute("/_site/le-hanlan")({
   head: () => ({
@@ -45,14 +46,8 @@ const VOCABULAIRE = [
 
 function HanlanPage() {
   return (
-    <div className="u-container py-[var(--s6)]">
-      <nav aria-label="Fil d'Ariane" className="text-[0.9rem] text-[var(--gris)]">
-        <Link to="/" className="hover:underline">
-          Accueil
-        </Link>
-        <span aria-hidden="true"> / </span>
-        <span>Le hanlan</span>
-      </nav>
+    <div className="u-container justifie py-[var(--s6)]">
+      <Breadcrumbs items={[{ label: "Le hanlan" }]} />
 
       <h1 className="equilibre mt-[var(--s3)] font-titre text-[clamp(1.9rem,4.6vw,3rem)]">
         Le hanlan, une spécialité fortement associée à Porto-Novo

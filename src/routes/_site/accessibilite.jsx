@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 
 export const Route = createFileRoute("/_site/accessibilite")({
   head: () => ({
@@ -26,8 +27,9 @@ const MESURES = [
 
 function AccessibilityPage() {
   return (
-    <div className="u-container py-[var(--s6)]">
-      <h1 className="font-titre text-[clamp(1.9rem,4.4vw,2.8rem)]">Accessibilité</h1>
+    <div className="u-container justifie py-[var(--s6)]">
+      <Breadcrumbs items={[{ label: "Accessibilité" }]} />
+      <h1 className="mt-[var(--s3)] font-titre text-[clamp(1.9rem,4.4vw,2.8rem)]">Accessibilité</h1>
       <p className="mesure mt-[var(--s4)] text-[var(--gris)]">
         L'accessibilité est une exigence de conception, pas une option. La cible est le niveau AA des
         règles WCAG 2.2 sur l'ensemble des parcours : recherche, fiche, panier, commande, espace

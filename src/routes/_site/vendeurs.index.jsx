@@ -3,6 +3,7 @@ import { listVendors } from "@/lib/server-fns";
 import { VendorCard } from "@/components/VendorCard";
 import { VendorFilters } from "@/components/vendors/VendorFilters";
 import { EmptyState } from "@/components/EmptyState";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 
 export const Route = createFileRoute("/_site/vendeurs/")({
   validateSearch: (search) => ({
@@ -33,18 +34,17 @@ function VendorsPage() {
 
   return (
     <div className="u-container py-[var(--s6)]">
-      <nav aria-label="Fil d'Ariane" className="text-[0.9rem] text-[var(--gris)]">
-        <Link to="/" className="hover:underline">
-          Accueil
-        </Link>
-        <span aria-hidden="true"> / </span>
-        <span>Annuaire</span>
-      </nav>
+      <Breadcrumbs
+        items={[
+          { label: "Professionnels" },
+          ...(search.commune ? [{ label: search.commune }] : []),
+        ]}
+      />
 
       <h1 className="mt-[var(--s3)] font-titre text-[clamp(1.9rem,4.4vw,2.8rem)]">
         Trouver un professionnel
       </h1>
-      <p className="mesure mt-[var(--s2)] text-[var(--gris)]">
+      <p className="justifie mesure mt-[var(--s2)] text-[var(--gris)]">
         L'annuaire se consulte sans compte. Les filtres restent dans l'adresse de la page, vous
         pouvez donc partager un résultat ou revenir en arrière sans rien perdre.
       </p>

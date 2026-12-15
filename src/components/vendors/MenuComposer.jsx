@@ -9,7 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useCart } from "@/lib/CartContext";
-import { DRINK_FAMILIES, PART, PART_LABELS, PLAT_PARTS, buildMenu, emptyDraft } from "@/lib/menu";
+import { DRINK_FAMILIES, PART_LABELS, PLAT_PARTS, buildMenu, emptyDraft } from "@/lib/menu";
 import { AmountRow } from "@/components/vendors/AmountRow";
 import { GarnishRow } from "@/components/vendors/GarnishRow";
 import { QtyRow } from "@/components/vendors/QtyRow";
@@ -233,5 +233,3 @@ export function MenuComposer({ vendor, products, lexicon = [] }) {
     </div>
   );
 }
-
-export const MENU_PART_BOISSON = PART.BOISSON;

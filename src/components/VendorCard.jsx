@@ -40,16 +40,16 @@ export function VendorCard({ vendor }) {
             {vendor.offers_delivery ? "Retrait et livraison" : "Retrait sur place"}
           </span>
         </div>
-        <div className="mt-auto flex items-center justify-between gap-[var(--s3)] pt-[var(--s4)]">
-          <span className="text-[0.9rem] text-[var(--gris)]">
+        <div className="mt-auto pt-[var(--s4)]">
+          <p className="text-[0.9rem] text-[var(--gris)]">
             {vendor.price_from_xof
               ? `dès ${new Intl.NumberFormat("fr-FR").format(vendor.price_from_xof)} FCFA`
               : "carte à consulter"}
-          </span>
+          </p>
           <Link
             to="/vendeurs/$slug"
             params={{ slug: vendor.slug }}
-            className="btn btn-outline h-[40px] px-[var(--s3)] text-[0.9rem]"
+            className="btn btn-outline mt-[var(--s2)] h-[44px] w-full justify-center text-[0.9rem]"
           >
             Voir la fiche
             <i className="fa-solid fa-arrow-right text-[0.75em]" aria-hidden="true" />

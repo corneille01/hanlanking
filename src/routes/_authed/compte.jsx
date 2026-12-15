@@ -4,6 +4,7 @@ import { formatXof } from "@/lib/format";
 import { ORDER_STATUS } from "@/lib/order-status";
 import { StatusBadge } from "@/components/StatusBadge";
 import { EmptyState } from "@/components/EmptyState";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 
 export const Route = createFileRoute("/_authed/compte")({
   loader: () => listMyOrders(),
@@ -17,7 +18,8 @@ function AccountPage() {
 
   return (
     <div className="mx-auto w-full max-w-[900px] px-[var(--s4)] py-[var(--s6)]">
-      <h1 className="font-titre text-[clamp(1.7rem,4vw,2.3rem)]">Mon compte</h1>
+      <Breadcrumbs items={[{ label: "Mon compte" }]} />
+      <h1 className="mt-[var(--s3)] font-titre text-[clamp(1.7rem,4vw,2.3rem)]">Mon compte</h1>
       <p className="mt-[var(--s2)] text-[var(--gris)]">{user?.email}</p>
 
       <div className="mt-[var(--s5)] flex flex-wrap gap-[var(--s2)]">
