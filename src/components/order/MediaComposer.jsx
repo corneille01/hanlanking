@@ -31,7 +31,8 @@ export function MediaComposer({ onSend, disabled }) {
   useEffect(
     () => () => {
       if (timerRef.current) clearInterval(timerRef.current);
-      recorderRef.current?.stream?.getTracks?.().forEach((track) => track.stop());
+      const stream = recorderRef.current?.stream;
+      (stream?.getTracks?.() || []).forEach((track) => track.stop());
     },
     [],
   );

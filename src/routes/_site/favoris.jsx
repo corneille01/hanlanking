@@ -22,16 +22,19 @@ function FavoritesPage() {
   const load = useServerFn(listVendorsByIds);
   const [vendors, setVendors] = useState([]);
   const [loading, setLoading] = useState(true);
+  // Clé stable : la liste ne se recharge que si les favoris changent réellement.
+  const idsKey = ids.join("|");
 
   useEffect(() => {
     let active = true;
-    if (!ids.length) {
-      setVendors([]);
+    const wanted = idsKey ? idsKey.split("|") : [];
+    if (!wanted.length) {
+      setVendors((current) => (current.length ? [] : current));
       setLoading(false);
       return undefined;
     }
     setLoading(true);
-    load({ data: { ids } })
+    load({ data: { ids: wanted } })
       .then((result) => {
         if (active) setVendors(result.vendors || []);
       })
@@ -44,7 +47,7 @@ function FavoritesPage() {
     return () => {
       active = false;
     };
-  }, [ids, load]);
+  }, [idsKey, load]);
 
   return (
     <div className="u-container py-[var(--s6)]">

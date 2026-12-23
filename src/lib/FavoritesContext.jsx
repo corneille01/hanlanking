@@ -52,8 +52,16 @@ export function FavoritesProvider({ children }) {
   return <FavoritesContext.Provider value={value}>{children}</FavoritesContext.Provider>;
 }
 
+// Repli neutre : un composant isolé (aperçu, page hors du site public) ne casse
+// jamais le rendu faute de fournisseur.
+const NO_FAVORITES = {
+  ids: [],
+  count: 0,
+  has: () => false,
+  toggle: () => {},
+  clear: () => {},
+};
+
 export function useFavorites() {
-  const context = useContext(FavoritesContext);
-  if (!context) throw new Error("useFavorites doit être utilisé dans FavoritesProvider");
-  return context;
+  return useContext(FavoritesContext) ?? NO_FAVORITES;
 }
