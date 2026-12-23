@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
 import { normalize } from "@/lib/format";
-import { buildMenu, emptyDraft, PART } from "@/lib/menu";
+import { buildMenu, emptyDraft, PART, PART_LABELS } from "@/lib/menu";
 
 const listOf = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
 
@@ -82,6 +82,27 @@ export const listLexicon = createServerFn({ method: "GET" }).handler(async ({ co
   const page = await context.getBase44().entities.Lexicon.list({ sort: "position", limit: 60 });
   return { terms: listOf(page) };
 });
+
+/** Choix du parcours « Commander » : villes, quartiers, professionnels, catégories. */
+export const getCommanderOptions = createServerFn({ method: "GET" }).handler(
+  async ({ context }) => {
+    const page = await context
+      .getBase44()
+      .entities.Vendor.filter({ status: "publie" }, { sort: "-verified", limit: 300 });
+    const vendors = listOf(page).map((vendor) => ({
+      id: vendor.id,
+      name: vendor.name,
+      slug: vendor.slug,
+      commune: vendor.commune || "",
+      quartier: vendor.quartier || "",
+    }));
+    return {
+      vendors,
+      communes: [...new Set(vendors.map((vendor) => vendor.commune).filter(Boolean))].sort(),
+      categories: Object.entries(PART_LABELS).map(([key, label]) => ({ key, label })),
+    };
+  },
+);
 
 /* ------------------------------------------------------------------- devis */
 

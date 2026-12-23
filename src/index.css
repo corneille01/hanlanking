@@ -316,6 +316,24 @@
     color: var(--erreur);
   }
 
+  /* Appel à l'action principal de la barre de navigation. Couleur distinctive
+     (braise) pour rester identifiable sur ordinateur, tablette et téléphone. */
+  .btn-commander {
+    background: var(--braise);
+    border-color: var(--braise);
+    color: var(--blanc);
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    padding-inline: var(--s5);
+  }
+
+  .btn-commander:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--braise) 82%, var(--charbon));
+    border-color: color-mix(in srgb, var(--braise) 82%, var(--charbon));
+  }
+
   .field {
     width: 100%;
     min-height: var(--cible-min);

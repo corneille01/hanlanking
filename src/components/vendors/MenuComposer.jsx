@@ -31,7 +31,7 @@ const SectionTitle = ({ step, children }) => (
  * Carte unique du professionnel : les six parties de la composition.
  * Le prix affiché vient du même moteur que celui utilisé par le serveur.
  */
-export function MenuComposer({ vendor, products, lexicon = [] }) {
+export function MenuComposer({ vendor, products, lexicon = [], focusPart }) {
   const navigate = useNavigate();
   const { cart, setMenu } = useCart();
   const [draft, setDraft] = useState(emptyDraft);
@@ -42,6 +42,13 @@ export function MenuComposer({ vendor, products, lexicon = [] }) {
     if (touched) return;
     if (cart.vendor && cart.vendor.id === vendor.id && cart.draft) setDraft(cart.draft);
   }, [cart, touched, vendor.id]);
+
+  // Le parcours « Commander » ouvre directement la catégorie choisie.
+  useEffect(() => {
+    if (!focusPart) return;
+    const target = document.getElementById(`carte-${focusPart}`);
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [focusPart]);
 
   const menu = useMemo(() => buildMenu(products, draft), [products, draft]);
 
@@ -95,7 +102,8 @@ export function MenuComposer({ vendor, products, lexicon = [] }) {
           return (
             <div
               key={part}
-              className="border-t border-[var(--filet)] py-[var(--s4)] first:border-t-0 first:pt-0"
+              id={`carte-${part}`}
+              className="scroll-mt-[84px] border-t border-[var(--filet)] py-[var(--s4)] first:border-t-0 first:pt-0"
             >
               <SectionTitle step={step}>
                 <TermHint label={product.name || PART_LABELS[part]} lexicon={lexicon} />
@@ -119,7 +127,7 @@ export function MenuComposer({ vendor, products, lexicon = [] }) {
         })}
 
         {menu.garnitures.length ? (
-          <div className="border-t border-[var(--filet)] py-[var(--s4)]">
+          <div id="carte-garniture" className="scroll-mt-[84px] border-t border-[var(--filet)] py-[var(--s4)]">
             <SectionTitle step={++step}>{PART_LABELS.garniture}</SectionTitle>
             <p className="aide mt-[var(--s2)]">
               Les garnitures de base sont incluses. Au-delà, chaque tranche de{" "}
@@ -146,7 +154,7 @@ export function MenuComposer({ vendor, products, lexicon = [] }) {
         ) : null}
 
         {menu.accompagnements.length ? (
-          <div className="border-t border-[var(--filet)] py-[var(--s4)]">
+          <div id="carte-accompagnement" className="scroll-mt-[84px] border-t border-[var(--filet)] py-[var(--s4)]">
             <SectionTitle step={++step}>{PART_LABELS.accompagnement}</SectionTitle>
             <p className="aide mt-[var(--s2)]">
               Vendus à l'unité, aucun accompagnement n'est inclus dans le prix du menu.
@@ -167,7 +175,7 @@ export function MenuComposer({ vendor, products, lexicon = [] }) {
         ) : null}
 
         {menu.boissons.length ? (
-          <div className="border-t border-[var(--filet)] py-[var(--s4)]">
+          <div id="carte-boisson" className="scroll-mt-[84px] border-t border-[var(--filet)] py-[var(--s4)]">
             <SectionTitle step={++step}>{PART_LABELS.boisson}</SectionTitle>
             {drinkGroups.map((family) => (
               <div key={family.key} className="mt-[var(--s3)]">

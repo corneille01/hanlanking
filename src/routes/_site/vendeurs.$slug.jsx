@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { ClientOnly, createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Image } from "@/components/ui/image";
+import { MediaFrame } from "@/components/MediaFrame";
 import { getVendor } from "@/lib/server-fns";
 import { formatHeure } from "@/lib/format";
 import { OpenTag } from "@/components/OpenTag";
@@ -23,6 +24,9 @@ const summaryOf = (vendor) =>
   (vendor.tagline || vendor.description || "").replace(/\s+/g, " ").trim().slice(0, 155);
 
 export const Route = createFileRoute("/_site/vendeurs/$slug")({
+  validateSearch: (search) => ({
+    part: typeof search.part === "string" && search.part ? search.part : undefined,
+  }),
   loader: async ({ params }) => {
     const data = await getVendor({ data: { slug: params.slug } });
     if (!data) throw notFound();
@@ -51,6 +55,7 @@ export const Route = createFileRoute("/_site/vendeurs/$slug")({
 
 function VendorPage() {
   const { vendor, products, lexicon } = Route.useLoaderData();
+  const { part } = Route.useSearch();
   const since = vendor.fournee_at ? formatHeure(vendor.fournee_at) : null;
   const cover = vendor.cover_image_url || vendor.image_url;
   const hasGeo = Boolean(vendor.latitude && vendor.longitude);
@@ -213,6 +218,30 @@ function VendorPage() {
         </aside>
       </div>
 
+      {vendor.video_url || vendor.promo_image_url ? (
+        <section aria-labelledby="medias-titre" className="mt-[var(--s5)]">
+          <h2 id="medias-titre" className="font-titre text-[1.15rem]">
+            En images
+          </h2>
+          <div className="mt-[var(--s2)] grid gap-[var(--s3)] sm:grid-cols-2">
+            {vendor.video_url ? (
+              <MediaFrame
+                kind="video"
+                src={vendor.video_url}
+                alt={vendor.video_alt || `Vidéo de présentation de ${vendor.name}`}
+                poster={vendor.image_url}
+              />
+            ) : null}
+            {vendor.promo_image_url ? (
+              <MediaFrame
+                src={vendor.promo_image_url}
+                alt={vendor.promo_image_alt || `Visuel promotionnel de ${vendor.name}`}
+              />
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
       <section id="carte" aria-labelledby="carte-titre" className="mt-[var(--s6)] scroll-mt-[84px]">
         <h2 id="carte-titre" className="font-titre text-[clamp(1.4rem,3.4vw,1.9rem)]">
           La carte
@@ -222,7 +251,7 @@ function VendorPage() {
           porc sauf mention contraire.
         </p>
         <div className="mt-[var(--s4)]">
-          <MenuComposer vendor={vendor} products={products} lexicon={lexicon} />
+          <MenuComposer vendor={vendor} products={products} lexicon={lexicon} focusPart={part} />
         </div>
       </section>
 

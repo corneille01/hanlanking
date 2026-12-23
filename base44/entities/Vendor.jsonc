@@ -158,6 +158,22 @@
       "type": "string",
       "title": "Photo de couverture"
     },
+    "video_url": {
+      "type": "string",
+      "title": "Vid\u00e9o de pr\u00e9sentation (URL du fichier)"
+    },
+    "video_alt": {
+      "type": "string",
+      "title": "Description de la vid\u00e9o de pr\u00e9sentation"
+    },
+    "promo_image_url": {
+      "type": "string",
+      "title": "Image promotionnelle"
+    },
+    "promo_image_alt": {
+      "type": "string",
+      "title": "Description de l'image promotionnelle"
+    },
     "price_from_xof": {
       "type": "number",
       "title": "Prix d'entr\u00e9e (FCFA)"
