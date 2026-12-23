@@ -52,45 +52,20 @@
       "title": "Type de pi\u00e8ce jointe",
       "enum": [
         "audio",
-        "video",
-        "file"
+        "video"
       ],
       "enumColors": [
         "purple",
-        "blue",
-        "gray"
+        "blue"
       ]
     },
     "media_uri": {
       "type": "string",
       "title": "Pi\u00e8ce jointe (stockage priv\u00e9)"
     },
-    "media_name": {
-      "type": "string",
-      "title": "Nom du fichier joint"
-    },
     "media_seconds": {
       "type": "number",
       "title": "Dur\u00e9e (secondes)"
-    },
-    "edited_at": {
-      "type": "string",
-      "title": "Modifi\u00e9 le"
-    },
-    "deleted_for_all": {
-      "type": "boolean",
-      "title": "Supprim\u00e9 pour tous",
-      "default": false
-    },
-    "hidden_for_client": {
-      "type": "boolean",
-      "title": "Masqu\u00e9 pour le client",
-      "default": false
-    },
-    "hidden_for_pro": {
-      "type": "boolean",
-      "title": "Masqu\u00e9 pour le professionnel",
-      "default": false
     },
     "read_by_pro": {
       "type": "boolean",

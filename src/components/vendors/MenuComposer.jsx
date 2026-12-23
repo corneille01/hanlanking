@@ -29,7 +29,6 @@ import { DrinkFamilyTabs } from "@/components/vendors/DrinkFamilyTabs";
 import { MinimumNotice } from "@/components/vendors/MinimumNotice";
 import { FloatingCartBar } from "@/components/vendors/FloatingCartBar";
 import { UnavailableProducts } from "@/components/vendors/UnavailableProducts";
-import { VoiceOrderPanel } from "@/components/voice/VoiceOrderPanel";
 
 const MAX_TRANCHES = 8;
 
@@ -121,12 +120,6 @@ export function MenuComposer({ vendor, products, lexicon = [], focusPart }) {
   return (
     <div className="grid gap-[var(--s5)] lg:grid-cols-[1.6fr_1fr] lg:items-start">
       <div>
-        <VoiceOrderPanel
-          products={available}
-          draft={draft}
-          patch={patch}
-          onReview={() => setOpen(true)}
-        />
         {PLAT_PARTS.map((part) => {
           const product = platOf(part);
           if (!product) return null;

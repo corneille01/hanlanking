@@ -872,14 +872,102 @@ export const deleteLexiconTerm = createServerFn({ method: "POST" })
   });
 
 /* --------------------------------------------------------------- messagerie */
-/* La conversation vit dans son propre module, avec les mêmes règles d'accès. */
-export {
-  listOrderMessages,
-  sendOrderMessage,
-  sendOrderMedia,
-  editOrderMessage,
-  deleteOrderMessage,
-} from "@/lib/messaging.server-fns";
+
+const threadSchema = z.object({
+  order_id: z.string().min(1).max(80),
+  code: z.string().max(80).optional(),
+});
+
+async function openThread(context, data) {
+  const service = context.getBase44().asServiceRole;
+  const order = await service.entities.Order.get(data.order_id).catch(() => null);
+  if (!order) throw refuse("Commande introuvable.", 404);
+
+  const user = await currentUser(context);
+  const vendors = await service.entities.Vendor.filter({ id: order.vendor_id }, { limit: 1 });
+  const vendor = listOf(vendors)[0] || null;
+
+  let role = null;
+  if (user && user.role === "admin") role = "admin";
+  else if (user && order.customer_user_id && order.customer_user_id === user.id) role = "client";
+  else if (data.code && order.access_code && data.code === order.access_code) role = "client";
+  else if (user && vendor && vendor.owner_email && vendor.owner_email === user.email) role = "pro";
+
+  if (!role) throw refuse("Cette conversation n'est pas accessible depuis ce compte.", 403);
+  return { service, order, vendor, role, user };
+}
+
+export const listOrderMessages = createServerFn({ method: "POST" })
+  .validator(threadSchema)
+  .handler(async ({ data, context }) => {
+    const { service, order, role } = await openThread(context, data);
+    const page = await service.entities.Message.filter(
+      { order_id: order.id },
+      { sort: "created_date", limit: 100 },
+    );
+    if (role === "pro") {
+      await service.entities.Message.updateMany(
+        { order_id: order.id, sender_role: "client", read_by_pro: false },
+        { $set: { read_by_pro: true } },
+      );
+    }
+    if (role === "client") {
+      await service.entities.Message.updateMany(
+        { order_id: order.id, sender_role: "pro", read_by_client: false },
+        { $set: { read_by_client: true } },
+      );
+    }
+    return { messages: listOf(page), role };
+  });
+
+export const sendOrderMessage = createServerFn({ method: "POST" })
+  .validator(threadSchema.extend({ body: z.string().trim().min(1).max(600) }))
+  .handler(async ({ data, context }) => {
+    const { service, order, vendor, role } = await openThread(context, data);
+    const fromPro = role === "pro";
+    return service.entities.Message.create({
+      order_id: order.id,
+      order_reference: order.reference,
+      vendor_id: order.vendor_id,
+      vendor_name: order.vendor_name,
+      vendor_owner_email: vendor?.owner_email || "",
+      customer_user_id: order.customer_user_id || "",
+      customer_name: order.customer_name,
+      sender_role: fromPro ? "pro" : "client",
+      body: data.body,
+      read_by_pro: fromPro,
+      read_by_client: !fromPro,
+    });
+  });
+
+export const sendOrderMedia = createServerFn({ method: "POST" })
+  .validator(
+    threadSchema.extend({
+      media_uri: z.string().min(4).max(400),
+      media_kind: z.enum(["audio", "video"]),
+      media_seconds: z.number().min(0).max(300).optional(),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    const { service, order, vendor, role } = await openThread(context, data);
+    const fromPro = role === "pro";
+    return service.entities.Message.create({
+      order_id: order.id,
+      order_reference: order.reference,
+      vendor_id: order.vendor_id,
+      vendor_name: order.vendor_name,
+      vendor_owner_email: vendor?.owner_email || "",
+      customer_user_id: order.customer_user_id || "",
+      customer_name: order.customer_name,
+      sender_role: fromPro ? "pro" : "client",
+      body: "",
+      media_kind: data.media_kind,
+      media_uri: data.media_uri,
+      media_seconds: data.media_seconds || 0,
+      read_by_pro: fromPro,
+      read_by_client: !fromPro,
+    });
+  });
 
 /* ------------------------------------------------------------ notifications */
 
@@ -888,7 +976,7 @@ export const listNotifications = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const service = context.getBase44().asServiceRole;
     const page = await service.entities.Notification.filter(
-      { $or: [{ user_id: context.user.id }, { user_email: context.user.email }] },
+      { user_id: context.user.id },
       { sort: "-created_date", limit: 30 },
     );
     const items = listOf(page);
@@ -900,10 +988,7 @@ export const markNotificationsRead = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     const service = context.getBase44().asServiceRole;
     await service.entities.Notification.updateMany(
-      {
-        read: false,
-        $or: [{ user_id: context.user.id }, { user_email: context.user.email }],
-      },
+      { user_id: context.user.id, read: false },
       { $set: { read: true } },
     );
     return { ok: true };

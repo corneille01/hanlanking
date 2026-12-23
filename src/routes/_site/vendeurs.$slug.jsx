@@ -53,8 +53,6 @@ export const Route = createFileRoute("/_site/vendeurs/$slug")({
   component: VendorPage,
 });
 
-import { ReadAloud } from "@/components/accessibility/ReadAloud";
-
 function VendorPage() {
   const { vendor, products, lexicon } = Route.useLoaderData();
   const { part } = Route.useSearch();
@@ -137,7 +135,6 @@ function VendorPage() {
               Ce professionnel n'a pas encore rédigé sa présentation.
             </p>
           )}
-          <ReadAloud text={vendor.description} label="Écouter la présentation" />
 
           <dl className="mt-[var(--s4)] grid gap-[var(--s2)] text-[0.95rem] sm:grid-cols-2">
             {vendor.hours ? (

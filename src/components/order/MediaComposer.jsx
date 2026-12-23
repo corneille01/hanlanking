@@ -19,7 +19,6 @@ export function MediaComposer({ onSend, disabled }) {
   const secondsRef = useRef(0);
   const discardRef = useRef(false);
   const videoRef = useRef(null);
-  const fileRef = useRef(null);
 
   useEffect(() => {
     setSupported(
@@ -95,31 +94,6 @@ export function MediaComposer({ onSend, disabled }) {
     if (discard) setRecording(false);
   };
 
-  const sendFile = async (event) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-    if (file.size > MAX_VIDEO_BYTES) {
-      setError("Fichier trop lourd : 20 Mo maximum.");
-      return;
-    }
-    setBusy(true);
-    setError("");
-    try {
-      const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
-      await onSend({
-        media_uri: file_uri,
-        media_kind: "file",
-        media_name: file.name,
-        media_seconds: 0,
-      });
-    } catch (caught) {
-      setError(caught?.message || "Le fichier n'a pas pu être envoyé.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const sendVideo = async (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -176,15 +150,6 @@ export function MediaComposer({ onSend, disabled }) {
             <i className="fa-solid fa-video" aria-hidden="true" />
             Vidéo
           </button>
-          <button
-            type="button"
-            className="btn btn-outline h-[40px] px-[var(--s3)] text-[0.85rem]"
-            onClick={() => fileRef.current?.click()}
-            disabled={disabled || busy}
-          >
-            <i className="fa-solid fa-paperclip" aria-hidden="true" />
-            Fichier
-          </button>
           <input
             ref={videoRef}
             type="file"
@@ -192,14 +157,6 @@ export function MediaComposer({ onSend, disabled }) {
             capture="environment"
             className="hidden"
             onChange={sendVideo}
-            tabIndex={-1}
-            aria-hidden="true"
-          />
-          <input
-            ref={fileRef}
-            type="file"
-            className="hidden"
-            onChange={sendFile}
             tabIndex={-1}
             aria-hidden="true"
           />
