@@ -7,6 +7,26 @@ import { clientFeeFor, courierSearchMoment, splitDelivery } from "@/lib/delivery
 
 const listOf = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
 
+// Coordonnées privées du professionnel : jamais transmises au public, même si
+// l'interface ne les affiche pas.
+const PRIVATE_VENDOR_FIELDS = [
+  "phone",
+  "whatsapp",
+  "email",
+  "owner_name",
+  "owner_phone",
+  "proof_uri",
+  "owner_email",
+  "search_text",
+];
+
+const publicVendor = (vendor) => {
+  if (!vendor) return vendor;
+  const copy = { ...vendor };
+  for (const field of PRIVATE_VENDOR_FIELDS) delete copy[field];
+  return copy;
+};
+
 const refuse = (message, status = 403) => Object.assign(new Error(message), { status });
 
 async function currentUser(context) {
@@ -68,7 +88,7 @@ export const listVendors = createServerFn({ method: "GET" })
       [...new Set(listOf(all).map((vendor) => vendor[key]).filter(Boolean))].sort();
 
     return {
-      vendors: listOf(page),
+      vendors: listOf(page).map(publicVendor),
       communes: values("commune"),
       cities: values("city"),
       quartiers: values("quartier"),
@@ -82,7 +102,7 @@ export const listVendorsByIds = createServerFn({ method: "POST" })
     const page = await context
       .getBase44()
       .entities.Vendor.filter({ id: { $in: data.ids }, status: "publie" }, { limit: 60 });
-    return { vendors: listOf(page) };
+    return { vendors: listOf(page).map(publicVendor) };
   });
 
 export const getVendor = createServerFn({ method: "GET" })
@@ -99,7 +119,7 @@ export const getVendor = createServerFn({ method: "GET" })
       db.entities.Product.filter({ vendor_id: vendor.id }, { sort: "position", limit: 120 }),
       db.entities.Lexicon.list({ sort: "position", limit: 60 }),
     ]);
-    return { vendor, products: listOf(products), lexicon: listOf(lexicon) };
+    return { vendor: publicVendor(vendor), products: listOf(products), lexicon: listOf(lexicon) };
   });
 
 export const listLexicon = createServerFn({ method: "GET" }).handler(async ({ context }) => {

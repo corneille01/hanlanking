@@ -1,17 +1,15 @@
 {
+  "name": "User",
+  "type": "object",
   "properties": {
     "role": {
       "type": "string",
-      "description": "The role of the user in the app",
+      "description": "R\u00f4le de l'utilisateur dans l'application. Jamais attribu\u00e9 automatiquement.",
       "enum": [
         "admin",
         "user"
-      ]
+      ],
+      "default": "user"
     }
-  },
-  "required": [
-    "role"
-  ],
-  "name": "User",
-  "type": "object"
+  }
 }

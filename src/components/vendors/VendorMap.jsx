@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { CircleMarker, MapContainer, Popup, TileLayer } from "react-leaflet";
+import { useEffect, useState } from "react";
+import { CircleMarker, MapContainer, TileLayer, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 
 const distanceKm = (from, to) => {
@@ -14,11 +14,31 @@ const distanceKm = (from, to) => {
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 };
 
+function Resize() {
+  const map = useMap();
+  useEffect(() => {
+    const timer = setTimeout(() => map.invalidateSize(), 150);
+    return () => clearTimeout(timer);
+  }, [map]);
+  return null;
+}
+
+/** Position du professionnel sur une carte intégrée, sans sortir de la plateforme. */
 export default function VendorMap({ vendor }) {
   const lat = Number(vendor.latitude);
   const lng = Number(vendor.longitude);
+  const located = Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) > 0;
   const [position, setPosition] = useState(null);
   const [message, setMessage] = useState("");
+
+  if (!located) {
+    return (
+      <div className="border border-[var(--filet)] bg-[var(--cendre-2)] p-[var(--s4)] text-[0.9rem] text-[var(--gris)]">
+        Ce professionnel n'a pas encore déclaré de position sur la carte. Son adresse est indiquée
+        ci-dessus.
+      </div>
+    );
+  }
 
   const locate = () => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
@@ -32,19 +52,17 @@ export default function VendorMap({ vendor }) {
       },
       () =>
         setMessage(
-          "Votre position n'a pas pu être obtenue. Ouvrez l'itinéraire pour saisir votre départ.",
+          "Votre position n'a pas pu être obtenue. Vous pouvez la refuser : la fiche reste consultable.",
         ),
       { enableHighAccuracy: true, timeout: 10000 },
     );
   };
 
   const distance = position ? distanceKm(position, [lat, lng]) : null;
-  const origin = position ? `${position[0]},${position[1]}` : "";
-  const directions = `https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${origin};${lat},${lng}`;
 
   return (
     <div>
-      <div className="h-[300px] w-full border border-[var(--filet)]">
+      <div className="h-[300px] w-full overflow-hidden border border-[var(--filet)]">
         <MapContainer
           center={[lat, lng]}
           zoom={15}
@@ -52,28 +70,26 @@ export default function VendorMap({ vendor }) {
           style={{ height: "100%", width: "100%" }}
         >
           <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            attribution="OpenStreetMap"
             url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
+          <Resize />
           <CircleMarker
             center={[lat, lng]}
-            radius={10}
-            pathOptions={{ color: "#6b1624", fillColor: "#6b1624", fillOpacity: 1 }}
-          >
-            <Popup>
-              <strong>{vendor.name}</strong>
-              <br />
-              {vendor.quartier}
-            </Popup>
-          </CircleMarker>
+            radius={11}
+            pathOptions={{
+              color: "#6b1624",
+              fillColor: "#6b1624",
+              fillOpacity: 1,
+              weight: 2,
+            }}
+          />
           {position ? (
             <CircleMarker
               center={position}
-              radius={8}
+              radius={9}
               pathOptions={{ color: "#0b5c7d", fillColor: "#0b5c7d", fillOpacity: 1 }}
-            >
-              <Popup>Votre position</Popup>
-            </CircleMarker>
+            />
           ) : null}
         </MapContainer>
       </div>
@@ -83,15 +99,6 @@ export default function VendorMap({ vendor }) {
           <i className="fa-solid fa-location-crosshairs" aria-hidden="true" />
           Ma position
         </button>
-        <a
-          href={directions}
-          target="_blank"
-          rel="noreferrer"
-          className="btn btn-primary text-[0.9rem]"
-        >
-          <i className="fa-solid fa-route" aria-hidden="true" />
-          Ouvrir l'itinéraire
-        </a>
         {distance !== null ? (
           <span className="text-[0.9rem] text-[var(--gris)]">
             Environ {distance < 1 ? `${Math.round(distance * 1000)} m` : `${distance.toFixed(1)} km`}{" "}
@@ -99,6 +106,7 @@ export default function VendorMap({ vendor }) {
           </span>
         ) : null}
       </div>
+
       {message ? <p className="aide mt-[var(--s2)]">{message}</p> : null}
       <p className="aide mt-[var(--s2)]">
         Carte libre OpenStreetMap, sans service payant. Les coordonnées sont déclarées par le
