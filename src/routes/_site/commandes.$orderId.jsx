@@ -1,10 +1,13 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
 import { getOrder } from "@/lib/server-fns";
 import { formatXof } from "@/lib/format";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { ORDER_FLOW, ORDER_STATUS } from "@/lib/order-status";
+import { ORDER_STATUS } from "@/lib/order-status";
 import { StatusBadge } from "@/components/StatusBadge";
 import { OrderThread } from "@/components/order/OrderThread";
+import { OrderTimeline } from "@/components/order/OrderTimeline";
+import { PayOnlineButton } from "@/components/order/PayOnlineButton";
 
 export const Route = createFileRoute("/_site/commandes/$orderId")({
   validateSearch: (search) => ({
@@ -23,8 +26,17 @@ export const Route = createFileRoute("/_site/commandes/$orderId")({
 function OrderPage() {
   const order = Route.useLoaderData();
   const { code } = Route.useSearch();
-  const status = ORDER_STATUS[order.status] || ORDER_STATUS.en_attente;
-  const currentStep = ORDER_FLOW.indexOf(order.status);
+  const router = useRouter();
+  const status = ORDER_STATUS[order.status] || ORDER_STATUS.en_attente_paiement;
+  const awaitingPayment = order.payment_status === "en_cours";
+
+  // La confirmation vient du prestataire : la page se rafraîchit jusqu'à
+  // recevoir l'information, sans jamais décider elle-même du paiement.
+  useEffect(() => {
+    if (!awaitingPayment) return undefined;
+    const timer = setInterval(() => router.invalidate(), 15000);
+    return () => clearInterval(timer);
+  }, [awaitingPayment]);
 
   return (
     <div className="u-container py-[var(--s6)]">
@@ -36,7 +48,9 @@ function OrderPage() {
       />
       <p className="mt-[var(--s3)] text-[0.9rem] text-[var(--gris)]">Commande {order.reference}</p>
       <h1 className="mt-[var(--s2)] font-titre text-[clamp(1.8rem,4vw,2.4rem)]">
-        {order.status === "remise" ? "Commande remise" : "Commande enregistrée"}
+        {order.status === "remise" || order.status === "livree"
+          ? "Commande remise"
+          : "Commande enregistrée"}
       </h1>
       <div className="mt-[var(--s3)] flex flex-wrap items-center gap-[var(--s3)]">
         <StatusBadge label={status.label} color={status.color} />
@@ -60,35 +74,28 @@ function OrderPage() {
 
           <section className="card p-[var(--s4)]">
             <h2 className="font-titre text-[1.15rem]">Où en est la commande</h2>
-            <ol className="mt-[var(--s3)] space-y-[var(--s2)]">
-              {ORDER_FLOW.map((step, index) => {
-                const reached = currentStep >= index && order.status !== "annulee";
-                return (
-                  <li key={step} className="flex items-center gap-[var(--s3)]">
-                    <span
-                      className="inline-flex h-[24px] w-[24px] items-center justify-center border text-[0.75rem] font-bold"
-                      style={{
-                        borderColor: reached ? "var(--piment)" : "var(--filet)",
-                        color: reached ? "var(--piment)" : "var(--gris)",
-                      }}
-                      aria-hidden="true"
-                    >
-                      {reached ? <i className="fa-solid fa-check" /> : index + 1}
-                    </span>
-                    <span style={{ color: reached ? "var(--charbon)" : "var(--gris)" }}>
-                      {ORDER_STATUS[step].label}
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
-            {order.status === "annulee" ? (
-              <p className="mt-[var(--s3)] text-[0.9rem] text-[var(--erreur)]">
-                <i className="fa-solid fa-circle-exclamation mr-[var(--s2)]" aria-hidden="true" />
-                Cette commande a été annulée. Contactez le professionnel pour toute question.
-              </p>
-            ) : null}
+            <OrderTimeline status={order.status} />
           </section>
+
+          {order.payment_status !== "regle" &&
+          order.status !== "annulee" &&
+          order.status !== "remboursee" ? (
+            <section className="card p-[var(--s4)]">
+              <h2 className="font-titre text-[1.15rem]">Paiement</h2>
+              <p className="mt-[var(--s2)] text-[0.95rem]">
+                {awaitingPayment
+                  ? "Paiement en cours de vérification par le prestataire. Cette page se met à jour automatiquement."
+                  : "Vous pouvez régler cette commande par carte bancaire, en toute sécurité."}
+              </p>
+              <div className="mt-[var(--s3)]">
+                <PayOnlineButton orderId={order.id} code={code} disabled={awaitingPayment} />
+              </div>
+              <p className="aide mt-[var(--s2)]">
+                Le paiement n'est confirmé que par le prestataire, jamais par le navigateur. Le
+                professionnel est prévenu dès réception.
+              </p>
+            </section>
+          ) : null}
 
           <section className="card p-[var(--s4)]">
             <h2 className="font-titre text-[1.15rem]">Détail</h2>
@@ -129,8 +136,24 @@ function OrderPage() {
                 <span className="font-bold">{formatXof(order.total_xof)}</span>
               </div>
               <p className="aide">
-                Paiement {order.payment_method === "au_retrait" ? "au retrait" : "à la livraison"}.
-                Aucun paiement en ligne n'a été effectué.
+                Paiement{" "}
+                {order.payment_method === "en_ligne"
+                  ? "en ligne"
+                  : order.payment_method === "au_retrait"
+                    ? "au retrait"
+                    : "à la livraison"}
+                {" · "}
+                {order.payment_status === "regle"
+                  ? "réglé"
+                  : order.payment_status === "rembourse"
+                    ? "remboursé"
+                    : order.payment_status === "en_cours"
+                      ? "en cours de vérification"
+                      : "à régler"}
+                .
+                {order.payment_method === "en_ligne"
+                  ? ""
+                  : " Aucun paiement en ligne n'a été effectué."}
               </p>
             </div>
           </section>

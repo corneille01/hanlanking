@@ -84,6 +84,16 @@
       ],
       "default": "autre"
     },
+    "stock_qty": {
+      "type": "number",
+      "title": "Stock disponible (-1 : illimit\u00e9)",
+      "default": -1
+    },
+    "reserved_qty": {
+      "type": "number",
+      "title": "Quantit\u00e9 r\u00e9serv\u00e9e en cours de paiement",
+      "default": 0
+    },
     "image_url": {
       "type": "string",
       "title": "Photo"

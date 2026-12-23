@@ -10,6 +10,10 @@
       "type": "string",
       "title": "Code de suivi"
     },
+    "idempotency_key": {
+      "type": "string",
+      "title": "Cl\u00e9 d'idempotence"
+    },
     "vendor_id": {
       "type": "string",
       "title": "Professionnel"
@@ -38,20 +42,38 @@
       "type": "string",
       "title": "Statut",
       "enum": [
-        "en_attente",
-        "acceptee",
+        "en_attente_paiement",
+        "paiement_en_cours",
+        "payee",
         "en_preparation",
         "prete",
-        "remise",
-        "annulee"
+        "livreur_recherche",
+        "livreur_attribue",
+        "en_recuperation",
+        "en_livraison",
+        "livree",
+        "annulee",
+        "remboursee",
+        "en_attente",
+        "acceptee",
+        "remise"
       ],
       "enumColors": [
         "yellow",
+        "yellow",
+        "green",
+        "blue",
+        "green",
+        "blue",
+        "blue",
         "blue",
         "blue",
         "green",
-        "green",
-        "red"
+        "red",
+        "red",
+        "yellow",
+        "blue",
+        "green"
       ],
       "default": "en_attente"
     },
@@ -60,11 +82,13 @@
       "title": "Moyen de paiement",
       "enum": [
         "au_retrait",
-        "a_la_livraison"
+        "a_la_livraison",
+        "en_ligne"
       ],
       "enumColors": [
         "gray",
-        "gray"
+        "gray",
+        "blue"
       ],
       "default": "au_retrait"
     },
@@ -73,13 +97,52 @@
       "title": "\u00c9tat du paiement",
       "enum": [
         "a_regler",
-        "regle"
+        "en_cours",
+        "regle",
+        "rembourse"
       ],
       "enumColors": [
         "yellow",
-        "green"
+        "yellow",
+        "green",
+        "red"
       ],
       "default": "a_regler"
+    },
+    "payment_provider": {
+      "type": "string",
+      "title": "Prestataire de paiement"
+    },
+    "payment_reference": {
+      "type": "string",
+      "title": "R\u00e9f\u00e9rence de transaction"
+    },
+    "paid_at": {
+      "type": "string",
+      "title": "Pay\u00e9e le"
+    },
+    "refunded_at": {
+      "type": "string",
+      "title": "Rembours\u00e9e le"
+    },
+    "stock_hold_until": {
+      "type": "string",
+      "title": "R\u00e9servation de stock jusqu'\u00e0"
+    },
+    "stock_holds": {
+      "type": "array",
+      "title": "R\u00e9servations de stock",
+      "items": {
+        "type": "object",
+        "properties": {
+          "product_id": {
+            "type": "string"
+          },
+          "qty": {
+            "type": "number"
+          }
+        }
+      }
     },
     "customer_name": {
       "type": "string",

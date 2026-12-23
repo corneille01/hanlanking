@@ -183,8 +183,47 @@ const orderSchema = z.object({
   courier_name: z.string().max(80).optional(),
   courier_phone: z.string().max(30).optional(),
   scheduled_for: z.string().max(80).optional(),
+  idempotency_key: z.string().min(8).max(80).optional(),
   draft: draftSchema,
 });
+
+const STOCK_HOLD_MINUTES = 20;
+
+/**
+ * Réservation temporaire du stock des articles comptables (accompagnements et
+ * boissons). Les portions à montant ne sont pas comptées à l'unité.
+ * La vérification définitive reste faite ici, jamais dans le navigateur.
+ */
+async function reserveStock(service, menu) {
+  const lines = [...menu.accompagnements, ...menu.boissons].filter((item) => item.qty > 0);
+  const holds = [];
+
+  for (const line of lines) {
+    const product = await service.entities.Product.get(line.id).catch(() => null);
+    if (!product) continue;
+    const stock = Number(product.stock_qty ?? -1);
+    if (stock < 0) continue;
+    const reserved = Number(product.reserved_qty || 0);
+    if (stock - reserved < line.qty) {
+      await releaseHolds(service, holds);
+      throw refuse(`Il ne reste pas assez de ${line.name} en stock.`, 409);
+    }
+    await service.entities.Product.update(product.id, { reserved_qty: reserved + line.qty });
+    holds.push({ product_id: product.id, qty: line.qty });
+  }
+
+  return holds;
+}
+
+async function releaseHolds(service, holds) {
+  for (const hold of holds || []) {
+    const product = await service.entities.Product.get(hold.product_id).catch(() => null);
+    if (!product) continue;
+    await service.entities.Product.update(product.id, {
+      reserved_qty: Math.max(0, Number(product.reserved_qty || 0) - Number(hold.qty || 0)),
+    });
+  }
+}
 
 export const createOrder = createServerFn({ method: "POST" })
   .validator(orderSchema)
@@ -222,14 +261,45 @@ export const createOrder = createServerFn({ method: "POST" })
     }
 
     const user = await currentUser(context);
+
+    // Rejeu d'une même validation (double clic, réseau instable) : la commande
+    // déjà créée est renvoyée au lieu d'en ouvrir une seconde.
+    if (data.idempotency_key) {
+      const previous = await service.entities.Order.filter(
+        { idempotency_key: data.idempotency_key },
+        { limit: 1 },
+      );
+      const existing = listOf(previous)[0];
+      const sameBuyer =
+        existing &&
+        ((user && existing.customer_user_id === user.id) ||
+          (!user && existing.customer_phone === data.customer_phone));
+      if (sameBuyer) {
+        return {
+          id: existing.id,
+          reference: existing.reference,
+          access_code: existing.access_code,
+          pickup_code: existing.pickup_code,
+        };
+      }
+    }
+
     const accessCode =
       typeof crypto !== "undefined" && crypto.randomUUID
         ? crypto.randomUUID()
         : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
-    const order = await service.entities.Order.create({
+    const holds = await reserveStock(service, menu);
+    let order;
+    try {
+      order = await service.entities.Order.create({
       reference: `HN-${Date.now().toString(36).toUpperCase().slice(-6)}`,
       access_code: accessCode,
+      idempotency_key: data.idempotency_key || "",
+      stock_holds: holds,
+      stock_hold_until: holds.length
+        ? new Date(Date.now() + STOCK_HOLD_MINUTES * 60000).toISOString()
+        : "",
       vendor_id: vendor.id,
       vendor_name: vendor.name,
       vendor_phone: vendor.phone || "",
@@ -280,7 +350,11 @@ export const createOrder = createServerFn({ method: "POST" })
       delivery_fee_xof: 0,
       total_xof: menu.subtotal_xof,
       pickup_code: String(Math.floor(1000 + Math.random() * 9000)),
-    });
+      });
+    } catch (error) {
+      await releaseHolds(service, holds);
+      throw error;
+    }
 
     return {
       id: order.id,
@@ -288,6 +362,19 @@ export const createOrder = createServerFn({ method: "POST" })
       access_code: accessCode,
       pickup_code: order.pickup_code,
     };
+  });
+
+/** Ouvre la page de paiement du prestataire pour une commande enregistrée. */
+export const createCheckoutSession = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      order_id: z.string().min(1).max(80),
+      code: z.string().max(80).optional(),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    const { startCheckout } = await import("@/lib/stripe.server");
+    return startCheckout({ data, context, currentUser });
   });
 
 export const getOrder = createServerFn({ method: "POST" })
@@ -582,7 +669,23 @@ export const setOrderStatus = createServerFn({ method: "POST" })
   .validator(
     z.object({
       order_id: z.string().min(1).max(80),
-      status: z.enum(["en_attente", "acceptee", "en_preparation", "prete", "remise", "annulee"]),
+      status: z.enum([
+        "en_attente_paiement",
+        "paiement_en_cours",
+        "payee",
+        "en_preparation",
+        "prete",
+        "livreur_recherche",
+        "livreur_attribue",
+        "en_recuperation",
+        "en_livraison",
+        "livree",
+        "annulee",
+        "remboursee",
+        "en_attente",
+        "acceptee",
+        "remise",
+      ]),
     }),
   )
   .handler(async ({ data, context }) => {
@@ -597,9 +700,20 @@ export const setOrderStatus = createServerFn({ method: "POST" })
       }
     }
 
+    const closing = data.status === "annulee" || data.status === "remboursee";
+    if (closing && order.stock_holds?.length) {
+      await releaseHolds(service, order.stock_holds);
+    }
+
     return service.entities.Order.update(order.id, {
       status: data.status,
-      ...(data.status === "remise" ? { payment_status: "regle" } : {}),
+      ...(data.status === "remise" || data.status === "livree"
+        ? { payment_status: "regle", paid_at: order.paid_at || new Date().toISOString() }
+        : {}),
+      ...(data.status === "remboursee"
+        ? { payment_status: "rembourse", refunded_at: new Date().toISOString() }
+        : {}),
+      ...(closing ? { stock_holds: [], stock_hold_until: "" } : {}),
     });
   });
 

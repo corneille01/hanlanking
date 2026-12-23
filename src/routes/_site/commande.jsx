@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { createOrder, quote } from "@/lib/server-fns";
@@ -29,6 +29,19 @@ function CheckoutPage() {
   const [mode, setMode] = useState("retrait");
   const [pending, setPending] = useState(false);
   const [formError, setFormError] = useState("");
+  const keyRef = useRef("");
+
+  // Même clé pour toutes les tentatives de cette validation : le serveur
+  // renvoie la commande déjà créée au lieu d'en ouvrir une deuxième.
+  const idempotencyKey = () => {
+    if (!keyRef.current) {
+      keyRef.current =
+        typeof crypto !== "undefined" && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `k-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    }
+    return keyRef.current;
+  };
 
   useEffect(() => {
     if (!cart.vendor) {
@@ -101,6 +114,7 @@ function CheckoutPage() {
           courier_name: mode === "livraison" ? text("courier_name") : "",
           courier_phone: mode === "livraison" ? text("courier_phone") : "",
           scheduled_for: text("scheduled_for"),
+          idempotency_key: idempotencyKey(),
           draft: cart.draft,
         },
       });
