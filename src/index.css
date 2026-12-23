@@ -403,6 +403,11 @@
     background: var(--surface);
   }
 
+  /* Voile des fenêtres modales : même teinte que le reste de l'application. */
+  .voile {
+    background: var(--voile);
+  }
+
   /* Règle du minimum de commande : l'encadré passe au vert dès que le total
      des articles choisis atteint le minimum du professionnel. */
   .note-minimum {
