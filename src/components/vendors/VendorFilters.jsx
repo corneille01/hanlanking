@@ -1,5 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { PART_LABELS } from "@/lib/menu";
+import { VoiceInput } from "@/components/a11y/VoiceInput";
 
 /**
  * Recherche guidée : ville ou localité et quartier d'abord, commune ensuite,
@@ -23,18 +24,24 @@ export function VendorFilters({ communes, cities, quartiers, search, count, onLo
         <label className="label" htmlFor="filtre-q">
           Recherche
         </label>
-        <div className="relative">
-          <i
-            className="fa-solid fa-magnifying-glass absolute left-[var(--s3)] top-1/2 -translate-y-1/2 text-[var(--gris)]"
-            aria-hidden="true"
-          />
-          <input
-            id="filtre-q"
-            name="q"
-            type="search"
-            defaultValue={search.q || ""}
-            className="field pl-[40px]"
-            placeholder="Nom, quartier, métier"
+        <div className="flex items-center gap-[var(--s2)]">
+          <div className="relative min-w-0 flex-1">
+            <i
+              className="fa-solid fa-magnifying-glass absolute left-[var(--s3)] top-1/2 -translate-y-1/2 text-[var(--gris)]"
+              aria-hidden="true"
+            />
+            <input
+              id="filtre-q"
+              name="q"
+              type="search"
+              defaultValue={search.q || ""}
+              className="field pl-[40px]"
+              placeholder="Nom, quartier, métier"
+            />
+          </div>
+          <VoiceInput
+            label="Dicter la recherche"
+            onText={(text) => apply({ q: text.trim() || undefined })}
           />
         </div>
       </div>

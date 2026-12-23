@@ -46,13 +46,13 @@ export function ProDashboard({ data }) {
   return (
     <div className="mt-[var(--s5)] space-y-[var(--s5)]">
       <section className="card flex flex-wrap items-center justify-between gap-[var(--s4)] p-[var(--s5)]">
-        <div>
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-[var(--s3)]">
-            <h2 className="font-titre text-[1.4rem]">{vendor.name}</h2>
+            <h2 className="break-words font-titre text-[1.4rem]">{vendor.name}</h2>
             <StatusBadge label={status.label} color={status.color} />
             {vendor.verified ? <StatusBadge label="Profil vérifié" color="var(--lagune)" /> : null}
           </div>
-          <p className="mt-[var(--s2)] text-[0.95rem] text-[var(--gris)]">
+          <p className="justifie mt-[var(--s2)] break-words text-[0.95rem] text-[var(--gris)]">
             {vendor.commune}
             {vendor.quartier ? ` · ${vendor.quartier}` : ""} · {pendingOrders.length} commande
             {pendingOrders.length > 1 ? "s" : ""} à traiter
@@ -88,7 +88,7 @@ export function ProDashboard({ data }) {
       </section>
 
       {vendor.status !== "publie" ? (
-        <p className="border border-[var(--gari)] p-[var(--s4)] text-[0.95rem]">
+        <p className="justifie border border-[var(--gari)] p-[var(--s4)] text-[0.95rem]">
           <i className="fa-solid fa-hourglass-half mr-[var(--s2)]" aria-hidden="true" />
           Votre fiche est en cours d'examen. Elle deviendra publique après validation par un
           modérateur.
@@ -141,7 +141,7 @@ export function ProDashboard({ data }) {
                           key={`${line.label}-${index}`}
                           className="flex justify-between gap-[var(--s3)] py-[2px] text-[var(--gris)]"
                         >
-                          <span>
+                          <span className="min-w-0 break-words">
                             {line.label}
                             {line.detail ? ` · ${line.detail}` : ""}
                           </span>
@@ -236,7 +236,7 @@ export function ProDashboard({ data }) {
           <h2 id="carte-pro-titre" className="font-titre text-[1.3rem]">
             Ma carte
           </h2>
-          <p className="aide mt-[var(--s2)]">
+          <p className="aide justifie mt-[var(--s2)]">
             Les prix enregistrés ici s'affichent immédiatement sur votre fiche publique.
           </p>
           <div className="mt-[var(--s4)]">

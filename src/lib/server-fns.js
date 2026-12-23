@@ -902,7 +902,10 @@ export const listOrderMessages = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { service, order, role } = await openThread(context, data);
     const page = await service.entities.Message.filter(
-      { order_id: order.id },
+      {
+        order_id: order.id,
+        ...(role === "pro" ? { hidden_by_pro: { $ne: true } } : { hidden_by_client: { $ne: true } }),
+      },
       { sort: "created_date", limit: 100 },
     );
     if (role === "pro") {
@@ -917,7 +920,14 @@ export const listOrderMessages = createServerFn({ method: "POST" })
         { $set: { read_by_client: true } },
       );
     }
-    return { messages: listOf(page), role };
+    // Un message supprimé pour tous n'est plus affiché, mais reste conservé en
+    // base comme preuve de l'échange.
+    const messages = listOf(page).map((message) =>
+      message.deleted
+        ? { ...message, body: "", media_uri: "", attachment_uri: "", attachment_name: "" }
+        : message,
+    );
+    return { messages, role };
   });
 
 export const sendOrderMessage = createServerFn({ method: "POST" })
@@ -1237,4 +1247,92 @@ export const redeemCrownReward = createServerFn({ method: "POST" })
     });
 
     return { code, reward: reward.name, balance: balance - cost };
+  });
+
+/* -------------------------------------------------- messagerie : pièces jointes */
+
+export const sendOrderAttachment = createServerFn({ method: "POST" })
+  .validator(
+    threadSchema.extend({
+      attachment_uri: z.string().min(4).max(400),
+      attachment_name: z.string().min(1).max(120),
+      attachment_kind: z.enum(["image", "document", "autre"]),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    const { service, order, vendor, role } = await openThread(context, data);
+    const fromPro = role === "pro";
+    return service.entities.Message.create({
+      order_id: order.id,
+      order_reference: order.reference,
+      vendor_id: order.vendor_id,
+      vendor_name: order.vendor_name,
+      vendor_owner_email: vendor?.owner_email || "",
+      customer_user_id: order.customer_user_id || "",
+      customer_name: order.customer_name,
+      sender_role: fromPro ? "pro" : "client",
+      body: "",
+      attachment_uri: data.attachment_uri,
+      attachment_name: data.attachment_name,
+      attachment_kind: data.attachment_kind,
+      read_by_pro: fromPro,
+      read_by_client: !fromPro,
+    });
+  });
+
+export const editOrderMessage = createServerFn({ method: "POST" })
+  .validator(
+    threadSchema.extend({
+      message_id: z.string().min(1).max(80),
+      body: z.string().trim().min(1).max(600),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    const { service, order, role } = await openThread(context, data);
+    const message = await service.entities.Message.get(data.message_id).catch(() => null);
+    if (!message || message.order_id !== order.id) throw refuse("Message introuvable.", 404);
+    if (message.deleted) throw refuse("Ce message a été supprimé.", 409);
+    if (message.media_uri || message.attachment_uri) {
+      throw refuse("Une pièce jointe ne peut pas être modifiée.", 409);
+    }
+    const side = role === "pro" ? "pro" : "client";
+    if (message.sender_role !== side && role !== "admin") {
+      throw refuse("Vous ne pouvez modifier que vos propres messages.", 403);
+    }
+    return service.entities.Message.update(message.id, {
+      body: data.body,
+      edited_at: new Date().toISOString(),
+    });
+  });
+
+export const deleteOrderMessage = createServerFn({ method: "POST" })
+  .validator(
+    threadSchema.extend({
+      message_id: z.string().min(1).max(80),
+      scope: z.enum(["self", "all"]),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    const { service, order, role } = await openThread(context, data);
+    const message = await service.entities.Message.get(data.message_id).catch(() => null);
+    if (!message || message.order_id !== order.id) throw refuse("Message introuvable.", 404);
+    const side = role === "pro" ? "pro" : "client";
+
+    if (data.scope === "self") {
+      return service.entities.Message.update(
+        message.id,
+        side === "pro" ? { hidden_by_pro: true } : { hidden_by_client: true },
+      );
+    }
+
+    if (message.sender_role !== side && role !== "admin") {
+      throw refuse("Seul l'auteur peut supprimer un message pour tout le monde.", 403);
+    }
+
+    // Le texte reste en base pour la preuve ; il n'est plus transmis ni affiché.
+    return service.entities.Message.update(message.id, {
+      deleted: true,
+      media_uri: "",
+      attachment_uri: "",
+    });
   });

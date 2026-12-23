@@ -18,7 +18,7 @@ const HINTS = {
 };
 
 const numberField = (name, label, product, key, extra = {}) => (
-  <label className="block text-[0.85rem]">
+  <label className="block w-[118px] shrink-0 text-[0.85rem]">
     <span className="font-bold">{label}</span>
     <input
       name={name}
@@ -111,7 +111,7 @@ export function ProMenuEditor({ products }) {
         return (
           <section key={group}>
             <h3 className="font-titre text-[1.05rem]">{PART_LABELS[group]}</h3>
-            <p className="aide">{HINTS[group]}</p>
+            <p className="aide justifie">{HINTS[group]}</p>
             {items.length ? (
               <ul className="mt-[var(--s2)] space-y-[var(--s2)]">
                 {items.map((product) => (
@@ -154,7 +154,7 @@ export function ProMenuEditor({ products }) {
                         </button>
                       </div>
                       <div className="mt-[var(--s2)] flex flex-wrap items-center gap-[var(--s2)]">
-                        <span className="text-[0.85rem] text-[var(--gris)]">
+                        <span className="min-w-0 break-words text-[0.85rem] text-[var(--gris)]">
                           {product.is_available === false ? "Indisponible" : "Disponible"} ·{" "}
                           {formatXof(product.price_xof)}
                           {product.drink_family && product.menu_part === "boisson"

@@ -67,6 +67,47 @@
       "type": "number",
       "title": "Dur\u00e9e (secondes)"
     },
+    "attachment_uri": {
+      "type": "string",
+      "title": "Fichier joint (stockage priv\u00e9)"
+    },
+    "attachment_name": {
+      "type": "string",
+      "title": "Nom du fichier joint"
+    },
+    "attachment_kind": {
+      "type": "string",
+      "title": "Nature du fichier",
+      "enum": [
+        "image",
+        "document",
+        "autre"
+      ],
+      "enumColors": [
+        "blue",
+        "gray",
+        "gray"
+      ]
+    },
+    "edited_at": {
+      "type": "string",
+      "title": "Modifi\u00e9 le"
+    },
+    "deleted": {
+      "type": "boolean",
+      "title": "Supprim\u00e9 pour tous",
+      "default": false
+    },
+    "hidden_by_client": {
+      "type": "boolean",
+      "title": "Masqu\u00e9 pour le client",
+      "default": false
+    },
+    "hidden_by_pro": {
+      "type": "boolean",
+      "title": "Masqu\u00e9 pour le professionnel",
+      "default": false
+    },
     "read_by_pro": {
       "type": "boolean",
       "title": "Lu par le professionnel",

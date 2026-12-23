@@ -1,15 +1,25 @@
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { base44 } from "@/api/base44Client";
-import { listOrderMessages, sendOrderMedia, sendOrderMessage } from "@/lib/server-fns";
-import { formatHeure } from "@/lib/format";
-import { MessageMedia } from "@/components/order/MessageMedia";
+import {
+  deleteOrderMessage,
+  editOrderMessage,
+  listOrderMessages,
+  sendOrderAttachment,
+  sendOrderMedia,
+  sendOrderMessage,
+} from "@/lib/server-fns";
 import { MediaComposer } from "@/components/order/MediaComposer";
+import { MessageBubble } from "@/components/order/MessageBubble";
+import { AttachmentButton } from "@/components/order/AttachmentButton";
 
 export function OrderThread({ orderId, code, side = "client", vendorName }) {
   const load = useServerFn(listOrderMessages);
   const send = useServerFn(sendOrderMessage);
   const sendMedia = useServerFn(sendOrderMedia);
+  const sendAttachment = useServerFn(sendOrderAttachment);
+  const edit = useServerFn(editOrderMessage);
+  const remove = useServerFn(deleteOrderMessage);
   const [messages, setMessages] = useState([]);
   const [role, setRole] = useState(side);
   const [body, setBody] = useState("");
@@ -57,16 +67,18 @@ export function OrderThread({ orderId, code, side = "client", vendorName }) {
     endRef.current?.scrollIntoView({ block: "nearest" });
   }, [messages.length]);
 
+  const append = (created) =>
+    setMessages((current) =>
+      current.some((message) => message.id === created.id) ? current : [...current, created],
+    );
+
   const submit = async (event) => {
     event.preventDefault();
     const text = body.trim();
     if (!text) return;
     setPending(true);
     try {
-      const created = await send({ data: { order_id: orderId, code, body: text } });
-      setMessages((current) =>
-        current.some((message) => message.id === created.id) ? current : [...current, created],
-      );
+      append(await send({ data: { order_id: orderId, code, body: text } }));
       setBody("");
       setError("");
     } catch (caught) {
@@ -77,11 +89,27 @@ export function OrderThread({ orderId, code, side = "client", vendorName }) {
   };
 
   const onMedia = async (payload) => {
-    const created = await sendMedia({ data: { order_id: orderId, code, ...payload } });
-    setMessages((current) =>
-      current.some((message) => message.id === created.id) ? current : [...current, created],
-    );
+    append(await sendMedia({ data: { order_id: orderId, code, ...payload } }));
     setError("");
+  };
+
+  const onAttachment = async (payload) => {
+    append(await sendAttachment({ data: { order_id: orderId, code, ...payload } }));
+    setError("");
+  };
+
+  const onEdit = async (messageId, text) => {
+    const updated = await edit({ data: { order_id: orderId, code, message_id: messageId, body: text } });
+    setMessages((current) => current.map((item) => (item.id === messageId ? updated : item)));
+  };
+
+  const onDelete = async (messageId, scope) => {
+    const updated = await remove({ data: { order_id: orderId, code, message_id: messageId, scope } });
+    setMessages((current) =>
+      current
+        .map((item) => (item.id === messageId ? updated : item))
+        .filter((item) => !(scope === "self" && item.id === messageId)),
+    );
   };
 
   const mine = role === "pro" ? "pro" : "client";
@@ -99,33 +127,20 @@ export function OrderThread({ orderId, code, side = "client", vendorName }) {
         {messages.length ? (
           messages.map((message) => {
             const isMine = message.sender_role === mine;
+            const author = isMine
+              ? "Vous"
+              : message.sender_role === "pro"
+                ? vendorName || message.vendor_name || "Professionnel"
+                : message.customer_name || "Client";
             return (
-              <div
+              <MessageBubble
                 key={message.id}
-                className={`flex ${isMine ? "justify-end" : "justify-start"}`}
-              >
-                <div
-                  className="max-w-[85%] border p-[var(--s2)] px-[var(--s3)] text-[0.95rem]"
-                  style={{
-                    borderColor: isMine ? "var(--kpete)" : "var(--filet)",
-                    background: isMine ? "var(--cendre-2)" : "var(--surface)",
-                  }}
-                >
-                  {message.media_uri ? (
-                    <MessageMedia message={message} />
-                  ) : (
-                    <p>{message.body}</p>
-                  )}
-                  <p className="mt-[2px] text-[0.75rem] text-[var(--gris)]">
-                    {isMine
-                      ? "Vous"
-                      : message.sender_role === "pro"
-                        ? vendorName || message.vendor_name || "Professionnel"
-                        : message.customer_name || "Client"}
-                    {message.created_date ? ` · ${formatHeure(message.created_date)}` : ""}
-                  </p>
-                </div>
-              </div>
+                message={message}
+                isMine={isMine}
+                authorLabel={author}
+                onEdit={onEdit}
+                onDelete={onDelete}
+              />
             );
           })
         ) : (
@@ -142,7 +157,7 @@ export function OrderThread({ orderId, code, side = "client", vendorName }) {
         </label>
         <input
           id={`message-${orderId}`}
-          className="field flex-1"
+          className="field min-w-0 flex-1 basis-[180px]"
           value={body}
           onChange={(event) => setBody(event.target.value)}
           maxLength={600}
@@ -153,10 +168,19 @@ export function OrderThread({ orderId, code, side = "client", vendorName }) {
         </button>
       </form>
 
-      <MediaComposer onSend={onMedia} disabled={pending} />
+      <div className="mt-[var(--s2)] flex flex-wrap items-center gap-[var(--s2)]">
+        <AttachmentButton onSend={onAttachment} disabled={pending} />
+        <MediaComposer onSend={onMedia} disabled={pending} />
+      </div>
+
+      <p className="aide mt-[var(--s2)]">
+        Les fichiers sont conservés dans un stockage privé et ouverts par lien temporaire. Un message
+        masqué disparaît pour vous ; un message supprimé pour tous n'est plus affiché, mais reste
+        conservé comme preuve de l'échange.
+      </p>
 
       {error ? (
-        <p className="mt-[var(--s2)] text-[0.9rem] text-[var(--erreur)]">
+        <p className="mt-[var(--s2)] text-[0.9rem] text-[var(--erreur)]" role="alert">
           <i className="fa-solid fa-circle-exclamation mr-[var(--s2)]" aria-hidden="true" />
           {error}
         </p>
