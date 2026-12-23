@@ -9,6 +9,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { OrderThread } from "@/components/order/OrderThread";
 import { ProMenuEditor } from "@/components/pro/ProMenuEditor";
 import { ProProfilePanel } from "@/components/pro/ProProfilePanel";
+import { ProStats } from "@/components/pro/ProStats";
 
 export function ProDashboard({ data }) {
   const { vendor, products, orders } = data;
@@ -94,6 +95,8 @@ export function ProDashboard({ data }) {
           modérateur.
         </p>
       ) : null}
+
+      <ProStats stats={data.stats} />
 
       <div className="flex flex-wrap gap-[var(--s2)]" role="tablist" aria-label="Espace professionnel">
         {TABS.map((item) => (

@@ -7,6 +7,7 @@ import { ORDER_STATUS, REPORT_CATEGORY, REPORT_STATUS, VENDOR_STATUS } from "@/l
 import { formatXof } from "@/lib/format";
 import { StatusBadge } from "@/components/StatusBadge";
 import { LexiconAdmin } from "@/components/admin/LexiconAdmin";
+import { AdminStats } from "@/components/admin/AdminStats";
 
 export function AdminDashboard({ data }) {
   const router = useRouter();
@@ -16,7 +17,6 @@ export function AdminDashboard({ data }) {
   const [busy, setBusy] = useState("");
 
   const pendingVendors = data.vendors.filter((vendor) => vendor.status === "en_attente");
-  const publishedVendors = data.vendors.filter((vendor) => vendor.status === "publie");
   const openReports = data.reports.filter((report) => report.status !== "traite");
 
   const run = async (key, action, message) => {
@@ -34,10 +34,11 @@ export function AdminDashboard({ data }) {
 
   return (
     <div className="mt-[var(--s5)] space-y-[var(--s6)]">
-      <dl className="grid gap-[var(--s3)] sm:grid-cols-4">
+      <AdminStats stats={data.stats} />
+
+      <dl className="grid gap-[var(--s3)] sm:grid-cols-3">
         {[
           { label: "Profils à examiner", value: pendingVendors.length },
-          { label: "Profils publiés", value: publishedVendors.length },
           { label: "Commandes récentes", value: data.orders.length },
           { label: "Signalements ouverts", value: openReports.length },
         ].map((item) => (
