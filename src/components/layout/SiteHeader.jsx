@@ -3,16 +3,19 @@ import { Link } from "@tanstack/react-router";
 import { Logo } from "@/components/Logo";
 import { useCart } from "@/lib/CartContext";
 import { useAuth } from "@/lib/AuthContext";
+import { useFavorites } from "@/lib/FavoritesContext";
 
 const NAV = [
   { to: "/vendeurs", label: "Trouver un professionnel" },
   { to: "/le-hanlan", label: "Le hanlan" },
+  { to: "/lexique", label: "Lexique" },
   { to: "/pro", label: "Espace professionnel" },
 ];
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const { count } = useCart();
+  const { count: favorites } = useFavorites();
   const { user, isAuthenticated, isLoadingAuth, logout, navigateToLogin } = useAuth();
 
   return (
@@ -31,6 +34,17 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-[var(--s1)]">
+          <Link to="/favoris" className="btn btn-quiet px-[var(--s3)] text-[0.95rem]">
+            <i className="fa-regular fa-heart" aria-hidden="true" />
+            <span className="hidden sm:inline">Favoris</span>
+            <span className="sr-only sm:hidden">Favoris</span>
+            {favorites > 0 ? (
+              <span className="ml-[var(--s1)] inline-flex h-[20px] min-w-[20px] items-center justify-center bg-[var(--kpete)] px-[var(--s1)] text-[0.75rem] font-bold text-[var(--sur-kpete)]">
+                {favorites}
+              </span>
+            ) : null}
+          </Link>
+
           <Link to="/panier" className="btn btn-quiet px-[var(--s3)] text-[0.95rem]">
             <i className="fa-solid fa-basket-shopping" aria-hidden="true" />
             <span className="hidden sm:inline">Panier</span>
@@ -89,6 +103,13 @@ export function SiteHeader() {
                 {item.label}
               </Link>
             ))}
+            <Link
+              to="/favoris"
+              className="flex min-h-[var(--cible-min)] items-center border-b border-[var(--filet)] font-semibold"
+              onClick={() => setOpen(false)}
+            >
+              Mes favoris{favorites > 0 ? ` (${favorites})` : ""}
+            </Link>
             <Link
               to={isAuthenticated ? "/compte" : "/login"}
               className="flex min-h-[var(--cible-min)] items-center font-semibold text-[var(--lagune)]"

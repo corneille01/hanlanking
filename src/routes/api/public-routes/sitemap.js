@@ -13,6 +13,7 @@ export const Route = createFileRoute("/api/public-routes/sitemap")({
           "/",
           "/vendeurs",
           "/le-hanlan",
+          "/lexique",
           "/accessibilite",
           "/mentions-legales",
         ];

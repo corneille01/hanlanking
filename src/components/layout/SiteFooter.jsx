@@ -7,6 +7,7 @@ const COLUMNS = [
     links: [
       { to: "/vendeurs", label: "Annuaire des professionnels" },
       { to: "/le-hanlan", label: "Le hanlan et son vocabulaire" },
+      { to: "/lexique", label: "Lexique des termes" },
       { to: "/accessibilite", label: "Accessibilité" },
     ],
   },
@@ -16,6 +17,7 @@ const COLUMNS = [
       { to: "/pro", label: "Référencer mon activité" },
       { to: "/pro", label: "Espace professionnel" },
       { to: "/panier", label: "Mon panier" },
+      { to: "/favoris", label: "Mes favoris" },
     ],
   },
   {

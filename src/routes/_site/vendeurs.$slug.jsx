@@ -10,6 +10,8 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { StructuredData } from "@/components/StructuredData";
 import { MenuComposer } from "@/components/vendors/MenuComposer";
 import { ReportDialog } from "@/components/vendors/ReportDialog";
+import { FavoriteButton } from "@/components/FavoriteButton";
+import { ShareButton } from "@/components/ShareButton";
 
 const VendorMap = lazy(() => import("@/components/vendors/VendorMap"));
 
@@ -103,6 +105,14 @@ function VendorPage() {
                 {vendor.commune}
                 {vendor.quartier ? ` · ${vendor.quartier}` : ""}
               </span>
+            </div>
+            <div className="mt-[var(--s3)] flex flex-wrap items-center gap-[var(--s2)]">
+              <FavoriteButton vendorId={vendor.id} name={vendor.name} />
+              <ShareButton
+                path={`/vendeurs/${vendor.slug}`}
+                title={vendor.name}
+                text={vendor.tagline || `Hanlan à ${vendor.commune}`}
+              />
             </div>
           </div>
         </div>

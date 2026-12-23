@@ -85,6 +85,9 @@ function HanlanPage() {
               </div>
             ))}
           </dl>
+          <Link to="/lexique" className="btn btn-outline mt-[var(--s4)]">
+            Consulter le lexique complet
+          </Link>
           <p className="mt-[var(--s3)] border border-[var(--filet)] p-[var(--s3)] text-[0.85rem] text-[var(--gris)]">
             Statut éditorial : contenu en attente de relecture par des locuteurs du goun, du fon et du
             yoruba. Aucune traduction automatique n'est publiée.

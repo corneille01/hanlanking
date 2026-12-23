@@ -6,6 +6,7 @@ import { setOrderStatus, setReportStatus, setVendorStatus } from "@/lib/server-f
 import { ORDER_STATUS, REPORT_CATEGORY, REPORT_STATUS, VENDOR_STATUS } from "@/lib/order-status";
 import { formatXof } from "@/lib/format";
 import { StatusBadge } from "@/components/StatusBadge";
+import { LexiconAdmin } from "@/components/admin/LexiconAdmin";
 
 export function AdminDashboard({ data }) {
   const router = useRouter();
@@ -266,6 +267,8 @@ export function AdminDashboard({ data }) {
           })}
         </ul>
       </section>
+
+      <LexiconAdmin terms={data.lexicon || []} />
     </div>
   );
 }

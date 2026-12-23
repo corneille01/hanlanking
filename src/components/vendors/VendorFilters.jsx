@@ -86,6 +86,15 @@ export function VendorFilters({ communes, search, count }) {
           />
           Accès facile
         </label>
+        <label className="flex min-h-[var(--cible-min)] items-center gap-[var(--s2)] text-[0.9rem]">
+          <input
+            type="checkbox"
+            className="h-[20px] w-[20px]"
+            checked={Boolean(search.open)}
+            onChange={(event) => apply({ open: event.target.checked || undefined })}
+          />
+          Ouvert maintenant
+        </label>
       </div>
 
       <p className="text-[0.9rem] text-[var(--gris)] md:col-span-4" role="status">

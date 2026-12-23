@@ -28,6 +28,7 @@ export const listVendors = createServerFn({ method: "GET" })
       commune: z.string().max(60).optional(),
       mode: z.enum(["retrait", "livraison"]).optional(),
       accessible: z.boolean().optional(),
+      open: z.boolean().optional(),
     }),
   )
   .handler(async ({ data, context }) => {
@@ -37,6 +38,7 @@ export const listVendors = createServerFn({ method: "GET" })
     if (data.mode === "retrait") query.offers_pickup = true;
     if (data.mode === "livraison") query.offers_delivery = true;
     if (data.accessible) query.easy_access = true;
+    if (data.open) query.is_open = true;
     const q = normalize(data.q);
     if (q) query.search_text = { $regex: q };
 
@@ -47,6 +49,16 @@ export const listVendors = createServerFn({ method: "GET" })
     const communes = [...new Set(listOf(all).map((vendor) => vendor.commune).filter(Boolean))].sort();
 
     return { vendors: listOf(page), communes };
+  });
+
+export const listVendorsByIds = createServerFn({ method: "POST" })
+  .validator(z.object({ ids: z.array(z.string().min(1).max(80)).max(60) }))
+  .handler(async ({ data, context }) => {
+    if (!data.ids.length) return { vendors: [] };
+    const page = await context
+      .getBase44()
+      .entities.Vendor.filter({ id: { $in: data.ids }, status: "publie" }, { limit: 60 });
+    return { vendors: listOf(page) };
   });
 
 export const getVendor = createServerFn({ method: "GET" })
@@ -548,15 +560,17 @@ export const getAdminOverview = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     assertAdmin(context);
     const service = context.getBase44().asServiceRole;
-    const [vendors, orders, reports] = await Promise.all([
+    const [vendors, orders, reports, lexicon] = await Promise.all([
       service.entities.Vendor.filter({}, { sort: "-created_date", limit: 100 }),
       service.entities.Order.filter({}, { sort: "-created_date", limit: 40 }),
       service.entities.Report.filter({}, { sort: "-created_date", limit: 40 }),
+      service.entities.Lexicon.list({ sort: "position", limit: 60 }),
     ]);
     return {
       vendors: listOf(vendors),
       orders: listOf(orders),
       reports: listOf(reports),
+      lexicon: listOf(lexicon),
     };
   });
 
@@ -598,6 +612,48 @@ export const setReportStatus = createServerFn({ method: "POST" })
     assertAdmin(context);
     const service = context.getBase44().asServiceRole;
     return service.entities.Report.update(data.report_id, { status: data.status });
+  });
+
+const lexiconSchema = z.object({
+  id: z.string().max(80).optional(),
+  term: z.string().trim().min(2).max(60),
+  language: z.string().max(60).optional(),
+  meaning: z.string().trim().min(2).max(200),
+  description: z.string().max(1200).optional(),
+  image_url: z.string().max(600).optional(),
+  position: z.number().min(0).max(999).optional(),
+});
+
+const slugOf = (term) =>
+  normalize(term)
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+
+export const saveLexiconTerm = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(lexiconSchema)
+  .handler(async ({ data, context }) => {
+    assertAdmin(context);
+    const service = context.getBase44().asServiceRole;
+    const { id, ...patch } = data;
+    const payload = {
+      ...patch,
+      slug: slugOf(patch.term),
+      language: patch.language || "",
+      description: patch.description || "",
+      position: patch.position ?? 0,
+    };
+    if (id) return service.entities.Lexicon.update(id, payload);
+    return service.entities.Lexicon.create(payload);
+  });
+
+export const deleteLexiconTerm = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ id: z.string().min(1).max(80) }))
+  .handler(async ({ data, context }) => {
+    assertAdmin(context);
+    await context.getBase44().asServiceRole.entities.Lexicon.delete(data.id);
+    return { ok: true };
   });
 
 /* --------------------------------------------------------------- messagerie */
@@ -664,6 +720,35 @@ export const sendOrderMessage = createServerFn({ method: "POST" })
       customer_name: order.customer_name,
       sender_role: fromPro ? "pro" : "client",
       body: data.body,
+      read_by_pro: fromPro,
+      read_by_client: !fromPro,
+    });
+  });
+
+export const sendOrderMedia = createServerFn({ method: "POST" })
+  .validator(
+    threadSchema.extend({
+      media_uri: z.string().min(4).max(400),
+      media_kind: z.enum(["audio", "video"]),
+      media_seconds: z.number().min(0).max(300).optional(),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    const { service, order, vendor, role } = await openThread(context, data);
+    const fromPro = role === "pro";
+    return service.entities.Message.create({
+      order_id: order.id,
+      order_reference: order.reference,
+      vendor_id: order.vendor_id,
+      vendor_name: order.vendor_name,
+      vendor_owner_email: vendor?.owner_email || "",
+      customer_user_id: order.customer_user_id || "",
+      customer_name: order.customer_name,
+      sender_role: fromPro ? "pro" : "client",
+      body: "",
+      media_kind: data.media_kind,
+      media_uri: data.media_uri,
+      media_seconds: data.media_seconds || 0,
       read_by_pro: fromPro,
       read_by_client: !fromPro,
     });

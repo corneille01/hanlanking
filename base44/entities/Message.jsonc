@@ -47,6 +47,26 @@
       "type": "string",
       "title": "Message"
     },
+    "media_kind": {
+      "type": "string",
+      "title": "Type de pi\u00e8ce jointe",
+      "enum": [
+        "audio",
+        "video"
+      ],
+      "enumColors": [
+        "purple",
+        "blue"
+      ]
+    },
+    "media_uri": {
+      "type": "string",
+      "title": "Pi\u00e8ce jointe (stockage priv\u00e9)"
+    },
+    "media_seconds": {
+      "type": "number",
+      "title": "Dur\u00e9e (secondes)"
+    },
     "read_by_pro": {
       "type": "boolean",
       "title": "Lu par le professionnel",
@@ -61,8 +81,7 @@
   "required": [
     "order_id",
     "vendor_id",
-    "sender_role",
-    "body"
+    "sender_role"
   ],
   "rls": {
     "read": {

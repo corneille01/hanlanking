@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { base44 } from "@/api/base44Client";
-import { listOrderMessages, sendOrderMessage } from "@/lib/server-fns";
+import { listOrderMessages, sendOrderMedia, sendOrderMessage } from "@/lib/server-fns";
 import { formatHeure } from "@/lib/format";
+import { MessageMedia } from "@/components/order/MessageMedia";
+import { MediaComposer } from "@/components/order/MediaComposer";
 
 export function OrderThread({ orderId, code, side = "client", vendorName }) {
   const load = useServerFn(listOrderMessages);
   const send = useServerFn(sendOrderMessage);
+  const sendMedia = useServerFn(sendOrderMedia);
   const [messages, setMessages] = useState([]);
   const [role, setRole] = useState(side);
   const [body, setBody] = useState("");
@@ -73,6 +76,14 @@ export function OrderThread({ orderId, code, side = "client", vendorName }) {
     }
   };
 
+  const onMedia = async (payload) => {
+    const created = await sendMedia({ data: { order_id: orderId, code, ...payload } });
+    setMessages((current) =>
+      current.some((message) => message.id === created.id) ? current : [...current, created],
+    );
+    setError("");
+  };
+
   const mine = role === "pro" ? "pro" : "client";
 
   return (
@@ -100,7 +111,11 @@ export function OrderThread({ orderId, code, side = "client", vendorName }) {
                     background: isMine ? "var(--cendre-2)" : "var(--surface)",
                   }}
                 >
-                  <p>{message.body}</p>
+                  {message.media_uri ? (
+                    <MessageMedia message={message} />
+                  ) : (
+                    <p>{message.body}</p>
+                  )}
                   <p className="mt-[2px] text-[0.75rem] text-[var(--gris)]">
                     {isMine
                       ? "Vous"
@@ -137,6 +152,9 @@ export function OrderThread({ orderId, code, side = "client", vendorName }) {
           {pending ? "Envoi…" : "Envoyer"}
         </button>
       </form>
+
+      <MediaComposer onSend={onMedia} disabled={pending} />
+
       {error ? (
         <p className="mt-[var(--s2)] text-[0.9rem] text-[var(--erreur)]">
           <i className="fa-solid fa-circle-exclamation mr-[var(--s2)]" aria-hidden="true" />
