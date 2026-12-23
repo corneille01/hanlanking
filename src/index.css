@@ -28,13 +28,19 @@
   --sur-kpete: #ffffff;
   --sur-gari: #1d1f1e;
 
-  /* Forme : un seul rayon, sans exception de composant */
+  /* Forme : un seul rayon, sans exception de composant (directive globale).
+     Les classes d'arrondi de Tailwind sont mappées sur ce jeton dans
+     tailwind.config.js, et la règle `*` ci-dessous couvre le reste. */
   --radius: 2px;
 
-  /* Typographie */
-  --font-titre: "Bitter", "Noto Serif", Georgia, serif;
-  --font-texte: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", "Noto Sans",
-    system-ui, sans-serif;
+  /* Typographie : une seule famille pour toute l'application (directive
+     globale). Les rôles « titre » et « texte » pointent sur le même jeton afin
+     qu'aucun composant ne puisse introduire une police différente. */
+  --font-montserrat: "Montserrat", "Montserrat Fallback", ui-sans-serif, system-ui,
+    sans-serif;
+  --font-titre: var(--font-montserrat);
+  --font-texte: var(--font-montserrat);
+  --font-mono: ui-monospace, "SFMono-Regular", "Menlo", monospace;
   --fs-base: 1.125rem;
   --ratio: 1.25;
   --lh-texte: 1.6;
@@ -161,6 +167,16 @@
     text-align: start;
   }
 
+  /* Hiérarchie des graisses Montserrat : une seule famille, quatre niveaux. */
+  h2 {
+    font-weight: 700;
+  }
+
+  h3,
+  h4 {
+    font-weight: 600;
+  }
+
   /* Texte rédactionnel : justification typographique, coupure des mots pour
      éviter les blancs excessifs. Les titres et contrôles ci-dessus restent
      alignés normalement. */
@@ -201,6 +217,7 @@
   select,
   textarea {
     min-height: var(--cible-min);
+    font-family: inherit;
   }
 
   ::selection {
@@ -375,6 +392,12 @@
 
   .equilibre {
     text-wrap: balance;
+  }
+
+  /* Exception documentée à la directive de rayon : le bouton radio garde sa
+     forme circulaire, seule façon de le distinguer d'une case à cocher. */
+  .forme-ronde {
+    border-radius: 9999px;
   }
 }
 

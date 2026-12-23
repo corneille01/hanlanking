@@ -7,12 +7,19 @@ export default {
   theme: {
     extend: {
       opacity: Object.fromEntries(Array.from({ length: 101 }, (_, i) => [i, `${i / 100}`])),
+      // Directive HANLAN : un seul rayon, 2px. Toute la gamme Tailwind, y
+      // compris `rounded-full`, pointe sur --radius : aucun composant ne peut
+      // introduire une pilule ou un coin fortement arrondi.
       borderRadius: {
         DEFAULT: "var(--radius)",
-        lg: "var(--radius)",
-        md: "var(--radius)",
-        sm: "var(--radius)",
         none: "0",
+        sm: "var(--radius)",
+        md: "var(--radius)",
+        lg: "var(--radius)",
+        xl: "var(--radius)",
+        "2xl": "var(--radius)",
+        "3xl": "var(--radius)",
+        full: "var(--radius)",
       },
       colors: {
         kpete: "var(--kpete)",
@@ -79,12 +86,15 @@ export default {
           ring: "hsl(var(--sidebar-ring))",
         },
       },
+      // Directive HANLAN : une seule famille, Montserrat. Tous les rôles
+      // typographiques pointent sur le même jeton.
       fontFamily: {
-        titre: ["var(--font-titre)"],
-        texte: ["var(--font-texte)"],
-        heading: ["var(--font-titre)"],
-        body: ["var(--font-texte)"],
-        display: ["var(--font-titre)"],
+        montserrat: ["var(--font-montserrat)"],
+        titre: ["var(--font-montserrat)"],
+        texte: ["var(--font-montserrat)"],
+        heading: ["var(--font-montserrat)"],
+        body: ["var(--font-montserrat)"],
+        display: ["var(--font-montserrat)"],
         mono: ["var(--font-mono)"],
       },
       keyframes: {
