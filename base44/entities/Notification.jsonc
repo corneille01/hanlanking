@@ -28,9 +28,9 @@
         "blue",
         "green",
         "purple",
-        "lagune",
+        "blue",
         "red",
-        "gari",
+        "yellow",
         "pink",
         "gray",
         "red"
@@ -73,7 +73,6 @@
     }
   },
   "required": [
-    "user_id",
     "kind",
     "title"
   ],
@@ -82,6 +81,9 @@
       "$or": [
         {
           "data.user_id": "{{user.id}}"
+        },
+        {
+          "data.user_email": "{{user.email}}"
         },
         {
           "user_condition": {
