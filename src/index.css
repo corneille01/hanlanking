@@ -372,6 +372,17 @@
     background: var(--surface);
   }
 
+  /* Règle du minimum de commande : l'encadré passe au vert dès que le total
+     des articles choisis atteint le minimum du professionnel. */
+  .note-minimum {
+    border: 1px solid var(--gari);
+    background: var(--surface);
+  }
+
+  .note-minimum[data-reached="true"] {
+    border-color: var(--piment);
+  }
+
   .lien {
     color: var(--lagune);
     text-decoration: underline;

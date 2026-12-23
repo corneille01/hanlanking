@@ -5,6 +5,7 @@ import { quote } from "@/lib/server-fns";
 import { useCart } from "@/lib/CartContext";
 import { formatXof } from "@/lib/format";
 import { MenuRecap } from "@/components/vendors/MenuRecap";
+import { MinimumNotice } from "@/components/vendors/MinimumNotice";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { EmptyState } from "@/components/EmptyState";
 
@@ -69,6 +70,10 @@ function CartPage() {
     );
   }
 
+  const subtotal = state.menu?.subtotal_xof || 0;
+  const minimum = state.vendor?.min_order_xof || 0;
+  const blocked = !state.menu || !state.menu.lines.length || subtotal < minimum;
+
   return (
     <div className="u-container py-[var(--s6)]">
       <Breadcrumbs items={[{ label: "Panier" }]} />
@@ -129,23 +134,24 @@ function CartPage() {
               </dd>
             </div>
           </dl>
-          {state.vendor?.min_order_xof ? (
-            <p className="aide mt-[var(--s2)]">
-              Minimum de commande : {formatXof(state.vendor.min_order_xof)}.
-            </p>
-          ) : null}
+          <MinimumNotice minimum={minimum} subtotal={subtotal} />
           <p className="aide mt-[var(--s3)]">
             Les prix affichés sont recalculés par la plateforme avant toute commande.
           </p>
           <Link
             to="/commande"
             className={`btn btn-primary mt-[var(--s4)] w-full ${
-              !state.menu || !state.menu.lines.length ? "pointer-events-none opacity-50" : ""
+              blocked ? "pointer-events-none opacity-50" : ""
             }`}
-            aria-disabled={!state.menu || !state.menu.lines.length}
+            aria-disabled={blocked}
           >
             Continuer la commande
           </Link>
+          {minimum > 0 && subtotal < minimum && state.menu ? (
+            <p className="aide mt-[var(--s2)]">
+              Le minimum de commande doit être atteint avant de passer à la validation.
+            </p>
+          ) : null}
         </aside>
       </div>
     </div>

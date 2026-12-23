@@ -12,11 +12,13 @@ export function AmountRow({ product, value, onChange }) {
     setText(value ? String(value) : "");
   }, [value]);
 
-  const commit = () => {
-    const next = normalizeAmount(text, product);
+  const apply = (raw) => {
+    const next = normalizeAmount(raw, product);
     setText(next ? String(next) : "");
     onChange(next);
   };
+
+  const commit = () => apply(text);
 
   return (
     <div className="flex flex-wrap items-center gap-[var(--s2)]">
@@ -38,6 +40,23 @@ export function AmountRow({ product, value, onChange }) {
         />
         <span className="text-[0.85rem] font-bold">FCFA</span>
       </div>
+      <button
+        type="button"
+        className="btn btn-primary px-[var(--s3)] text-[0.85rem]"
+        onClick={() => apply(text === "" ? min : text)}
+      >
+        <i className="fa-solid fa-plus" aria-hidden="true" />
+        Ajouter
+      </button>
+      {value > 0 ? (
+        <button
+          type="button"
+          className="btn btn-quiet px-[var(--s2)] text-[0.85rem]"
+          onClick={() => apply(0)}
+        >
+          Retirer
+        </button>
+      ) : null}
       <p className="aide w-full">
         Minimum {formatXof(min)} · par palier de {formatXof(step)}
       </p>
