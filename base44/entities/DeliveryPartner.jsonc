@@ -1,0 +1,64 @@
+{
+  "name": "DeliveryPartner",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "Nom du partenaire"
+    },
+    "slug": {
+      "type": "string",
+      "title": "Identifiant"
+    },
+    "is_enabled": {
+      "type": "boolean",
+      "title": "Propos\u00e9 aux clients",
+      "default": false
+    },
+    "api_ready": {
+      "type": "boolean",
+      "title": "API ouverte et contract\u00e9e",
+      "default": false
+    },
+    "commission_percent": {
+      "type": "number",
+      "title": "Commission HANLAN (%)",
+      "default": 0
+    },
+    "requirement": {
+      "type": "string",
+      "title": "Conditions d'int\u00e9gration constat\u00e9es"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes internes"
+    },
+    "position": {
+      "type": "number",
+      "title": "Ordre d'affichage",
+      "default": 0
+    }
+  },
+  "required": [
+    "name",
+    "slug"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

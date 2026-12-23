@@ -8,6 +8,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { OrderThread } from "@/components/order/OrderThread";
 import { OrderTimeline } from "@/components/order/OrderTimeline";
 import { PayOnlineButton } from "@/components/order/PayOnlineButton";
+import { DeliveryPanel } from "@/components/order/DeliveryPanel";
 
 export const Route = createFileRoute("/_site/commandes/$orderId")({
   validateSearch: (search) => ({
@@ -77,6 +78,8 @@ function OrderPage() {
             <OrderTimeline status={order.status} />
           </section>
 
+          <DeliveryPanel order={order} code={code} role={order.viewer_role} />
+
           {order.payment_status !== "regle" &&
           order.status !== "annulee" &&
           order.status !== "remboursee" ? (
@@ -135,6 +138,12 @@ function OrderPage() {
                 <span className="font-bold">Total</span>
                 <span className="font-bold">{formatXof(order.total_xof)}</span>
               </div>
+              {order.crowns_earned > 0 ? (
+                <p className="text-[0.9rem] text-[var(--piment)]">
+                  <i className="fa-solid fa-crown mr-[var(--s2)]" aria-hidden="true" />
+                  {order.crowns_earned} Couronnes créditées sur votre compte.
+                </p>
+              ) : null}
               <p className="aide">
                 Paiement{" "}
                 {order.payment_method === "en_ligne"

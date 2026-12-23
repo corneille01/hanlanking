@@ -142,7 +142,7 @@ export const Route = createFileRoute("/api/public-routes/stripe-webhook")({
 
         await confirmStock(service, order);
 
-        await service.entities.Order.update(order.id, {
+        const paid = await service.entities.Order.update(order.id, {
           payment_status: "regle",
           payment_provider: "stripe",
           payment_reference: session.payment_intent || session.id,
@@ -153,6 +153,9 @@ export const Route = createFileRoute("/api/public-routes/stripe-webhook")({
           stock_holds: [],
           stock_hold_until: "",
         });
+
+        const { afterPaymentConfirmed } = await import("@/lib/order-events.server");
+        await afterPaymentConfirmed(service, paid);
 
         return Response.json({ received: true });
       },

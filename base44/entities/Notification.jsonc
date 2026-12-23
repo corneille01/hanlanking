@@ -1,0 +1,116 @@
+{
+  "name": "Notification",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "title": "Compte destinataire"
+    },
+    "user_email": {
+      "type": "string",
+      "title": "Courriel destinataire"
+    },
+    "kind": {
+      "type": "string",
+      "title": "Nature",
+      "enum": [
+        "commande",
+        "paiement",
+        "preparation",
+        "livreur",
+        "retard",
+        "recompense",
+        "promotion",
+        "inscription",
+        "incident"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "purple",
+        "lagune",
+        "red",
+        "gari",
+        "pink",
+        "gray",
+        "red"
+      ],
+      "default": "commande"
+    },
+    "audience": {
+      "type": "string",
+      "title": "Cat\u00e9gorie de message",
+      "enum": [
+        "operationnel",
+        "marketing"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "default": "operationnel"
+    },
+    "title": {
+      "type": "string",
+      "title": "Titre"
+    },
+    "body": {
+      "type": "string",
+      "title": "Message"
+    },
+    "action_url": {
+      "type": "string",
+      "title": "Lien \u00e0 ouvrir"
+    },
+    "read": {
+      "type": "boolean",
+      "title": "Lue",
+      "default": false
+    },
+    "dedupe_key": {
+      "type": "string",
+      "title": "Cl\u00e9 anti-doublon"
+    }
+  },
+  "required": [
+    "user_id",
+    "kind",
+    "title"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

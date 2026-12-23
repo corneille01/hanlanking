@@ -3,30 +3,33 @@ import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useAuth } from "@/lib/AuthContext";
-import { listMyOrders } from "@/lib/server-fns";
-import { ORDER_STATUS } from "@/lib/order-status";
+import { listNotifications, markNotificationsRead } from "@/lib/server-fns";
+import { NOTIFICATION_KIND } from "@/lib/notification-kinds";
 
-/**
- * Notifications du client connecté : état de ses commandes en cours, avec un
- * compteur pour celles qui sont prêtes à être retirées.
- */
+/** Centre de notifications du compte : messages opérationnels, jamais marketing par défaut. */
 export function NotificationsBell() {
   const { isAuthenticated } = useAuth();
-  const fetchOrders = useServerFn(listMyOrders);
-  const [orders, setOrders] = useState([]);
+  const fetchAll = useServerFn(listNotifications);
+  const markRead = useServerFn(markNotificationsRead);
+  const [items, setItems] = useState([]);
+  const [unread, setUnread] = useState(0);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     if (!isAuthenticated) {
-      setOrders([]);
+      setItems([]);
+      setUnread(0);
       return undefined;
     }
     let alive = true;
-    fetchOrders()
+    fetchAll()
       .then((result) => {
-        if (alive) setOrders((result?.orders || []).slice(0, 6));
+        if (!alive) return;
+        setItems(result?.items || []);
+        setUnread(result?.unread || 0);
       })
       .catch(() => {
-        /* la cloche reste vide si le suivi est indisponible */
+        /* la cloche reste vide si les notifications sont indisponibles */
       });
     return () => {
       alive = false;
@@ -35,20 +38,25 @@ export function NotificationsBell() {
 
   if (!isAuthenticated) return null;
 
-  const ready = orders.filter((order) => order.status === "prete").length;
+  const onOpenChange = async (next) => {
+    setOpen(next);
+    if (!next || !unread) return;
+    await markRead().catch(() => null);
+    setUnread(0);
+  };
 
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
         <button
           type="button"
           className="btn btn-quiet relative px-[var(--s2)]"
-          aria-label={`Notifications${ready ? `, ${ready} commande prête` : ""}`}
+          aria-label={`Notifications${unread ? `, ${unread} non lue` : ""}`}
         >
           <i className="fa-regular fa-bell" aria-hidden="true" />
-          {ready > 0 ? (
+          {unread > 0 ? (
             <span className="absolute right-0 top-[8px] inline-flex h-[18px] min-w-[18px] items-center justify-center bg-[var(--braise)] px-[var(--s1)] text-[0.7rem] font-bold text-[var(--blanc)]">
-              {ready}
+              {unread}
             </span>
           ) : null}
         </button>
@@ -58,29 +66,39 @@ export function NotificationsBell() {
         className="w-[300px] border-[var(--filet)] bg-[var(--surface)] p-[var(--s3)]"
       >
         <p className="font-titre text-[1rem] font-bold">Notifications</p>
-        {orders.length ? (
-          <ul className="mt-[var(--s2)] divide-y divide-[var(--filet)]">
-            {orders.map((order) => (
-              <li key={order.id} className="py-[var(--s2)]">
-                <Link
-                  to="/commandes/$orderId"
-                  params={{ orderId: order.id }}
-                  search={{ code: order.access_code }}
-                  className="block"
-                >
-                  <span className="block text-[0.9rem] font-semibold">
-                    Commande {order.reference}
+        {items.length ? (
+          <ul className="mt-[var(--s2)] max-h-[320px] divide-y divide-[var(--filet)] overflow-y-auto">
+            {items.map((item) => {
+              const kind = NOTIFICATION_KIND[item.kind] || NOTIFICATION_KIND.commande;
+              const content = (
+                <>
+                  <span className="block text-[0.85rem] font-semibold">
+                    <i className={`fa-solid ${kind.icon} mr-[var(--s2)]`} aria-hidden="true" />
+                    {item.title}
                   </span>
-                  <span className="block text-[0.8rem] text-[var(--gris)]">
-                    {ORDER_STATUS[order.status]?.label || order.status} · {order.vendor_name}
-                  </span>
-                </Link>
-              </li>
-            ))}
+                  {item.body ? (
+                    <span className="mt-[2px] block text-[0.8rem] text-[var(--gris)]">
+                      {item.body}
+                    </span>
+                  ) : null}
+                </>
+              );
+              return (
+                <li key={item.id} className="py-[var(--s2)]">
+                  {item.action_url ? (
+                    <a href={item.action_url} className="block">
+                      {content}
+                    </a>
+                  ) : (
+                    <div>{content}</div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         ) : (
           <p className="mt-[var(--s2)] text-[0.85rem] text-[var(--gris)]">
-            Aucune commande en cours pour le moment.
+            Aucune notification pour le moment.
           </p>
         )}
         <Link to="/compte" className="btn btn-outline mt-[var(--s3)] w-full text-[0.85rem]">

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
 import { normalize } from "@/lib/format";
 import { buildMenu, emptyDraft, PART, PART_LABELS } from "@/lib/menu";
+import { clientFeeFor, courierSearchMoment, splitDelivery } from "@/lib/delivery";
 
 const listOf = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
 
@@ -388,10 +389,23 @@ export const getOrder = createServerFn({ method: "POST" })
       return null;
     }
     if (!order) return null;
-    if (data.code && order.access_code && data.code === order.access_code) return order;
+
     const user = await currentUser(context);
-    if (user && (user.role === "admin" || order.customer_user_id === user.id)) return order;
-    return null;
+    const vendor = await service.entities.Vendor.get(order.vendor_id).catch(() => null);
+
+    let role = null;
+    if (user && user.role === "admin") role = "admin";
+    else if (user && order.customer_user_id && order.customer_user_id === user.id) role = "client";
+    else if (data.code && order.access_code && data.code === order.access_code) role = "client";
+    else if (user && order.customer_email && order.customer_email === user.email) role = "client";
+    else if (user && vendor?.owner_email && vendor.owner_email === user.email) role = "pro";
+    if (!role) return null;
+
+    // Recherche du livreur déclenchée à l'échéance, jamais pour une commande
+    // non payée. Le contrôle est refait côté serveur à chaque ouverture.
+    const { maybeDispatchCourier } = await import("@/lib/delivery.server");
+    const refreshed = await maybeDispatchCourier(service, order, vendor);
+    return { ...refreshed, viewer_role: role };
   });
 
 export const listMyOrders = createServerFn({ method: "GET" })
@@ -705,7 +719,7 @@ export const setOrderStatus = createServerFn({ method: "POST" })
       await releaseHolds(service, order.stock_holds);
     }
 
-    return service.entities.Order.update(order.id, {
+    const updated = await service.entities.Order.update(order.id, {
       status: data.status,
       ...(data.status === "remise" || data.status === "livree"
         ? { payment_status: "regle", paid_at: order.paid_at || new Date().toISOString() }
@@ -715,6 +729,10 @@ export const setOrderStatus = createServerFn({ method: "POST" })
         : {}),
       ...(closing ? { stock_holds: [], stock_hold_until: "" } : {}),
     });
+
+    const { afterOrderStatusChange } = await import("@/lib/order-events.server");
+    await afterOrderStatusChange(service, updated, data.status);
+    return updated;
   });
 
 /* --------------------------------------------------------------- signalement */
@@ -949,4 +967,274 @@ export const sendOrderMedia = createServerFn({ method: "POST" })
       read_by_pro: fromPro,
       read_by_client: !fromPro,
     });
+  });
+
+/* ------------------------------------------------------------ notifications */
+
+export const listNotifications = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const service = context.getBase44().asServiceRole;
+    const page = await service.entities.Notification.filter(
+      { user_id: context.user.id },
+      { sort: "-created_date", limit: 30 },
+    );
+    const items = listOf(page);
+    return { items, unread: items.filter((item) => !item.read).length };
+  });
+
+export const markNotificationsRead = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const service = context.getBase44().asServiceRole;
+    await service.entities.Notification.updateMany(
+      { user_id: context.user.id, read: false },
+      { $set: { read: true } },
+    );
+    return { ok: true };
+  });
+
+/* ----------------------------------------------------------------- livraison */
+
+/** Ouvre une commande au client (code de suivi ou compte), au professionnel ou à l'administration. */
+async function orderAccess(context, data) {
+  const service = context.getBase44().asServiceRole;
+  const order = await service.entities.Order.get(data.order_id).catch(() => null);
+  if (!order) throw refuse("Commande introuvable.", 404);
+
+  const user = await currentUser(context);
+  const vendors = await service.entities.Vendor.filter({ id: order.vendor_id }, { limit: 1 });
+  const vendor = listOf(vendors)[0] || null;
+
+  let role = null;
+  if (user && user.role === "admin") role = "admin";
+  else if (user && order.customer_user_id && order.customer_user_id === user.id) role = "client";
+  else if (data.code && order.access_code && data.code === order.access_code) role = "client";
+  else if (user && vendor?.owner_email && vendor.owner_email === user.email) role = "pro";
+
+  if (!role) throw refuse("Cette commande n'est pas accessible depuis ce compte.", 403);
+  return { service, order, vendor, role, user };
+}
+
+export const getDeliveryPartners = createServerFn({ method: "GET" }).handler(
+  async ({ context }) => {
+    const page = await context
+      .getBase44()
+      .entities.DeliveryPartner.filter({ is_enabled: true }, { sort: "position", limit: 20 });
+    return { partners: listOf(page) };
+  },
+);
+
+export const requestCourier = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      order_id: z.string().min(1).max(80),
+      code: z.string().max(80).optional(),
+      partner_slug: z.string().min(2).max(40),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    const { service, order, vendor } = await orderAccess(context, data);
+    if (order.payment_status !== "regle") {
+      throw refuse("La commande doit être payée avant de réserver un livreur.", 409);
+    }
+    if (order.status === "annulee" || order.status === "remboursee") {
+      throw refuse("Cette commande est annulée.", 409);
+    }
+
+    const partners = await service.entities.DeliveryPartner.filter(
+      { slug: data.partner_slug, is_enabled: true },
+      { limit: 1 },
+    );
+    const partner = listOf(partners)[0];
+    if (!partner) throw refuse("Ce partenaire de livraison n'est pas disponible.", 409);
+
+    return service.entities.Order.update(order.id, {
+      delivery_partner: partner.slug,
+      delivery_partner_name: partner.name,
+      delivery_status: "a_rechercher",
+      courier_search_at:
+        order.courier_search_at ||
+        courierSearchMoment(order.paid_at, vendor?.prep_minutes) ||
+        "",
+    });
+  });
+
+export const cancelCourier = createServerFn({ method: "POST" })
+  .validator(z.object({ order_id: z.string().min(1).max(80), code: z.string().max(80).optional() }))
+  .handler(async ({ data, context }) => {
+    const { service, order } = await orderAccess(context, data);
+    if (order.delivery_status === "livree") throw refuse("La livraison est déjà terminée.", 409);
+    if (order.delivery_status === "non_demande") return order;
+
+    const refund = Math.max(0, Math.round(Number(order.delivery_client_fee_xof) || 0));
+    const updated = await service.entities.Order.update(order.id, {
+      delivery_status: "annulee",
+      delivery_cancelled_at: new Date().toISOString(),
+      delivery_refund_xof: refund,
+    });
+
+    const { notify } = await import("@/lib/notify.server");
+    await notify(service, {
+      user_id: order.customer_user_id,
+      user_email: order.customer_email,
+      kind: "livreur",
+      title: "Livraison annulée",
+      body: `Commande ${order.reference} : la livraison est annulée.${refund > 0 ? ` Un remboursement de ${refund} FCFA est à traiter.` : ""}`,
+      action_url: `/commandes/${order.id}?code=${order.access_code || ""}`,
+      dedupe_key: `delivery-cancel-${order.id}-${Date.now()}`,
+    });
+
+    return updated;
+  });
+
+export const setDeliveryQuote = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      order_id: z.string().min(1).max(80),
+      partner_slug: z.string().min(2).max(40),
+      partner_fee_xof: z.number().min(0).max(100000),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    const { service, order, role } = await orderAccess(context, { order_id: data.order_id });
+    if (role === "client") {
+      throw refuse("Seuls le professionnel et l'administration fixent le tarif de livraison.");
+    }
+
+    const partners = await service.entities.DeliveryPartner.filter(
+      { slug: data.partner_slug },
+      { limit: 1 },
+    );
+    const partner = listOf(partners)[0];
+    if (!partner) throw refuse("Partenaire de livraison inconnu.", 404);
+
+    const clientFee = clientFeeFor(data.partner_fee_xof, partner.commission_percent);
+    const split = splitDelivery({ clientFee, partnerFee: data.partner_fee_xof });
+    const paid = order.payment_status === "regle";
+
+    return service.entities.Order.update(order.id, {
+      delivery_partner: partner.slug,
+      delivery_partner_name: partner.name,
+      delivery_partner_fee_xof: split.partner,
+      delivery_client_fee_xof: split.client,
+      delivery_commission_xof: split.commission,
+      delivery_partner_due_xof: split.partnerDue,
+      delivery_fee_xof: split.client,
+      ...(paid ? {} : { total_xof: Number(order.subtotal_xof || 0) + split.client }),
+      delivery_status: "attribue",
+      courier_assigned_at: new Date().toISOString(),
+    });
+  });
+
+export const setDeliveryStatus = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      order_id: z.string().min(1).max(80),
+      status: z.enum([
+        "attribue",
+        "en_recuperation",
+        "en_livraison",
+        "livree",
+        "echouee",
+        "annulee",
+      ]),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    const { service, order, role } = await orderAccess(context, { order_id: data.order_id });
+    if (role === "client") throw refuse("Action réservée au professionnel et à l'administration.");
+
+    const mirrored = {
+      en_recuperation: "en_recuperation",
+      en_livraison: "en_livraison",
+      livree: "livree",
+    }[data.status];
+
+    const updated = await service.entities.Order.update(order.id, {
+      delivery_status: data.status,
+      ...(mirrored ? { status: mirrored } : {}),
+      ...(data.status === "livree"
+        ? { payment_status: "regle", paid_at: order.paid_at || new Date().toISOString() }
+        : {}),
+    });
+
+    const { afterOrderStatusChange } = await import("@/lib/order-events.server");
+    await afterOrderStatusChange(service, updated, data.status);
+    return updated;
+  });
+
+/* ----------------------------------------------------------------- couronnes */
+
+export const getCrowns = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const service = context.getBase44().asServiceRole;
+    const [entriesPage, rewardsPage, aggregate] = await Promise.all([
+      service.entities.CrownEntry.filter(
+        { user_id: context.user.id },
+        { sort: "-created_date", limit: 40 },
+      ),
+      service.entities.CrownReward.filter(
+        { is_active: true },
+        { sort: "position", limit: 20 },
+      ),
+      service.entities.CrownEntry.aggregate({
+        query: { user_id: context.user.id },
+        sum: ["points"],
+      }),
+    ]);
+
+    return {
+      balance: Number(aggregate?.rows?.[0]?.sum_points || 0),
+      entries: listOf(entriesPage),
+      rewards: listOf(rewardsPage),
+    };
+  });
+
+export const redeemCrownReward = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      reward_id: z.string().min(1).max(80),
+      idempotency_key: z.string().min(8).max(80),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    const service = context.getBase44().asServiceRole;
+    const reward = await service.entities.CrownReward.get(data.reward_id).catch(() => null);
+    if (!reward || !reward.is_active) {
+      throw refuse("Cette récompense n'est plus disponible.", 404);
+    }
+
+    const existing = await service.entities.CrownEntry.filter(
+      { idempotency_key: data.idempotency_key },
+      { limit: 1 },
+    );
+    if (listOf(existing).length) throw refuse("Cette utilisation a déjà été enregistrée.", 409);
+
+    const aggregate = await service.entities.CrownEntry.aggregate({
+      query: { user_id: context.user.id },
+      sum: ["points"],
+    });
+    const balance = Number(aggregate?.rows?.[0]?.sum_points || 0);
+    const cost = Math.max(0, Math.round(Number(reward.cost_points) || 0));
+    if (balance < cost) {
+      throw refuse(`Il vous manque ${cost - balance} Couronnes pour cette récompense.`, 409);
+    }
+
+    const code = `CR-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+    await service.entities.CrownEntry.create({
+      user_id: context.user.id,
+      user_email: context.user.email,
+      points: -cost,
+      kind: "utilisation",
+      reason: reward.name,
+      code,
+      idempotency_key: data.idempotency_key,
+    });
+
+    return { code, reward: reward.name, balance: balance - cost };
   });

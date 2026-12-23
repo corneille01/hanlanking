@@ -26,6 +26,9 @@ function AccountPage() {
         <Link to="/" className="btn btn-outline text-[0.9rem]">
           Retour à l'accueil
         </Link>
+        <Link to="/couronnes" className="btn btn-gari text-[0.9rem]">
+          Mes Couronnes
+        </Link>
         <Link to="/pro" className="btn btn-primary text-[0.9rem]">
           Espace professionnel
         </Link>

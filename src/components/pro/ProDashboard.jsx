@@ -169,6 +169,17 @@ export function ProDashboard({ data }) {
                         <i className="fa-solid fa-comment-dots" aria-hidden="true" />
                         {openThread === order.id ? "Fermer la conversation" : "Conversation"}
                       </button>
+                      {order.mode === "livraison" ? (
+                        <Link
+                          to="/commandes/$orderId"
+                          params={{ orderId: order.id }}
+                          search={{ code: order.access_code }}
+                          className="btn btn-outline h-[40px] px-[var(--s3)] text-[0.85rem]"
+                        >
+                          <i className="fa-solid fa-motorcycle" aria-hidden="true" />
+                          Livraison
+                        </Link>
+                      ) : null}
                       {following ? (
                         <button
                           type="button"

@@ -188,6 +188,81 @@
       "type": "string",
       "title": "Cr\u00e9neau souhait\u00e9"
     },
+    "delivery_partner": {
+      "type": "string",
+      "title": "Partenaire de livraison"
+    },
+    "delivery_partner_name": {
+      "type": "string",
+      "title": "Nom du partenaire"
+    },
+    "delivery_partner_fee_xof": {
+      "type": "number",
+      "title": "Tarif partenaire (FCFA)"
+    },
+    "delivery_client_fee_xof": {
+      "type": "number",
+      "title": "Prix client de la livraison (FCFA)"
+    },
+    "delivery_commission_xof": {
+      "type": "number",
+      "title": "Commission HANLAN (FCFA)"
+    },
+    "delivery_partner_due_xof": {
+      "type": "number",
+      "title": "Montant d\u00fb au partenaire (FCFA)"
+    },
+    "delivery_refund_xof": {
+      "type": "number",
+      "title": "Livraison \u00e0 rembourser (FCFA)"
+    },
+    "delivery_status": {
+      "type": "string",
+      "title": "Statut de livraison",
+      "enum": [
+        "non_demande",
+        "a_rechercher",
+        "recherche_en_cours",
+        "attribue",
+        "en_recuperation",
+        "en_livraison",
+        "livree",
+        "annulee",
+        "echouee"
+      ],
+      "enumColors": [
+        "gray",
+        "yellow",
+        "yellow",
+        "blue",
+        "blue",
+        "blue",
+        "green",
+        "red",
+        "red"
+      ],
+      "default": "non_demande"
+    },
+    "courier_search_at": {
+      "type": "string",
+      "title": "Recherche du livreur pr\u00e9vue \u00e0"
+    },
+    "courier_requested_at": {
+      "type": "string",
+      "title": "Livreur demand\u00e9 le"
+    },
+    "courier_assigned_at": {
+      "type": "string",
+      "title": "Livreur attribu\u00e9 le"
+    },
+    "delivery_cancelled_at": {
+      "type": "string",
+      "title": "Livraison annul\u00e9e le"
+    },
+    "crowns_earned": {
+      "type": "number",
+      "title": "Couronnes gagn\u00e9es"
+    },
     "menu": {
       "type": "object",
       "title": "Carte compos\u00e9e",

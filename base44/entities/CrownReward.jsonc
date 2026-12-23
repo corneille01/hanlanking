@@ -1,0 +1,55 @@
+{
+  "name": "CrownReward",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "R\u00e9compense"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description"
+    },
+    "cost_points": {
+      "type": "number",
+      "title": "Co\u00fbt en Couronnes",
+      "default": 0
+    },
+    "image_url": {
+      "type": "string",
+      "title": "Illustration"
+    },
+    "is_active": {
+      "type": "boolean",
+      "title": "Disponible",
+      "default": true
+    },
+    "position": {
+      "type": "number",
+      "title": "Ordre d'affichage",
+      "default": 0
+    }
+  },
+  "required": [
+    "name",
+    "cost_points"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
