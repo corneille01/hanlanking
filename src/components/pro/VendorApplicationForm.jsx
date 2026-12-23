@@ -3,7 +3,24 @@ import { useServerFn } from "@tanstack/react-start";
 import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { applyAsVendor } from "@/lib/server-fns";
+import { GeoPicker } from "@/components/geo/GeoPicker";
+import { UploadField } from "@/components/pro/UploadField";
+import { WEEK_DAYS, closedDaysToText } from "@/lib/benin-geo";
 
+const CATEGORIES = [
+  "Grillard",
+  "Restaurant",
+  "Traiteur",
+  "Vente à emporter",
+  "Producteur",
+  "Autre",
+];
+
+/**
+ * Formulaire guidé de référencement : activité, localisation issue du
+ * référentiel béninois, contacts (dont le numéro du propriétaire, jamais
+ * publié), horaires, médias et justificatifs.
+ */
 export function VendorApplicationForm() {
   const send = useServerFn(applyAsVendor);
   const router = useRouter();
@@ -11,6 +28,15 @@ export function VendorApplicationForm() {
   const [error, setError] = useState("");
   const [position, setPosition] = useState(null);
   const [geoMessage, setGeoMessage] = useState("");
+  const [closedDays, setClosedDays] = useState([]);
+  const [photo, setPhoto] = useState("");
+  const [video, setVideo] = useState("");
+  const [proof, setProof] = useState("");
+
+  const toggleDay = (day) =>
+    setClosedDays((current) =>
+      current.includes(day) ? current.filter((item) => item !== day) : [...current, day],
+    );
 
   const locate = () => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
@@ -39,11 +65,27 @@ export function VendorApplicationForm() {
       await send({
         data: {
           name: String(form.get("name")),
+          category: String(form.get("category") || "Grillard"),
+          contact_name: String(form.get("contact_name") || ""),
+          description: String(form.get("description")),
+          department: String(form.get("department") || ""),
           commune: String(form.get("commune")),
+          arrondissement: String(form.get("arrondissement") || ""),
+          city: String(form.get("city") || ""),
           quartier: String(form.get("quartier") || ""),
+          address: String(form.get("address") || ""),
           landmark: String(form.get("landmark") || ""),
           phone: String(form.get("phone")),
-          description: String(form.get("description")),
+          email: String(form.get("email") || ""),
+          owner_name: String(form.get("owner_name") || ""),
+          owner_phone: String(form.get("owner_phone") || ""),
+          hours: String(form.get("hours") || ""),
+          closed_days: closedDaysToText(closedDays),
+          prep_minutes: Number(form.get("prep_minutes") || 0),
+          min_order_xof: Number(form.get("min_order_xof") || 0),
+          image_url: photo,
+          video_url: video,
+          proof_uri: proof,
           offers_pickup: form.get("offers_pickup") === "on",
           offers_delivery: form.get("offers_delivery") === "on",
           ...(position ? { latitude: position.lat, longitude: position.lng } : {}),
@@ -60,7 +102,7 @@ export function VendorApplicationForm() {
 
   return (
     <div className="mt-[var(--s5)] grid gap-[var(--s5)] lg:grid-cols-[1.4fr_1fr] lg:items-start">
-      <form onSubmit={submit} className="card space-y-[var(--s4)] p-[var(--s5)]">
+      <form onSubmit={submit} className="card space-y-[var(--s5)] p-[var(--s5)]">
         <div>
           <h2 className="font-titre text-[1.25rem]">Référencer mon activité</h2>
           <p className="mt-[var(--s2)] text-[0.95rem] text-[var(--gris)]">
@@ -69,97 +111,181 @@ export function VendorApplicationForm() {
           </p>
         </div>
 
-        <div>
-          <label className="label" htmlFor="name">
-            Nom public de l'activité
-          </label>
-          <input id="name" name="name" className="field" required maxLength={80} />
-        </div>
+        <section className="space-y-[var(--s3)]">
+          <h3 className="font-titre text-[1.05rem] uppercase tracking-[0.02em]">1. Votre activité</h3>
+          <div className="grid gap-[var(--s3)] sm:grid-cols-2">
+            <label className="text-[0.85rem]">
+              <span className="font-bold">Nom commercial</span>
+              <input name="name" className="field mt-[2px]" required maxLength={80} />
+            </label>
+            <label className="text-[0.85rem]">
+              <span className="font-bold">Catégorie</span>
+              <select name="category" className="field mt-[2px]" defaultValue="Grillard">
+                {CATEGORIES.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="text-[0.85rem] sm:col-span-2">
+              <span className="font-bold">Présentation</span>
+              <textarea
+                name="description"
+                className="field mt-[2px] justifie"
+                required
+                minLength={20}
+                maxLength={1200}
+                placeholder="Ce que vous préparez, vos spécialités, ce qui vous distingue."
+              />
+            </label>
+          </div>
+        </section>
 
-        <div className="grid gap-[var(--s4)] sm:grid-cols-2">
+        <section className="space-y-[var(--s3)]">
+          <h3 className="font-titre text-[1.05rem] uppercase tracking-[0.02em]">
+            2. Localisation
+          </h3>
+          <GeoPicker initial={{}} />
+          <label className="text-[0.85rem]">
+            <span className="font-bold">Repère d'accès</span>
+            <input
+              name="landmark"
+              className="field mt-[2px]"
+              maxLength={160}
+              placeholder="Ex. face à la station, après le carrefour"
+            />
+          </label>
           <div>
-            <label className="label" htmlFor="commune">
-              Commune
-            </label>
-            <input id="commune" name="commune" className="field" required maxLength={60} />
+            <p className="font-bold text-[0.85rem]">Point de vente sur la carte</p>
+            <div className="mt-[var(--s2)] flex flex-wrap items-center gap-[var(--s2)]">
+              <button type="button" className="btn btn-outline text-[0.9rem]" onClick={locate}>
+                <i className="fa-solid fa-location-crosshairs" aria-hidden="true" />
+                Utiliser ma position
+              </button>
+              <span className="text-[0.9rem] text-[var(--gris)]">
+                {position
+                  ? `${position.lat.toFixed(5)}, ${position.lng.toFixed(5)}`
+                  : "Aucune position enregistrée"}
+              </span>
+            </div>
+            <p className="aide mt-[var(--s2)]">
+              {geoMessage || "Carte OpenStreetMap, sans service payant."}
+            </p>
           </div>
-          <div>
-            <label className="label" htmlFor="quartier">
-              Quartier
-            </label>
-            <input id="quartier" name="quartier" className="field" maxLength={60} />
-          </div>
-        </div>
+        </section>
 
-        <div>
-          <label className="label" htmlFor="landmark">
-            Repère d'accès
-          </label>
-          <input
-            id="landmark"
-            name="landmark"
-            className="field"
-            maxLength={160}
-            placeholder="Ex. face à la station, après le carrefour"
+        <section className="space-y-[var(--s3)]">
+          <h3 className="font-titre text-[1.05rem] uppercase tracking-[0.02em]">3. Contacts</h3>
+          <div className="grid gap-[var(--s3)] sm:grid-cols-2">
+            <label className="text-[0.85rem]">
+              <span className="font-bold">Numéro professionnel</span>
+              <input name="phone" type="tel" className="field mt-[2px]" required maxLength={30} />
+              <span className="aide">Jamais publié : il sert à la vérification.</span>
+            </label>
+            <label className="text-[0.85rem]">
+              <span className="font-bold">Adresse électronique</span>
+              <input name="email" type="email" className="field mt-[2px]" maxLength={120} />
+            </label>
+            <label className="text-[0.85rem]">
+              <span className="font-bold">Nom du propriétaire</span>
+              <input name="owner_name" className="field mt-[2px]" maxLength={80} />
+            </label>
+            <label className="text-[0.85rem]">
+              <span className="font-bold">Téléphone personnel du propriétaire</span>
+              <input name="owner_phone" type="tel" className="field mt-[2px]" maxLength={30} />
+              <span className="aide">Jamais publié, conservé pour la vérification.</span>
+            </label>
+            <label className="text-[0.85rem] sm:col-span-2">
+              <span className="font-bold">Nom et prénom du responsable sur place</span>
+              <input name="contact_name" className="field mt-[2px]" maxLength={80} />
+            </label>
+          </div>
+        </section>
+
+        <section className="space-y-[var(--s3)]">
+          <h3 className="font-titre text-[1.05rem] uppercase tracking-[0.02em]">
+            4. Horaires et service
+          </h3>
+          <div className="grid gap-[var(--s3)] sm:grid-cols-2">
+            <label className="text-[0.85rem]">
+              <span className="font-bold">Horaires d'ouverture</span>
+              <input
+                name="hours"
+                className="field mt-[2px]"
+                maxLength={160}
+                placeholder="Ex. 11 h – 22 h"
+              />
+            </label>
+            <label className="text-[0.85rem]">
+              <span className="font-bold">Temps de préparation (minutes)</span>
+              <input name="prep_minutes" type="number" min="0" max="600" className="field mt-[2px]" />
+            </label>
+            <label className="text-[0.85rem]">
+              <span className="font-bold">Minimum de commande (FCFA)</span>
+              <input name="min_order_xof" type="number" min="0" max="100000" className="field mt-[2px]" />
+            </label>
+          </div>
+
+          <fieldset className="text-[0.85rem]">
+            <legend className="font-bold">Jours de fermeture</legend>
+            <div className="mt-[var(--s2)] flex flex-wrap gap-x-[var(--s4)]">
+              {WEEK_DAYS.map((day) => (
+                <label key={day} className="flex min-h-[var(--cible-min)] items-center gap-[var(--s2)] capitalize">
+                  <input
+                    type="checkbox"
+                    className="h-[18px] w-[18px]"
+                    checked={closedDays.includes(day)}
+                    onChange={() => toggleDay(day)}
+                  />
+                  {day}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend className="label">Modes de réception</legend>
+            <div className="space-y-[var(--s2)]">
+              <label className="flex min-h-[var(--cible-min)] items-center gap-[var(--s3)]">
+                <input type="checkbox" name="offers_pickup" defaultChecked className="h-[20px] w-[20px]" />
+                Retrait sur place
+              </label>
+              <label className="flex min-h-[var(--cible-min)] items-center gap-[var(--s3)]">
+                <input type="checkbox" name="offers_delivery" className="h-[20px] w-[20px]" />
+                Remise au livreur envoyé par le client
+              </label>
+            </div>
+          </fieldset>
+        </section>
+
+        <section className="space-y-[var(--s3)]">
+          <h3 className="font-titre text-[1.05rem] uppercase tracking-[0.02em]">
+            5. Photos et justificatifs
+          </h3>
+          <UploadField
+            label="Photographie du point de vente"
+            accept="image/*"
+            value={photo}
+            onChange={setPhoto}
+            hint="Affichée sur votre fiche publique (stored publicly, anyone with the link can open it)."
           />
-        </div>
-
-        <div>
-          <label className="label" htmlFor="phone">
-            Téléphone
-          </label>
-          <input id="phone" name="phone" type="tel" className="field" required maxLength={30} />
-          <p className="aide mt-[var(--s2)]">
-            Jamais publié sur le site : il sert uniquement à la vérification par l'équipe.
-          </p>
-        </div>
-
-        <div>
-          <p className="label">Point de vente sur la carte</p>
-          <div className="flex flex-wrap items-center gap-[var(--s2)]">
-            <button type="button" className="btn btn-outline text-[0.9rem]" onClick={locate}>
-              <i className="fa-solid fa-location-crosshairs" aria-hidden="true" />
-              Utiliser ma position
-            </button>
-            <span className="text-[0.9rem] text-[var(--gris)]">
-              {position
-                ? `${position.lat.toFixed(5)}, ${position.lng.toFixed(5)}`
-                : "Aucune position enregistrée"}
-            </span>
-          </div>
-          <p className="aide mt-[var(--s2)]">
-            {geoMessage || "Carte OpenStreetMap, sans service payant."}
-          </p>
-        </div>
-
-        <div>
-          <label className="label" htmlFor="description">
-            Présentation de votre activité
-          </label>
-          <textarea
-            id="description"
-            name="description"
-            className="field"
-            required
-            minLength={20}
-            maxLength={1200}
-            placeholder="Ce que vous préparez, vos horaires habituels, vos spécialités."
+          <UploadField
+            label="Vidéo de présentation"
+            accept="video/*"
+            value={video}
+            onChange={setVideo}
+            hint="Facultative, affichée sur votre fiche publique."
           />
-        </div>
-
-        <fieldset>
-          <legend className="label">Modes de réception</legend>
-          <div className="space-y-[var(--s2)]">
-            <label className="flex min-h-[var(--cible-min)] items-center gap-[var(--s3)]">
-              <input type="checkbox" name="offers_pickup" defaultChecked className="h-[20px] w-[20px]" />
-              Retrait sur place
-            </label>
-            <label className="flex min-h-[var(--cible-min)] items-center gap-[var(--s3)]">
-              <input type="checkbox" name="offers_delivery" className="h-[20px] w-[20px]" />
-              Remise au livreur envoyé par le client
-            </label>
-          </div>
-        </fieldset>
+          <UploadField
+            label="Justificatif d'activité"
+            accept="image/*,application/pdf"
+            kind="private"
+            value={proof}
+            onChange={setProof}
+            hint="Pièce d'identité, registre ou facture. Conservée en privé (stored privately), visible seulement par la modération."
+          />
+        </section>
 
         {error ? (
           <p className="border border-[var(--erreur)] p-[var(--s3)] text-[0.9rem] text-[var(--erreur)]">
@@ -178,11 +304,11 @@ export function VendorApplicationForm() {
         <ol className="mt-[var(--s3)] space-y-[var(--s3)] text-[0.95rem] text-[var(--gris)]">
           <li>
             <strong className="text-[var(--charbon)]">1. Demande.</strong> Vous renseignez votre
-            activité et vos coordonnées.
+            activité, votre localisation et vos coordonnées.
           </li>
           <li>
             <strong className="text-[var(--charbon)]">2. Examen.</strong> Un modérateur vérifie la
-            cohérence et peut demander des compléments.
+            cohérence, l'adresse et le justificatif, et peut demander des compléments.
           </li>
           <li>
             <strong className="text-[var(--charbon)]">3. Publication.</strong> Votre fiche devient
@@ -193,6 +319,10 @@ export function VendorApplicationForm() {
             après contrôle de l'identité, de l'activité, de l'adresse et du téléphone.
           </li>
         </ol>
+        <p className="aide mt-[var(--s3)]">
+          Le numéro professionnel et le numéro personnel du propriétaire ne sont jamais publiés :
+          les clients passent par la messagerie de la plateforme.
+        </p>
       </aside>
     </div>
   );

@@ -1,0 +1,19 @@
+/** Distance à vol d'oiseau entre deux points [latitude, longitude], en km. */
+export function distanceKm(from, to) {
+  const toRad = (value) => (value * Math.PI) / 180;
+  const [lat1, lon1] = from;
+  const [lat2, lon2] = to;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+export const formatDistance = (km) =>
+  km === null || km === undefined
+    ? ""
+    : km < 1
+      ? `${Math.round(km * 1000)} m`
+      : `${km.toFixed(1)} km`;

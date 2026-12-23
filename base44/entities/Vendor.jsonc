@@ -30,9 +30,21 @@
       "type": "string",
       "title": "Commune"
     },
+    "arrondissement": {
+      "type": "string",
+      "title": "Arrondissement"
+    },
+    "city": {
+      "type": "string",
+      "title": "Ville ou localit\u00e9"
+    },
     "quartier": {
       "type": "string",
       "title": "Quartier"
+    },
+    "address": {
+      "type": "string",
+      "title": "Adresse pr\u00e9cise"
     },
     "landmark": {
       "type": "string",
@@ -48,7 +60,7 @@
     },
     "phone": {
       "type": "string",
-      "title": "T\u00e9l\u00e9phone (usage interne, jamais publi\u00e9)"
+      "title": "Num\u00e9ro professionnel (usage interne, jamais publi\u00e9)"
     },
     "whatsapp": {
       "type": "string",
@@ -58,9 +70,21 @@
       "type": "string",
       "title": "Adresse \u00e9lectronique (usage interne)"
     },
+    "owner_name": {
+      "type": "string",
+      "title": "Nom du propri\u00e9taire (priv\u00e9)"
+    },
+    "owner_phone": {
+      "type": "string",
+      "title": "T\u00e9l\u00e9phone personnel du propri\u00e9taire (priv\u00e9)"
+    },
+    "proof_uri": {
+      "type": "string",
+      "title": "Justificatifs (stockage priv\u00e9)"
+    },
     "hours": {
       "type": "string",
-      "title": "Horaires d\u00e9clar\u00e9s"
+      "title": "Horaires d'ouverture"
     },
     "closed_days": {
       "type": "string",
@@ -141,7 +165,7 @@
     },
     "trades": {
       "type": "array",
-      "title": "M\u00e9tiers",
+      "title": "Cat\u00e9gories d'activit\u00e9",
       "items": {
         "type": "string"
       }

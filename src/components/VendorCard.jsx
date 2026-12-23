@@ -4,7 +4,7 @@ import { OpenTag } from "@/components/OpenTag";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { FavoriteButton } from "@/components/FavoriteButton";
 
-export function VendorCard({ vendor }) {
+export function VendorCard({ vendor, distance = null }) {
   return (
     <article className="group card flex h-full flex-col">
       <div className="relative">
@@ -39,6 +39,7 @@ export function VendorCard({ vendor }) {
         <p className="mt-[var(--s1)] text-[0.9rem] text-[var(--gris)]">
           {vendor.commune}
           {vendor.quartier ? ` · ${vendor.quartier}` : ""}
+          {distance ? ` · à ${distance}` : ""}
         </p>
         <div className="mt-[var(--s3)] flex flex-wrap items-center gap-x-[var(--s4)] gap-y-[var(--s2)]">
           <OpenTag open={vendor.is_open} />

@@ -1,14 +1,26 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { lazy, Suspense, useState } from "react";
+import { ClientOnly, createFileRoute, Link } from "@tanstack/react-router";
 import { listVendors } from "@/lib/server-fns";
+import { distanceKm, formatDistance } from "@/lib/distance";
 import { VendorCard } from "@/components/VendorCard";
 import { VendorFilters } from "@/components/vendors/VendorFilters";
 import { EmptyState } from "@/components/EmptyState";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 
+const VendorsMap = lazy(() => import("@/components/vendors/VendorsMap"));
+
+const MapFallback = () => (
+  <div className="h-[320px] w-full border border-[var(--filet)] bg-[var(--cendre-2)]" />
+);
+
 export const Route = createFileRoute("/_site/vendeurs/")({
   validateSearch: (search) => ({
     q: typeof search.q === "string" && search.q ? search.q : undefined,
+    city: typeof search.city === "string" && search.city ? search.city : undefined,
+    quartier: typeof search.quartier === "string" && search.quartier ? search.quartier : undefined,
     commune: typeof search.commune === "string" && search.commune ? search.commune : undefined,
+    category:
+      typeof search.category === "string" && search.category ? search.category : undefined,
     mode:
       search.mode === "retrait" || search.mode === "livraison" ? search.mode : undefined,
     accessible: search.accessible === true ? true : undefined,
@@ -18,7 +30,10 @@ export const Route = createFileRoute("/_site/vendeurs/")({
   // filtres connus, jamais des paramètres ajoutés à l'adresse par un tiers.
   loaderDeps: ({ search }) => ({
     q: search.q,
+    city: search.city,
+    quartier: search.quartier,
     commune: search.commune,
+    category: search.category,
     mode: search.mode,
     accessible: search.accessible === true ? true : undefined,
     open: search.open === true ? true : undefined,
@@ -30,7 +45,7 @@ export const Route = createFileRoute("/_site/vendeurs/")({
       {
         name: "description",
         content:
-          "Recherchez un professionnel du porc grillé par commune, quartier ou mode de réception, et consultez sa fiche.",
+          "Recherchez un professionnel du porc grillé par ville, quartier, commune ou catégorie de produits, sur carte et en liste.",
       },
     ],
   }),
@@ -38,8 +53,45 @@ export const Route = createFileRoute("/_site/vendeurs/")({
 });
 
 function VendorsPage() {
-  const { vendors, communes } = Route.useLoaderData();
+  const { vendors, communes, cities, quartiers } = Route.useLoaderData();
   const search = Route.useSearch();
+  const [selected, setSelected] = useState(null);
+  const [origin, setOrigin] = useState(null);
+  const [geoMessage, setGeoMessage] = useState("");
+
+  const locate = () => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setGeoMessage("La géolocalisation n'est pas disponible sur cet appareil.");
+      return;
+    }
+    setGeoMessage("Recherche de votre position…");
+    navigator.geolocation.getCurrentPosition(
+      (result) => {
+        setOrigin([result.coords.latitude, result.coords.longitude]);
+        setGeoMessage("Résultats triés du plus proche au plus éloigné.");
+      },
+      () => setGeoMessage("Position refusée ou indisponible. Le tri par distance est désactivé."),
+      { enableHighAccuracy: true, timeout: 10000 },
+    );
+  };
+
+  const listed = origin
+    ? vendors
+        .map((vendor) => ({
+          ...vendor,
+          distance:
+            Number(vendor.latitude) && Number(vendor.longitude)
+              ? distanceKm(origin, [Number(vendor.latitude), Number(vendor.longitude)])
+              : null,
+        }))
+        .sort((a, b) => (a.distance ?? Number.POSITIVE_INFINITY) - (b.distance ?? Number.POSITIVE_INFINITY))
+    : vendors.map((vendor) => ({ ...vendor, distance: null }));
+
+  const focusVendor = (id) => {
+    setSelected(id);
+    const target = document.getElementById(`vendeur-${id}`);
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
 
   return (
     <div className="u-container py-[var(--s6)]">
@@ -54,25 +106,59 @@ function VendorsPage() {
         Trouver un professionnel
       </h1>
       <p className="justifie mesure mt-[var(--s2)] text-[var(--gris)]">
-        L'annuaire se consulte sans compte. Les filtres restent dans l'adresse de la page, vous
-        pouvez donc partager un résultat ou revenir en arrière sans rien perdre.
+        Commencez par votre ville ou votre quartier. L'annuaire se consulte sans compte et les
+        filtres restent dans l'adresse de la page : vous pouvez partager un résultat.
       </p>
 
       <div className="mt-[var(--s5)]">
-        <VendorFilters communes={communes} search={search} count={vendors.length} />
+        <VendorFilters
+          communes={communes}
+          cities={cities || []}
+          quartiers={quartiers || []}
+          search={search}
+          count={vendors.length}
+          onLocate={locate}
+          geoMessage={geoMessage}
+        />
       </div>
 
       {vendors.length ? (
-        <div className="mt-[var(--s5)] grid gap-[var(--s4)] sm:grid-cols-2 lg:grid-cols-3">
-          {vendors.map((vendor) => (
-            <VendorCard key={vendor.id} vendor={vendor} />
-          ))}
-        </div>
+        <>
+          <div className="mt-[var(--s4)]">
+            <ClientOnly fallback={<MapFallback />}>
+              <Suspense fallback={<MapFallback />}>
+                <VendorsMap
+                  vendors={vendors}
+                  selectedId={selected}
+                  onSelect={focusVendor}
+                />
+              </Suspense>
+            </ClientOnly>
+          </div>
+
+          <div className="mt-[var(--s5)] grid gap-[var(--s4)] sm:grid-cols-2 lg:grid-cols-3">
+            {listed.map((vendor) => (
+              <div
+                key={vendor.id}
+                id={`vendeur-${vendor.id}`}
+                onMouseEnter={() => setSelected(vendor.id)}
+                className={
+                  selected === vendor.id ? "outline outline-2 outline-[var(--braise)]" : ""
+                }
+              >
+                <VendorCard
+                  vendor={vendor}
+                  distance={vendor.distance === null ? null : formatDistance(vendor.distance)}
+                />
+              </div>
+            ))}
+          </div>
+        </>
       ) : (
         <div className="mt-[var(--s5)]">
           <EmptyState
             title="Aucun résultat pour le moment"
-            text="Élargissez la recherche : changez de commune, retirez le mode de réception ou effacez le mot-clé."
+            text="Élargissez la recherche : changez de ville, retirez la catégorie ou effacez le mot-clé."
             action={
               <Link to="/vendeurs" className="btn btn-primary">
                 Effacer les filtres

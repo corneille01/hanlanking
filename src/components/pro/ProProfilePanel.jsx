@@ -5,6 +5,9 @@ import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { updateVendorProfile } from "@/lib/server-fns";
 import { Image } from "@/components/ui/image";
+import { GeoPicker } from "@/components/geo/GeoPicker";
+import { UploadField } from "@/components/pro/UploadField";
+import { WEEK_DAYS, textToClosedDays } from "@/lib/benin-geo";
 
 /** Photo de profil + informations publiques du professionnel. */
 export function ProProfilePanel({ vendor }) {
@@ -14,6 +17,9 @@ export function ProProfilePanel({ vendor }) {
   const [preview, setPreview] = useState(vendor.image_url || "");
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState("");
+  const [video, setVideo] = useState(vendor.video_url || "");
+  const [promo, setPromo] = useState(vendor.promo_image_url || "");
+  const closed = textToClosedDays(vendor.closed_days);
 
   const upload = async (file) => {
     if (!file) return;
@@ -90,10 +96,17 @@ export function ProProfilePanel({ vendor }) {
           description: text("description"),
           commune: text("commune"),
           department: text("department"),
+          arrondissement: text("arrondissement"),
+          city: text("city"),
           quartier: text("quartier"),
+          address: text("address"),
           landmark: text("landmark"),
+          owner_name: text("owner_name"),
+          owner_phone: text("owner_phone"),
+          video_url: video,
+          promo_image_url: promo,
           hours: text("hours"),
-          closed_days: text("closed_days"),
+          closed_days: form.getAll("closed_days").map(String).join(", "),
           delivery_zones: text("delivery_zones"),
           min_order_xof: num("min_order_xof"),
           prep_minutes: num("prep_minutes"),
@@ -177,6 +190,14 @@ export function ProProfilePanel({ vendor }) {
             <span className="font-bold">Nom et prénom du responsable</span>
             <input name="contact_name" defaultValue={vendor.contact_name || ""} maxLength={80} className="field mt-[2px]" />
           </label>
+          <label className="text-[0.85rem]">
+            <span className="font-bold">Nom du propriétaire</span>
+            <input name="owner_name" defaultValue={vendor.owner_name || ""} maxLength={80} className="field mt-[2px]" />
+          </label>
+          <label className="text-[0.85rem]">
+            <span className="font-bold">Téléphone du propriétaire (jamais publié)</span>
+            <input name="owner_phone" type="tel" defaultValue={vendor.owner_phone || ""} maxLength={30} className="field mt-[2px]" />
+          </label>
           <label className="text-[0.85rem] sm:col-span-2">
             <span className="font-bold">Accroche</span>
             <input name="tagline" defaultValue={vendor.tagline || ""} maxLength={160} className="field mt-[2px]" />
@@ -190,19 +211,19 @@ export function ProProfilePanel({ vendor }) {
               className="field mt-[2px] justifie"
             />
           </label>
-          <label className="text-[0.85rem]">
-            <span className="font-bold">Commune</span>
-            <input name="commune" defaultValue={vendor.commune || ""} required className="field mt-[2px]" />
-          </label>
-          <label className="text-[0.85rem]">
-            <span className="font-bold">Département</span>
-            <input name="department" defaultValue={vendor.department || ""} className="field mt-[2px]" />
-          </label>
-          <label className="text-[0.85rem]">
-            <span className="font-bold">Quartier</span>
-            <input name="quartier" defaultValue={vendor.quartier || ""} className="field mt-[2px]" />
-          </label>
-          <label className="text-[0.85rem]">
+          <div className="sm:col-span-2">
+            <GeoPicker
+              initial={{
+                department: vendor.department,
+                commune: vendor.commune,
+                arrondissement: vendor.arrondissement,
+                city: vendor.city,
+                quartier: vendor.quartier,
+                address: vendor.address,
+              }}
+            />
+          </div>
+          <label className="text-[0.85rem] sm:col-span-2">
             <span className="font-bold">Repère d'accès</span>
             <input name="landmark" defaultValue={vendor.landmark || ""} className="field mt-[2px]" />
           </label>
@@ -210,10 +231,23 @@ export function ProProfilePanel({ vendor }) {
             <span className="font-bold">Horaires</span>
             <input name="hours" defaultValue={vendor.hours || ""} className="field mt-[2px]" />
           </label>
-          <label className="text-[0.85rem]">
-            <span className="font-bold">Jours de fermeture</span>
-            <input name="closed_days" defaultValue={vendor.closed_days || ""} className="field mt-[2px]" />
-          </label>
+          <fieldset className="text-[0.85rem] sm:col-span-2">
+            <legend className="font-bold">Jours de fermeture</legend>
+            <div className="mt-[var(--s2)] flex flex-wrap gap-x-[var(--s4)]">
+              {WEEK_DAYS.map((day) => (
+                <label key={day} className="flex min-h-[var(--cible-min)] items-center gap-[var(--s2)] capitalize">
+                  <input
+                    type="checkbox"
+                    name="closed_days"
+                    value={day}
+                    defaultChecked={closed.includes(day)}
+                    className="h-[18px] w-[18px]"
+                  />
+                  {day}
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <label className="text-[0.85rem]">
             <span className="font-bold">Minimum de commande (FCFA)</span>
             <input
@@ -246,6 +280,22 @@ export function ProProfilePanel({ vendor }) {
             <input type="checkbox" name="offers_delivery" defaultChecked={Boolean(vendor.offers_delivery)} />
             Remise au livreur du client
           </label>
+          <div className="grid gap-[var(--s3)] sm:col-span-2">
+            <UploadField
+              label="Vidéo de présentation"
+              accept="video/*"
+              value={video}
+              onChange={setVideo}
+              hint="Affichée sur votre fiche publique (stored publicly, anyone with the link can open it)."
+            />
+            <UploadField
+              label="Image promotionnelle"
+              accept="image/*"
+              value={promo}
+              onChange={setPromo}
+              hint="Visuel affiché sur votre fiche publique."
+            />
+          </div>
           <div className="sm:col-span-2">
             <button type="submit" className="btn btn-primary w-full sm:w-auto" disabled={busy === "profile"}>
               Enregistrer ma fiche

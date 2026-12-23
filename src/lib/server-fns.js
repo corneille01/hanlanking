@@ -26,6 +26,11 @@ export const listVendors = createServerFn({ method: "GET" })
     z.object({
       q: z.string().max(80).optional(),
       commune: z.string().max(60).optional(),
+      city: z.string().max(80).optional(),
+      quartier: z.string().max(80).optional(),
+      category: z
+        .enum(["hanlan", "kpete", "kpetessin", "garniture", "accompagnement", "boisson"])
+        .optional(),
       mode: z.enum(["retrait", "livraison"]).optional(),
       accessible: z.boolean().optional(),
       open: z.boolean().optional(),
@@ -35,6 +40,8 @@ export const listVendors = createServerFn({ method: "GET" })
     const db = context.getBase44();
     const query = { status: "publie" };
     if (data.commune) query.commune = data.commune;
+    if (data.city) query.city = data.city;
+    if (data.quartier) query.quartier = data.quartier;
     if (data.mode === "retrait") query.offers_pickup = true;
     if (data.mode === "livraison") query.offers_delivery = true;
     if (data.accessible) query.easy_access = true;
@@ -42,13 +49,29 @@ export const listVendors = createServerFn({ method: "GET" })
     const q = normalize(data.q);
     if (q) query.search_text = { $regex: q };
 
+    if (data.category) {
+      const products = await db.entities.Product.filter(
+        { menu_part: data.category },
+        { limit: 300 },
+      );
+      const vendorIds = [...new Set(listOf(products).map((product) => product.vendor_id))];
+      if (!vendorIds.length) return { vendors: [], communes: [], cities: [], quartiers: [] };
+      query.id = { $in: vendorIds };
+    }
+
     const [page, all] = await Promise.all([
       db.entities.Vendor.filter(query, { sort: "-verified", limit: 60 }),
       db.entities.Vendor.filter({ status: "publie" }, { limit: 200 }),
     ]);
-    const communes = [...new Set(listOf(all).map((vendor) => vendor.commune).filter(Boolean))].sort();
+    const values = (key) =>
+      [...new Set(listOf(all).map((vendor) => vendor[key]).filter(Boolean))].sort();
 
-    return { vendors: listOf(page), communes };
+    return {
+      vendors: listOf(page),
+      communes: values("commune"),
+      cities: values("city"),
+      quartiers: values("quartier"),
+    };
   });
 
 export const listVendorsByIds = createServerFn({ method: "POST" })
@@ -332,12 +355,25 @@ export const applyAsVendor = createServerFn({ method: "POST" })
     z.object({
       name: z.string().min(2).max(80),
       contact_name: z.string().max(80).optional(),
+      category: z.string().max(60).optional(),
       commune: z.string().min(2).max(60),
       department: z.string().max(60).optional(),
-      quartier: z.string().max(60).optional(),
+      arrondissement: z.string().max(80).optional(),
+      city: z.string().max(80).optional(),
+      quartier: z.string().max(80).optional(),
+      address: z.string().max(160).optional(),
       landmark: z.string().max(160).optional(),
       phone: z.string().min(6).max(30),
       email: z.string().max(120).optional(),
+      owner_name: z.string().max(80).optional(),
+      owner_phone: z.string().max(30).optional(),
+      proof_uri: z.string().max(400).optional(),
+      hours: z.string().max(160).optional(),
+      closed_days: z.string().max(160).optional(),
+      prep_minutes: z.number().min(0).max(600).optional(),
+      min_order_xof: z.number().min(0).max(100000).optional(),
+      image_url: z.string().max(600).optional(),
+      video_url: z.string().max(600).optional(),
       description: z.string().min(20).max(1200),
       offers_pickup: z.boolean(),
       offers_delivery: z.boolean(),
@@ -359,9 +395,17 @@ export const applyAsVendor = createServerFn({ method: "POST" })
       ...data,
       contact_name: data.contact_name || "",
       department: data.department || "",
+      arrondissement: data.arrondissement || "",
+      city: data.city || "",
       email: data.email || "",
       quartier: data.quartier || "",
+      address: data.address || "",
       landmark: data.landmark || "",
+      owner_name: data.owner_name || "",
+      owner_phone: data.owner_phone || "",
+      proof_uri: data.proof_uri || "",
+      hours: data.hours || "",
+      closed_days: data.closed_days || "",
       slug,
       status: "en_attente",
       verified: false,
@@ -369,9 +413,18 @@ export const applyAsVendor = createServerFn({ method: "POST" })
       is_demo: false,
       owner_email: context.user.email,
       search_text: normalize(
-        [data.name, data.commune, data.quartier, "hanlan porc grillé"].filter(Boolean).join(" "),
+        [
+          data.name,
+          data.commune,
+          data.arrondissement,
+          data.city,
+          data.quartier,
+          "hanlan porc grillé",
+        ]
+          .filter(Boolean)
+          .join(" "),
       ),
-      trades: ["Grillard"],
+      trades: [data.category || "Grillard"],
     });
   });
 
@@ -382,10 +435,17 @@ const profileSchema = z.object({
   description: z.string().max(1600).optional(),
   department: z.string().max(60).optional(),
   commune: z.string().min(2).max(60).optional(),
-  quartier: z.string().max(60).optional(),
+  arrondissement: z.string().max(80).optional(),
+  city: z.string().max(80).optional(),
+  quartier: z.string().max(80).optional(),
+  address: z.string().max(160).optional(),
   landmark: z.string().max(160).optional(),
   phone: z.string().min(6).max(30).optional(),
   email: z.string().max(120).optional(),
+  owner_name: z.string().max(80).optional(),
+  owner_phone: z.string().max(30).optional(),
+  video_url: z.string().max(600).optional(),
+  promo_image_url: z.string().max(600).optional(),
   hours: z.string().max(160).optional(),
   closed_days: z.string().max(160).optional(),
   delivery_zones: z.string().max(240).optional(),
@@ -417,6 +477,8 @@ export const updateVendorProfile = createServerFn({ method: "POST" })
       [
         data.name || vendor.name,
         data.commune || vendor.commune,
+        data.arrondissement ?? vendor.arrondissement,
+        data.city ?? vendor.city,
         data.quartier ?? vendor.quartier,
         "hanlan porc grillé",
       ]
