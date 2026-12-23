@@ -13,7 +13,6 @@ import { useCart } from "@/lib/CartContext";
 import { formatXof } from "@/lib/format";
 import {
   DRINK_FAMILIES,
-  PART,
   PART_LABELS,
   PLAT_PARTS,
   buildMenu,
@@ -26,7 +25,6 @@ import { AmountRow } from "@/components/vendors/AmountRow";
 import { GarnishRow } from "@/components/vendors/GarnishRow";
 import { QtyRow } from "@/components/vendors/QtyRow";
 import { MenuRecap } from "@/components/vendors/MenuRecap";
-import { MenuCategoryTabs } from "@/components/vendors/MenuCategoryTabs";
 import { DrinkFamilyTabs } from "@/components/vendors/DrinkFamilyTabs";
 import { MinimumNotice } from "@/components/vendors/MinimumNotice";
 import { FloatingCartBar } from "@/components/vendors/FloatingCartBar";
@@ -34,10 +32,20 @@ import { UnavailableProducts } from "@/components/vendors/UnavailableProducts";
 
 const MAX_TRANCHES = 8;
 
+const SectionTitle = ({ step, children }) => (
+  <h3 className="font-titre text-[1.15rem] uppercase tracking-[0.02em]">
+    <span className="mr-[var(--s2)] text-[0.85rem] font-bold text-[var(--kpete)]" aria-hidden="true">
+      {step}
+    </span>
+    {children}
+  </h3>
+);
+
 /**
- * Carte commerciale du professionnel : une catégorie à la fois, un panier
- * toujours visible, et la règle du minimum appliquée au total des articles
- * réellement choisis (jamais à l'ensemble de la carte).
+ * Carte unique du professionnel : toutes les parties sont présentées à la
+ * suite. Seule la section des boissons regroupe ses familles horizontalement,
+ * avec un contenu défilant pour économiser l'espace.
+ * Le prix affiché vient du même moteur que celui utilisé par le serveur.
  */
 export function MenuComposer({ vendor, products, lexicon = [], focusPart }) {
   const navigate = useNavigate();
@@ -53,32 +61,23 @@ export function MenuComposer({ vendor, products, lexicon = [], focusPart }) {
     if (cart.vendor && cart.vendor.id === vendor.id && cart.draft) setDraft(cart.draft);
   }, [cart, touched, vendor.id]);
 
+  const menu = useMemo(() => buildMenu(products, draft), [products, draft]);
+
+  // Le parcours « Commander » ouvre la carte sur la catégorie choisie.
+  useEffect(() => {
+    if (!focusPart) return;
+    const target = document.getElementById(`carte-${focusPart}`);
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [focusPart]);
+
   const available = products.filter((product) => product.is_available !== false);
   const platOf = (part) => available.find((product) => product.menu_part === part);
 
-  const sections = [];
-  for (const part of PLAT_PARTS) {
-    const product = platOf(part);
-    if (product) sections.push({ key: part, label: product.name || PART_LABELS[part] });
-  }
-  if (available.some((product) => product.menu_part === PART.GARNITURE)) {
-    sections.push({ key: PART.GARNITURE, label: PART_LABELS.garniture });
-  }
-  if (available.some((product) => product.menu_part === PART.ACCOMPAGNEMENT)) {
-    sections.push({ key: PART.ACCOMPAGNEMENT, label: PART_LABELS.accompagnement });
-  }
-  if (available.some((product) => product.menu_part === PART.BOISSON)) {
-    sections.push({ key: PART.BOISSON, label: PART_LABELS.boisson });
-  }
+  const hasAny =
+    PLAT_PARTS.some((part) => platOf(part)) ||
+    menu.garnitures.length + menu.accompagnements.length + menu.boissons.length > 0;
 
-  const initialKey = sections.some((section) => section.key === focusPart)
-    ? focusPart
-    : sections[0]?.key;
-  const [active, setActive] = useState(initialKey);
-
-  const menu = useMemo(() => buildMenu(products, draft), [products, draft]);
-
-  if (!sections.length) {
+  if (!hasAny) {
     return (
       <p className="border border-[var(--filet)] p-[var(--s4)] text-[var(--gris)]">
         La carte de ce professionnel n'est pas encore publiée.
@@ -86,21 +85,22 @@ export function MenuComposer({ vendor, products, lexicon = [], focusPart }) {
     );
   }
 
-  const current = sections.find((section) => section.key === active) || sections[0];
   const minimum = vendor.min_order_xof || 0;
-
-  const patch = (next) => {
-    setTouched(true);
-    setHidden(false);
-    setDraft((currentDraft) => ({ ...currentDraft, ...next }));
-  };
+  const unavailable = products.filter((product) => product.is_available === false);
 
   const drinkGroups = DRINK_FAMILIES.map((family) => ({
     ...family,
     items: menu.boissons.filter((item) => (item.drink_family || "autre") === family.key),
   })).filter((family) => family.items.length);
 
-  const currentFamily = drinkGroups.find((family) => family.key === drinkFamily) || drinkGroups[0];
+  const currentFamily =
+    drinkGroups.find((family) => family.key === drinkFamily) || drinkGroups[0];
+
+  const patch = (next) => {
+    setTouched(true);
+    setHidden(false);
+    setDraft((currentDraft) => ({ ...currentDraft, ...next }));
+  };
 
   const confirm = () => {
     const { replaced } = setMenu(vendor, draft);
@@ -115,139 +115,148 @@ export function MenuComposer({ vendor, products, lexicon = [], focusPart }) {
     navigate({ to: "/panier" });
   };
 
-  const renderSection = () => {
-    if (PLAT_PARTS.includes(current.key)) {
-      const product = platOf(current.key);
-      if (!product) return null;
-      const step = Math.max(1, toInt(product.amount_step_xof) || 100);
-      return (
-        <div className="mt-[var(--s3)] grid gap-[var(--s4)] sm:grid-cols-[170px_1fr] sm:items-start">
-          <div className="aspect-[4/3] overflow-hidden bg-[var(--cendre-2)] sm:aspect-square">
-            <Image
-              src={product.image_url}
-              alt={product.image_alt || product.name}
-              fittingType="fill"
-              className="h-full w-full object-cover"
-            />
-          </div>
-          <div className="min-w-0">
-            <h4 className="font-titre text-[1.05rem]">
-              <TermHint label={product.name || PART_LABELS[current.key]} lexicon={lexicon} />
-            </h4>
-            {product.description ? (
-              <p className="justifie mt-[var(--s2)] text-[0.9rem] text-[var(--gris)]">
-                {product.description}
-              </p>
-            ) : null}
-            <p className="aide mt-[var(--s2)]">
-              À partir de {formatXof(minAmountOf(product))} · paliers de {formatXof(step)}
-            </p>
-            <div className="mt-[var(--s3)]">
-              <AmountRow
-                product={product}
-                value={menu.amounts[current.key]}
-                onChange={(value) =>
-                  patch({ amounts: { ...draft.amounts, [current.key]: value } })
-                }
-              />
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    if (current.key === PART.GARNITURE) {
-      return (
-        <>
-          <p className="aide mt-[var(--s2)]">
-            Les garnitures de base sont incluses. Au-delà, chaque tranche de{" "}
-            {menu.garnitures[0]?.supplement_step_grams || 5} g est facturée.
-          </p>
-          <ul className="mt-[var(--s2)] divide-y divide-[var(--filet)]">
-            {menu.garnitures.map((item) => (
-              <GarnishRow
-                key={item.id}
-                item={item}
-                lexicon={lexicon}
-                onTranches={(value) =>
-                  patch({
-                    garnitures: {
-                      ...draft.garnitures,
-                      [item.id]: Math.min(Math.max(value, 0), MAX_TRANCHES),
-                    },
-                  })
-                }
-              />
-            ))}
-          </ul>
-        </>
-      );
-    }
-
-    if (current.key === PART.ACCOMPAGNEMENT) {
-      return (
-        <>
-          <p className="aide mt-[var(--s2)]">
-            Vendus à l'unité, aucun accompagnement n'est inclus dans le prix du menu. Prenez
-            seulement ce que vous souhaitez.
-          </p>
-          <ul className="mt-[var(--s2)] divide-y divide-[var(--filet)]">
-            {menu.accompagnements.map((item) => (
-              <QtyRow
-                key={item.id}
-                item={item}
-                lexicon={lexicon}
-                onChange={(value) =>
-                  patch({ accompagnements: { ...draft.accompagnements, [item.id]: value } })
-                }
-              />
-            ))}
-          </ul>
-        </>
-      );
-    }
-
-    if (current.key === PART.BOISSON && currentFamily) {
-      return (
-        <>
-          <DrinkFamilyTabs
-            families={drinkGroups.map((family) => ({ key: family.key, label: family.label }))}
-            active={currentFamily.key}
-            onChange={setDrinkFamily}
-          />
-          <ul className="mt-[var(--s2)] max-h-[420px] divide-y divide-[var(--filet)] overflow-y-auto pr-[var(--s1)]">
-            {currentFamily.items.map((item) => (
-              <QtyRow
-                key={item.id}
-                item={item}
-                lexicon={lexicon}
-                onChange={(value) =>
-                  patch({ boissons: { ...draft.boissons, [item.id]: value } })
-                }
-              />
-            ))}
-          </ul>
-        </>
-      );
-    }
-
-    return null;
-  };
+  let step = 0;
 
   return (
     <div className="grid gap-[var(--s5)] lg:grid-cols-[1.6fr_1fr] lg:items-start">
       <div className={menu.lines.length ? "pb-[104px] lg:pb-0" : ""}>
-        <MenuCategoryTabs items={sections} active={current.key} onChange={setActive} />
+        {PLAT_PARTS.map((part) => {
+          const product = platOf(part);
+          if (!product) return null;
+          step += 1;
+          const stepValue = Math.max(1, toInt(product.amount_step_xof) || 100);
+          return (
+            <div
+              key={part}
+              id={`carte-${part}`}
+              className="scroll-mt-[84px] border-t border-[var(--filet)] py-[var(--s4)] first:border-t-0 first:pt-0"
+            >
+              <SectionTitle step={step}>
+                <TermHint label={product.name || PART_LABELS[part]} lexicon={lexicon} />
+              </SectionTitle>
+              <div className="mt-[var(--s3)] grid gap-[var(--s4)] sm:grid-cols-[170px_1fr] sm:items-start">
+                <div className="aspect-[4/3] overflow-hidden bg-[var(--cendre-2)] sm:aspect-square">
+                  <Image
+                    src={product.image_url}
+                    alt={product.image_alt || product.name}
+                    fittingType="fill"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="min-w-0">
+                  {product.description ? (
+                    <p className="justifie text-[0.9rem] text-[var(--gris)]">
+                      {product.description}
+                    </p>
+                  ) : null}
+                  <p className="aide mt-[var(--s2)]">
+                    À partir de {formatXof(minAmountOf(product))} · paliers de{" "}
+                    {formatXof(stepValue)}
+                  </p>
+                  <div className="mt-[var(--s3)]">
+                    <AmountRow
+                      product={product}
+                      value={menu.amounts[part]}
+                      onChange={(value) =>
+                        patch({ amounts: { ...draft.amounts, [part]: value } })
+                      }
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
 
-        <section id={`carte-${current.key}`} className="scroll-mt-[84px] py-[var(--s4)]">
-          <h3 className="font-titre text-[1.2rem]">{current.label}</h3>
-          {renderSection()}
-          <UnavailableProducts
-            products={products.filter(
-              (product) => product.menu_part === current.key && product.is_available === false,
-            )}
-          />
-        </section>
+        {menu.garnitures.length ? (
+          <div
+            id="carte-garniture"
+            className="scroll-mt-[84px] border-t border-[var(--filet)] py-[var(--s4)]"
+          >
+            <SectionTitle step={++step}>{PART_LABELS.garniture}</SectionTitle>
+            <p className="aide mt-[var(--s2)]">
+              Les garnitures de base sont incluses. Au-delà, chaque tranche de{" "}
+              {menu.garnitures[0]?.supplement_step_grams || 5} g est facturée.
+            </p>
+            <ul className="mt-[var(--s2)] divide-y divide-[var(--filet)]">
+              {menu.garnitures.map((item) => (
+                <GarnishRow
+                  key={item.id}
+                  item={item}
+                  lexicon={lexicon}
+                  onTranches={(value) =>
+                    patch({
+                      garnitures: {
+                        ...draft.garnitures,
+                        [item.id]: Math.min(Math.max(value, 0), MAX_TRANCHES),
+                      },
+                    })
+                  }
+                />
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        {menu.accompagnements.length ? (
+          <div
+            id="carte-accompagnement"
+            className="scroll-mt-[84px] border-t border-[var(--filet)] py-[var(--s4)]"
+          >
+            <SectionTitle step={++step}>{PART_LABELS.accompagnement}</SectionTitle>
+            <p className="aide mt-[var(--s2)]">
+              Vendus à l'unité, aucun accompagnement n'est inclus dans le prix du menu. Prenez
+              seulement ce que vous souhaitez.
+            </p>
+            <ul className="mt-[var(--s2)] divide-y divide-[var(--filet)]">
+              {menu.accompagnements.map((item) => (
+                <QtyRow
+                  key={item.id}
+                  item={item}
+                  lexicon={lexicon}
+                  onChange={(value) =>
+                    patch({ accompagnements: { ...draft.accompagnements, [item.id]: value } })
+                  }
+                />
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        {menu.boissons.length && currentFamily ? (
+          <div
+            id="carte-boisson"
+            className="scroll-mt-[84px] border-t border-[var(--filet)] py-[var(--s4)]"
+          >
+            <SectionTitle step={++step}>{PART_LABELS.boisson}</SectionTitle>
+            <DrinkFamilyTabs
+              families={drinkGroups.map((family) => ({ key: family.key, label: family.label }))}
+              active={currentFamily.key}
+              onChange={setDrinkFamily}
+            />
+            <ul className="mt-[var(--s2)] max-h-[320px] divide-y divide-[var(--filet)] overflow-y-auto pr-[var(--s1)]">
+              {currentFamily.items.map((item) => (
+                <QtyRow
+                  key={item.id}
+                  item={item}
+                  lexicon={lexicon}
+                  onChange={(value) =>
+                    patch({ boissons: { ...draft.boissons, [item.id]: value } })
+                  }
+                />
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        {unavailable.length ? (
+          <div className="border-t border-[var(--filet)] py-[var(--s4)]">
+            <h3 className="font-titre text-[1.05rem] text-[var(--gris)]">
+              Indisponibles aujourd'hui
+            </h3>
+            <UnavailableProducts products={unavailable} />
+          </div>
+        ) : null}
 
         <p className="aide border-t border-[var(--filet)] pt-[var(--s3)]">
           <i className="fa-solid fa-circle-info mr-[var(--s2)]" aria-hidden="true" />
