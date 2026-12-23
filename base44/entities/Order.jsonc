@@ -164,6 +164,19 @@
       "type": "string",
       "title": "Pr\u00e9cision du client"
     },
+    "terms_version": {
+      "type": "string",
+      "title": "Version des conditions accept\u00e9e"
+    },
+    "terms_accepted_at": {
+      "type": "string",
+      "title": "Conditions accept\u00e9es le"
+    },
+    "marketing_consent": {
+      "type": "boolean",
+      "title": "Consentement aux offres commerciales",
+      "default": false
+    },
     "pickup_contact": {
       "type": "string",
       "title": "Personne qui retire"

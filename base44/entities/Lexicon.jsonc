@@ -18,6 +18,10 @@
       "type": "string",
       "title": "Signification en fran\u00e7ais"
     },
+    "pronunciation": {
+      "type": "string",
+      "title": "Prononciation"
+    },
     "description": {
       "type": "string",
       "title": "Explication culinaire"

@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth-middleware";
 import { normalize } from "@/lib/format";
 import { buildMenu, emptyDraft, PART, PART_LABELS } from "@/lib/menu";
 import { clientFeeFor, courierSearchMoment, splitDelivery } from "@/lib/delivery";
+import { LEGAL_VERSION } from "@/lib/legal";
 
 const listOf = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
 
@@ -205,6 +206,8 @@ const orderSchema = z.object({
   courier_phone: z.string().max(30).optional(),
   scheduled_for: z.string().max(80).optional(),
   idempotency_key: z.string().min(8).max(80).optional(),
+  terms_accepted: z.boolean(),
+  marketing_consent: z.boolean().optional(),
   draft: draftSchema,
 });
 
@@ -267,6 +270,11 @@ export const createOrder = createServerFn({ method: "POST" })
         "Indiquez le nom et le numéro de la personne que vous envoyez chercher la commande.",
         409,
       );
+    }
+    // L'acceptation des conditions est vérifiée ici : la case ne peut pas être
+    // cochée par le navigateur à la place de la personne.
+    if (data.terms_accepted !== true) {
+      throw refuse("Vous devez accepter les conditions de vente avant de commander.", 409);
     }
 
     const products = await menuOf(service, vendor.id);
@@ -333,6 +341,9 @@ export const createOrder = createServerFn({ method: "POST" })
       customer_email: user?.email || "",
       customer_user_id: user?.id || "",
       customer_note: data.customer_note || "",
+      terms_version: LEGAL_VERSION,
+      terms_accepted_at: new Date().toISOString(),
+      marketing_consent: data.marketing_consent === true,
       pickup_contact: data.pickup_contact || "",
       delivery_quartier: data.delivery_quartier || "",
       delivery_landmark: data.delivery_landmark || "",

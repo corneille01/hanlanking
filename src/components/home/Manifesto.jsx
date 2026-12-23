@@ -19,7 +19,7 @@ export function Manifesto() {
             sanitaire. Elle donne à voir les professionnels, leurs pratiques déclarées et leurs
             lieux, avec la source et la date de chaque information.
           </p>
-          <a href="/le-hanlan" className="btn btn-primary mt-[var(--s5)]">
+          <a href="/hanlan" className="btn btn-primary mt-[var(--s5)]">
             Lire la fiche patrimoine
           </a>
         </div>

@@ -8,6 +8,8 @@ import { formatXof } from "@/lib/format";
 import { MenuRecap } from "@/components/vendors/MenuRecap";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { EmptyState } from "@/components/EmptyState";
+import { TermsDialog } from "@/components/legal/TermsDialog";
+import { LEGAL_VERSION } from "@/lib/legal";
 
 export const Route = createFileRoute("/_site/commande")({
   head: () => ({
@@ -29,6 +31,7 @@ function CheckoutPage() {
   const [mode, setMode] = useState("retrait");
   const [pending, setPending] = useState(false);
   const [formError, setFormError] = useState("");
+  const [termsDoc, setTermsDoc] = useState("");
   const keyRef = useRef("");
 
   // Même clé pour toutes les tentatives de cette validation : le serveur
@@ -114,6 +117,8 @@ function CheckoutPage() {
           courier_name: mode === "livraison" ? text("courier_name") : "",
           courier_phone: mode === "livraison" ? text("courier_phone") : "",
           scheduled_for: text("scheduled_for"),
+          terms_accepted: form.get("terms_accepted") === "on",
+          marketing_consent: form.get("marketing_consent") === "on",
           idempotency_key: idempotencyKey(),
           draft: cart.draft,
         },
@@ -318,6 +323,50 @@ function CheckoutPage() {
             </div>
           </section>
 
+          <section className="card p-[var(--s4)]">
+            <h2 className="font-titre text-[1.15rem]">Conditions</h2>
+            <div className="mt-[var(--s3)] flex items-start gap-[var(--s2)]">
+              <input
+                id="terms_accepted"
+                name="terms_accepted"
+                type="checkbox"
+                required
+                className="mt-[6px] h-[20px] w-[20px]"
+              />
+              <div className="min-w-0 text-[0.95rem]">
+                <label htmlFor="terms_accepted" className="font-bold">
+                  J'accepte les conditions de vente
+                </label>
+                <p className="text-[0.85rem] text-[var(--gris)]">
+                  Consultez les{" "}
+                  <button type="button" className="lien" onClick={() => setTermsDoc("cgv")}>
+                    conditions générales de vente
+                  </button>{" "}
+                  et la{" "}
+                  <button type="button" className="lien" onClick={() => setTermsDoc("retours")}>
+                    politique de retour
+                  </button>
+                  . La fenêtre s'ouvre ici, votre commande reste intacte.
+                </p>
+              </div>
+            </div>
+            <div className="mt-[var(--s3)] flex items-start gap-[var(--s2)]">
+              <input
+                id="marketing_consent"
+                name="marketing_consent"
+                type="checkbox"
+                className="mt-[6px] h-[20px] w-[20px]"
+              />
+              <label htmlFor="marketing_consent" className="min-w-0 text-[0.9rem] text-[var(--gris)]">
+                Je souhaite recevoir les offres et promotions. Facultatif et indépendant de la
+                commande.
+              </label>
+            </div>
+            <p className="aide mt-[var(--s2)]">
+              Version {LEGAL_VERSION} · l'acceptation et sa date sont enregistrées avec la commande.
+            </p>
+          </section>
+
           {formError ? (
             <p
               role="alert"
@@ -371,6 +420,8 @@ function CheckoutPage() {
           </p>
         </aside>
       </div>
+
+      <TermsDialog docKey={termsDoc} onClose={() => setTermsDoc("")} />
     </div>
   );
 }

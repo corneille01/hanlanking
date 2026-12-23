@@ -6,8 +6,7 @@ const COLUMNS = [
     title: "Explorer",
     links: [
       { to: "/vendeurs", label: "Annuaire des professionnels" },
-      { to: "/le-hanlan", label: "Le hanlan et son vocabulaire" },
-      { to: "/lexique", label: "Lexique des termes" },
+      { to: "/hanlan", label: "Hanlan : histoire et dictionnaire" },
       { to: "/accessibilite", label: "Accessibilité" },
     ],
   },
@@ -23,9 +22,20 @@ const COLUMNS = [
   {
     title: "Informations",
     links: [
-      { to: "/mentions-legales", label: "Mentions légales et données" },
-      { to: "/le-hanlan", label: "Statuts des profils" },
+      { to: "/mentions-legales", label: "Mentions légales" },
+      { to: "/confidentialite", label: "Confidentialité et données" },
+      { to: "/cookies", label: "Cookies" },
       { to: "/accessibilite", label: "Déclaration d'accessibilité" },
+    ],
+  },
+  {
+    title: "Conditions",
+    links: [
+      { to: "/cgu", label: "Conditions d'utilisation" },
+      { to: "/cgv", label: "Conditions de vente" },
+      { to: "/livraison", label: "Livraison" },
+      { to: "/retours", label: "Retours et remboursements" },
+      { to: "/reclamations", label: "Réclamations" },
     ],
   },
 ];
@@ -33,7 +43,7 @@ const COLUMNS = [
 export function SiteFooter() {
   return (
     <footer className="mt-[var(--s8)] border-t border-[var(--filet)] bg-[var(--cendre-2)]">
-      <div className="u-container grid gap-[var(--s6)] py-[var(--s7)] sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div className="u-container grid gap-[var(--s6)] py-[var(--s7)] sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]">
         <div>
           <Logo />
           <p className="mt-[var(--s3)] max-w-[38ch] text-[0.95rem] text-[var(--gris)]">

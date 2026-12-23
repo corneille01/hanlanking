@@ -9,8 +9,7 @@ import { NotificationsBell } from "@/components/layout/NotificationsBell";
 
 const NAV = [
   { to: "/vendeurs", label: "Professionnels" },
-  { to: "/le-hanlan", label: "Le hanlan" },
-  { to: "/lexique", label: "Lexique" },
+  { to: "/hanlan", label: "Histoire et dictionnaire" },
   { to: "/pro", label: "Espace pro" },
 ];
 
