@@ -29,6 +29,7 @@ import { DrinkFamilyTabs } from "@/components/vendors/DrinkFamilyTabs";
 import { MinimumNotice } from "@/components/vendors/MinimumNotice";
 import { FloatingCartBar } from "@/components/vendors/FloatingCartBar";
 import { UnavailableProducts } from "@/components/vendors/UnavailableProducts";
+import { VoiceOrder } from "@/components/vendors/VoiceOrder";
 
 const MAX_TRANCHES = 8;
 
@@ -102,6 +103,17 @@ export function MenuComposer({ vendor, products, lexicon = [], focusPart }) {
     setDraft((currentDraft) => ({ ...currentDraft, ...next }));
   };
 
+  // Consigne dictée : montant d'une portion ou quantité d'un article.
+  const applyVoice = (command) => {
+    if (command.kind === "amount") {
+      patch({ amounts: { ...draft.amounts, [command.part]: command.value } });
+      return;
+    }
+    if (command.kind === "qty") {
+      patch({ [command.pool]: { ...draft[command.pool], [command.id]: command.value } });
+    }
+  };
+
   const confirm = () => {
     const { replaced } = setMenu(vendor, draft);
     if (replaced) {
@@ -118,8 +130,9 @@ export function MenuComposer({ vendor, products, lexicon = [], focusPart }) {
   let step = 0;
 
   return (
-    <div className="grid gap-[var(--s5)] lg:grid-cols-[1.6fr_1fr] lg:items-start">
-      <div>
+    <div className="grid min-w-0 gap-[var(--s5)] lg:grid-cols-[1.6fr_1fr] lg:items-start">
+      <div className="min-w-0">
+        <VoiceOrder products={available} onCommand={applyVoice} />
         {PLAT_PARTS.map((part) => {
           const product = platOf(part);
           if (!product) return null;
@@ -265,7 +278,7 @@ export function MenuComposer({ vendor, products, lexicon = [], focusPart }) {
         </p>
       </div>
 
-      <aside className="hidden lg:sticky lg:top-[84px] lg:block">
+      <aside className="hidden min-w-0 lg:sticky lg:top-[84px] lg:block">
         <div className="card p-[var(--s4)]">
           <h3 className="font-titre text-[1.1rem]">Votre commande</h3>
           <div className="mt-[var(--s3)]">

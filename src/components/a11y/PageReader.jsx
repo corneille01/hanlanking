@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "svg", "SVG", "CODE", "PRE"]);
 const MAX_CHUNK = 180;
 
-/**
- * Rassemble le texte lisible de TOUTE la page (titres, paragraphes, listes,
- * boutons, liens, cellules), dans l'ordre de lecture du document.
- */
+/** Rassemble le texte lisible de toute la page, dans l'ordre du document. */
 function collectChunks() {
   if (typeof document === "undefined") return [];
   const root = document.querySelector("main") || document.body;
@@ -40,7 +38,10 @@ function collectChunks() {
   return chunks;
 }
 
-/** Lecture vocale de la page entière : lecture, pause, arrêt, vitesse et voix. */
+/**
+ * Lecture vocale de la page entière. Les réglages s'ouvrent dans une bulle qui
+ * se referme au moindre clic ailleurs : la lecture continue sans gêner.
+ */
 export function PageReader() {
   const [supported, setSupported] = useState(false);
   const [open, setOpen] = useState(false);
@@ -49,7 +50,6 @@ export function PageReader() {
   const [voices, setVoices] = useState([]);
   const [voiceName, setVoiceName] = useState("");
   const chunksRef = useRef([]);
-  const indexRef = useRef(0);
   const rateRef = useRef(1);
   const voiceRef = useRef("");
 
@@ -84,13 +84,10 @@ export function PageReader() {
       setStatus("idle");
       return;
     }
-    indexRef.current = index;
     const utterance = new SpeechSynthesisUtterance(chunksRef.current[index]);
     utterance.lang = "fr-FR";
     utterance.rate = rateRef.current;
-    const voice = window.speechSynthesis
-      .getVoices()
-      .find((item) => item.name === voiceRef.current);
+    const voice = synth.getVoices().find((item) => item.name === voiceRef.current);
     if (voice) utterance.voice = voice;
     utterance.onend = () => {
       if (synth.speaking || synth.pending) return;
@@ -122,33 +119,33 @@ export function PageReader() {
 
   const stop = () => {
     window.speechSynthesis?.cancel();
-    indexRef.current = 0;
     setStatus("idle");
   };
 
   if (!supported) return null;
 
   return (
-    <div
-      data-no-read
-      className="fixed bottom-[92px] right-[var(--s3)] z-40 max-w-[calc(100%-var(--s3)*2)]"
-    >
-      {open ? (
-        <div className="card w-[268px] p-[var(--s3)] shadow-lg">
-          <div className="flex items-center justify-between gap-[var(--s2)]">
-            <p className="font-titre text-[0.95rem] font-bold">Lecture de la page</p>
-            <button
-              type="button"
-              className="btn btn-quiet h-[36px] min-h-[36px] px-[var(--s2)]"
-              aria-label="Fermer la lecture vocale"
-              onClick={() => {
-                stop();
-                setOpen(false);
-              }}
-            >
-              <i className="fa-solid fa-xmark" aria-hidden="true" />
-            </button>
-          </div>
+    <div data-no-read className="fixed bottom-[92px] right-[var(--s3)] z-40">
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            className={`btn ${status === "idle" ? "btn-gari" : "btn-primary"} h-[48px] px-[var(--s3)] shadow-lg`}
+            aria-label="Écouter la page et régler la lecture vocale"
+          >
+            <i
+              className={`fa-solid ${status === "playing" ? "fa-volume-high" : "fa-headphones"}`}
+              aria-hidden="true"
+            />
+            Écouter
+          </button>
+        </PopoverTrigger>
+        <PopoverContent
+          align="end"
+          side="top"
+          className="w-[264px] border-[var(--filet)] bg-[var(--surface)] p-[var(--s3)]"
+        >
+          <p className="font-titre text-[0.95rem] font-bold">Lecture de la page</p>
 
           <div className="mt-[var(--s2)] flex items-center gap-[var(--s2)]">
             {status === "playing" ? (
@@ -209,23 +206,13 @@ export function PageReader() {
 
           <p className="aide mt-[var(--s2)]" role="status" aria-live="polite">
             {status === "playing"
-              ? "Lecture en cours de la page."
+              ? "Lecture en cours. Fermez cette bulle, elle continue."
               : status === "paused"
                 ? "Lecture en pause."
                 : "La page entière sera lue à voix haute."}
           </p>
-        </div>
-      ) : (
-        <button
-          type="button"
-          className="btn btn-gari shadow-lg"
-          onClick={() => setOpen(true)}
-          aria-label="Écouter toute la page"
-        >
-          <i className="fa-solid fa-volume-high" aria-hidden="true" />
-          Écouter
-        </button>
-      )}
+        </PopoverContent>
+      </Popover>
     </div>
   );
 }
