@@ -7,6 +7,8 @@ export function AmountRow({ product, value, onChange }) {
   const [text, setText] = useState(value ? String(value) : "");
   const min = minAmountOf(product);
   const step = Math.max(1, toInt(product.amount_step_xof) || 100);
+  const typed = toInt(text);
+  const belowMinimum = text !== "" && typed > 0 && typed < min;
 
   useEffect(() => {
     setText(value ? String(value) : "");
@@ -35,7 +37,6 @@ export function AmountRow({ product, value, onChange }) {
           value={text}
           onChange={(event) => setText(event.target.value)}
           onBlur={commit}
-          placeholder={String(min)}
           className="field w-[110px] text-right text-[1rem] font-bold"
         />
         <span className="text-[0.85rem] font-bold">FCFA</span>
@@ -57,8 +58,14 @@ export function AmountRow({ product, value, onChange }) {
           Retirer
         </button>
       ) : null}
-      <p className="aide w-full">
-        Minimum {formatXof(min)} · par palier de {formatXof(step)}
+      <p
+        className={`w-full text-[0.9rem] ${
+          belowMinimum ? "font-bold text-[var(--erreur)]" : "aide"
+        }`}
+      >
+        {belowMinimum
+          ? `Minimum ${formatXof(min)} : ajoutez encore ${formatXof(min - typed)}.`
+          : `Minimum ${formatXof(min)} · par palier de ${formatXof(step)}`}
       </p>
     </div>
   );

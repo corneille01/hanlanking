@@ -61,7 +61,7 @@ function VendorPage() {
   const hasGeo = Boolean(vendor.latitude && vendor.longitude);
 
   return (
-    <div className="u-container py-[var(--s5)] justifie">
+    <div className="u-container pt-[var(--s5)] pb-[104px] justifie lg:pb-[var(--s5)]">
       <Breadcrumbs
         items={[
           { label: "Professionnels", to: "/vendeurs" },

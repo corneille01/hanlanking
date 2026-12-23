@@ -119,7 +119,7 @@ export function MenuComposer({ vendor, products, lexicon = [], focusPart }) {
 
   return (
     <div className="grid gap-[var(--s5)] lg:grid-cols-[1.6fr_1fr] lg:items-start">
-      <div className={menu.lines.length ? "pb-[104px] lg:pb-0" : ""}>
+      <div>
         {PLAT_PARTS.map((part) => {
           const product = platOf(part);
           if (!product) return null;
@@ -297,18 +297,18 @@ export function MenuComposer({ vendor, products, lexicon = [], focusPart }) {
           </DialogHeader>
           <MenuRecap menu={menu} />
           <MinimumNotice minimum={minimum} subtotal={menu.subtotal_xof} />
-          <div className="flex flex-col gap-[var(--s2)] sm:flex-row">
-            <button type="button" className="btn btn-primary flex-1" onClick={confirm}>
-              Ajouter au panier
-            </button>
-            <button type="button" className="btn btn-outline flex-1" onClick={() => setOpen(false)}>
-              Continuer
-            </button>
-          </div>
+          <button
+            type="button"
+            className="btn btn-primary w-full"
+            disabled={!menu.lines.length}
+            onClick={confirm}
+          >
+            Ajouter au panier
+          </button>
         </DialogContent>
       </Dialog>
 
-      {menu.lines.length && !hidden ? (
+      {!hidden ? (
         <FloatingCartBar
           count={menu.itemCount}
           subtotal={menu.subtotal_xof}

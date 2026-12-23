@@ -146,6 +146,35 @@
     scroll-behavior: smooth;
   }
 
+  /* Aucun défilement horizontal sur téléphone : la page ne peut pas être
+     élargie par un contenu trop large. `clip` n'empêche pas le sticky. */
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Les textes longs (adresses, références, courriels) se coupent au lieu
+     d'élargir la page. */
+  p,
+  li,
+  dd,
+  td,
+  th,
+  h1,
+  h2,
+  h3,
+  h4,
+  .card {
+    overflow-wrap: break-word;
+  }
+
   body {
     background: var(--cendre);
     color: var(--charbon);
@@ -336,6 +365,8 @@
 
   .field {
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
     min-height: var(--cible-min);
     padding: 0 var(--s3);
     border: 1px solid var(--trait);

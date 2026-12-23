@@ -28,7 +28,7 @@ export function DrinkFamilyTabs({ families, active, onChange }) {
         ref={scroller}
         role="tablist"
         aria-label="Familles de boissons"
-        className="flex flex-1 gap-[var(--s1)] overflow-x-auto py-[2px]"
+        className="flex min-w-0 flex-1 gap-[var(--s1)] overflow-x-auto py-[2px]"
       >
         {families.map((family) => (
           <button
