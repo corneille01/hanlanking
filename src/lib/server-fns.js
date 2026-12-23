@@ -211,7 +211,7 @@ const orderSchema = z.object({
   draft: draftSchema,
 });
 
-const STOCK_HOLD_MINUTES = 20;
+const STOCK_HOLD_MINUTES = 10;
 
 /**
  * Réservation temporaire du stock des articles comptables (accompagnements et
@@ -772,12 +772,25 @@ export const setOrderStatus = createServerFn({ method: "POST" })
       await releaseHolds(service, order.stock_holds);
     }
 
+    // Toute annulation d'une commande déjà réglée rembourse le client.
+    const refunding = closing && order.payment_status === "regle";
+    if (refunding) {
+      const { refundPayment } = await import("@/lib/refund.server");
+      const result = await refundPayment(order);
+      if (result.reason === "failed") {
+        throw refuse(
+          "Le remboursement n'a pas pu être effectué : la commande n'a pas été annulée.",
+          409,
+        );
+      }
+    }
+
     const updated = await service.entities.Order.update(order.id, {
       status: data.status,
       ...(data.status === "remise" || data.status === "livree"
         ? { payment_status: "regle", paid_at: order.paid_at || new Date().toISOString() }
         : {}),
-      ...(data.status === "remboursee"
+      ...(refunding || data.status === "remboursee"
         ? { payment_status: "rembourse", refunded_at: new Date().toISOString() }
         : {}),
       ...(closing ? { stock_holds: [], stock_hold_until: "" } : {}),

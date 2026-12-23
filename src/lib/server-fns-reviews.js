@@ -1,0 +1,96 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireUser } from "@/lib/auth-middleware";
+
+const listOf = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
+const refuse = (message, status = 403) => Object.assign(new Error(message), { status });
+
+/** Avis publiés d'un professionnel, avec la possibilité d'en déposer un. */
+export const getVendorReviews = createServerFn({ method: "GET" })
+  .validator(z.object({ vendor_id: z.string().min(1).max(80) }))
+  .handler(async ({ data, context }) => {
+    const db = context.getBase44();
+    const page = await db.entities.Review.filter(
+      { vendor_id: data.vendor_id, published: true },
+      { sort: "-created_date", limit: 40 },
+    );
+    const reviews = listOf(page);
+    const count = reviews.length;
+    const avg = count
+      ? reviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) / count
+      : 0;
+
+    const user = await db.auth.me().catch(() => null);
+    let canReview = false;
+    let orderId = "";
+    let mine = null;
+
+    if (user) {
+      mine = reviews.find((review) => review.user_id === user.id) || null;
+      if (!mine) {
+        // Un avis n'est possible qu'après une commande réglée chez ce professionnel.
+        const orders = await db.entities.Order.filter(
+          {
+            customer_user_id: user.id,
+            vendor_id: data.vendor_id,
+            payment_status: "regle",
+          },
+          { sort: "-created_date", limit: 20 },
+        );
+        const list = listOf(orders);
+        const eligible =
+          list.find((order) => order.status === "livree" || order.status === "remise") || list[0];
+        if (eligible) {
+          canReview = true;
+          orderId = eligible.id;
+        }
+      }
+    }
+
+    return { reviews, count, avg, mine, canReview, orderId };
+  });
+
+export const createReview = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      vendor_id: z.string().min(1).max(80),
+      order_id: z.string().min(1).max(80),
+      rating: z.number().int().min(1).max(5),
+      comment: z.string().max(600).optional(),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    const service = context.getBase44().asServiceRole;
+    const order = await service.entities.Order.get(data.order_id).catch(() => null);
+    if (!order || order.vendor_id !== data.vendor_id) {
+      throw refuse("Commande introuvable pour ce professionnel.", 404);
+    }
+    if (order.customer_user_id !== context.user.id) {
+      throw refuse("Seul le client de la commande peut laisser un avis.");
+    }
+    if (order.payment_status !== "regle") {
+      throw refuse("Une commande réglée est nécessaire pour laisser un avis.", 409);
+    }
+
+    const existing = await service.entities.Review.filter(
+      { order_id: order.id },
+      { limit: 1 },
+    );
+    if (listOf(existing).length) {
+      throw refuse("Un avis a déjà été déposé pour cette commande.", 409);
+    }
+
+    const vendor = await service.entities.Vendor.get(data.vendor_id).catch(() => null);
+
+    return service.entities.Review.create({
+      vendor_id: data.vendor_id,
+      vendor_slug: vendor?.slug || "",
+      order_id: order.id,
+      user_id: context.user.id,
+      user_name: context.user.full_name || "Client",
+      rating: data.rating,
+      comment: data.comment || "",
+      published: true,
+    });
+  });

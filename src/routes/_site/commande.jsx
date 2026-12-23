@@ -338,16 +338,25 @@ function CheckoutPage() {
                   J'accepte les conditions de vente
                 </label>
                 <p className="text-[0.85rem] text-[var(--gris)]">
-                  Consultez les{" "}
-                  <button type="button" className="lien" onClick={() => setTermsDoc("cgv")}>
-                    conditions générales de vente
-                  </button>{" "}
-                  et la{" "}
-                  <button type="button" className="lien" onClick={() => setTermsDoc("retours")}>
-                    politique de retour
-                  </button>
-                  . La fenêtre s'ouvre ici, votre commande reste intacte.
+                  Consultez les conditions générales de vente et la politique de retour. La fenêtre
+                  s'ouvre ici, votre commande reste intacte.
                 </p>
+                <div className="mt-[var(--s2)] grid grid-cols-2 gap-[var(--s2)]">
+                  <button
+                    type="button"
+                    className="btn btn-outline w-full px-[var(--s2)] text-[0.82rem]"
+                    onClick={() => setTermsDoc("cgv")}
+                  >
+                    Conditions de vente
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-outline w-full px-[var(--s2)] text-[0.82rem]"
+                    onClick={() => setTermsDoc("retours")}
+                  >
+                    Politique de retour
+                  </button>
+                </div>
               </div>
             </div>
             <div className="mt-[var(--s3)] flex items-start gap-[var(--s2)]">

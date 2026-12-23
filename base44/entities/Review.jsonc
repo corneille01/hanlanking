@@ -1,0 +1,77 @@
+{
+  "name": "Review",
+  "type": "object",
+  "properties": {
+    "vendor_id": {
+      "type": "string",
+      "title": "Professionnel"
+    },
+    "vendor_slug": {
+      "type": "string",
+      "title": "Identifiant du professionnel"
+    },
+    "order_id": {
+      "type": "string",
+      "title": "Commande"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "Compte"
+    },
+    "user_name": {
+      "type": "string",
+      "title": "Nom affich\u00e9"
+    },
+    "rating": {
+      "type": "number",
+      "title": "Note sur 5"
+    },
+    "comment": {
+      "type": "string",
+      "title": "Commentaire"
+    },
+    "published": {
+      "type": "boolean",
+      "title": "Publi\u00e9",
+      "default": true
+    }
+  },
+  "required": [
+    "vendor_id",
+    "order_id",
+    "user_id",
+    "rating"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

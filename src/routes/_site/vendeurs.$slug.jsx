@@ -3,7 +3,10 @@ import { ClientOnly, createFileRoute, Link, notFound } from "@tanstack/react-rou
 import { Image } from "@/components/ui/image";
 import { MediaFrame } from "@/components/MediaFrame";
 import { getVendor } from "@/lib/server-fns";
+import { getVendorReviews } from "@/lib/server-fns-reviews";
 import { formatHeure } from "@/lib/format";
+import { Stars } from "@/components/reviews/Stars";
+import { VendorReviews } from "@/components/reviews/VendorReviews";
 import { OpenTag } from "@/components/OpenTag";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { FourneePill } from "@/components/FourneePill";
@@ -30,7 +33,8 @@ export const Route = createFileRoute("/_site/vendeurs/$slug")({
   loader: async ({ params }) => {
     const data = await getVendor({ data: { slug: params.slug } });
     if (!data) throw notFound();
-    return data;
+    const reviews = await getVendorReviews({ data: { vendor_id: data.vendor.id } });
+    return { ...data, reviews };
   },
   head: ({ loaderData }) => {
     const vendor = loaderData?.vendor;
@@ -54,7 +58,7 @@ export const Route = createFileRoute("/_site/vendeurs/$slug")({
 });
 
 function VendorPage() {
-  const { vendor, products, lexicon } = Route.useLoaderData();
+  const { vendor, products, lexicon, reviews } = Route.useLoaderData();
   const { part } = Route.useSearch();
   const since = vendor.fournee_at ? formatHeure(vendor.fournee_at) : null;
   const cover = vendor.cover_image_url || vendor.image_url;
@@ -110,6 +114,9 @@ function VendorPage() {
                 {vendor.commune}
                 {vendor.quartier ? ` · ${vendor.quartier}` : ""}
               </span>
+            </div>
+            <div className="mt-[var(--s2)]">
+              <Stars value={reviews.avg} count={reviews.count} />
             </div>
             <div className="mt-[var(--s3)] flex flex-wrap items-center gap-[var(--s2)]">
               <FavoriteButton vendorId={vendor.id} name={vendor.name} />
@@ -254,6 +261,8 @@ function VendorPage() {
           <MenuComposer vendor={vendor} products={products} lexicon={lexicon} focusPart={part} />
         </div>
       </section>
+
+      <VendorReviews vendor={vendor} data={reviews} />
 
       <p className="mt-[var(--s6)] border-t border-[var(--filet)] pt-[var(--s3)] text-[0.85rem] text-[var(--gris)]">
         <Link to="/vendeurs" className="lien">
