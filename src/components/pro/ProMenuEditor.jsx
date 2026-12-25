@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -40,14 +40,21 @@ export function ProMenuEditor({ products }) {
   const [busy, setBusy] = useState("");
   const [adding, setAdding] = useState("boisson");
   const [family, setFamily] = useState(DRINK_FAMILIES[0].key);
+  // Vue locale de la carte : la bascule répond tout de suite, puis se recale.
+  const [productsView, setProductsView] = useState(products);
 
-  const run = async (key, action, message) => {
+  useEffect(() => {
+    setProductsView(products);
+  }, [products]);
+
+  const run = async (key, action, message, rollback) => {
     setBusy(key);
     try {
       await action();
       toast.success(message);
       await router.invalidate();
     } catch (caught) {
+      rollback?.();
       toast.error(caught?.message || "L'enregistrement a échoué.");
     } finally {
       setBusy("");
@@ -109,7 +116,7 @@ export function ProMenuEditor({ products }) {
   return (
     <div className="space-y-[var(--s4)]">
       {GROUPS.map((group) => {
-        const items = products.filter((product) => product.menu_part === group);
+        const items = productsView.filter((product) => product.menu_part === group);
         return (
           <section key={group}>
             <h3 className="font-titre text-[1.05rem]">{PART_LABELS[group]}</h3>
@@ -167,19 +174,29 @@ export function ProMenuEditor({ products }) {
                           type="button"
                           className="btn btn-quiet h-[var(--cible-min)] px-[var(--s2)] text-[0.875rem]"
                           disabled={busy === `t-${product.id}`}
-                          onClick={() =>
+                          onClick={() => {
+                            const next = product.is_available === false;
+                            const previous = product.is_available;
+                            setProductsView((current) =>
+                              current.map((item) =>
+                                item.id === product.id ? { ...item, is_available: next } : item,
+                              ),
+                            );
                             run(
                               `t-${product.id}`,
                               () =>
-                                toggle({
-                                  data: {
-                                    product_id: product.id,
-                                    is_available: product.is_available === false,
-                                  },
-                                }),
+                                toggle({ data: { product_id: product.id, is_available: next } }),
                               "Disponibilité mise à jour.",
-                            )
-                          }
+                              () =>
+                                setProductsView((current) =>
+                                  current.map((item) =>
+                                    item.id === product.id
+                                      ? { ...item, is_available: previous }
+                                      : item,
+                                  ),
+                                ),
+                            );
+                          }}
                         >
                           {product.is_available === false ? "Rendre disponible" : "Rendre indisponible"}
                         </button>

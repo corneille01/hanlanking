@@ -12,6 +12,7 @@ import {
 import { MediaComposer } from "@/components/order/MediaComposer";
 import { MessageBubble } from "@/components/order/MessageBubble";
 import { AttachmentButton } from "@/components/order/AttachmentButton";
+import { toast } from "sonner";
 
 export function OrderThread({ orderId, code, side = "client", vendorName }) {
   const load = useServerFn(listOrderMessages);
@@ -76,13 +77,29 @@ export function OrderThread({ orderId, code, side = "client", vendorName }) {
     event.preventDefault();
     const text = body.trim();
     if (!text) return;
+    // Le message apparaît tout de suite ; il est retiré si l'envoi échoue.
+    const tempId = `local-${Date.now()}`;
+    setMessages((current) => [
+      ...current,
+      {
+        id: tempId,
+        sender_role: role === "pro" ? "pro" : "client",
+        body: text,
+        customer_name: "Vous",
+      },
+    ]);
+    setBody("");
     setPending(true);
     try {
-      append(await send({ data: { order_id: orderId, code, body: text } }));
-      setBody("");
+      const created = await send({ data: { order_id: orderId, code, body: text } });
+      setMessages((current) =>
+        current.map((message) => (message.id === tempId ? created : message)),
+      );
       setError("");
     } catch (caught) {
-      setError(caught?.message || "Le message n'a pas pu être envoyé.");
+      setMessages((current) => current.filter((message) => message.id !== tempId));
+      setBody(text);
+      toast.error(caught?.message || "Le message n'a pas pu être envoyé.");
     } finally {
       setPending(false);
     }

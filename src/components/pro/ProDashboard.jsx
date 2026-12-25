@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -19,24 +19,41 @@ export function ProDashboard({ data }) {
   const [busy, setBusy] = useState("");
   const [openThread, setOpenThread] = useState("");
   const [tab, setTab] = useState("commandes");
+  // Vue locale : l'écran réagit immédiatement, puis se recale sur le serveur.
+  const [ordersView, setOrdersView] = useState(orders);
+  const [isOpen, setIsOpen] = useState(Boolean(vendor.is_open));
+
+  useEffect(() => {
+    setOrdersView(orders);
+  }, [orders]);
+
+  useEffect(() => {
+    setIsOpen(Boolean(vendor.is_open));
+  }, [vendor]);
 
   const status = VENDOR_STATUS[vendor.status] || VENDOR_STATUS.en_attente;
-  const pendingOrders = orders.filter((order) =>
+  const pendingOrders = ordersView.filter((order) =>
     ["en_attente", "acceptee", "en_preparation", "prete"].includes(order.status),
   );
 
-  const run = async (key, action, message) => {
+  const run = async (key, action, message, rollback) => {
     setBusy(key);
     try {
       await action();
       toast.success(message);
       await router.invalidate();
     } catch (caught) {
+      rollback?.();
       toast.error(caught?.message || "L'action n'a pas pu être enregistrée.");
     } finally {
       setBusy("");
     }
   };
+
+  const setOrderStatusLocally = (orderId, nextStatusValue) =>
+    setOrdersView((current) =>
+      current.map((item) => (item.id === orderId ? { ...item, status: nextStatusValue } : item)),
+    );
 
   const TABS = [
     { key: "commandes", label: "Commandes", icon: "fa-receipt" },
@@ -62,19 +79,22 @@ export function ProDashboard({ data }) {
         <div className="flex flex-wrap items-center gap-[var(--s2)]">
           <button
             type="button"
-            className={vendor.is_open ? "btn btn-gari" : "btn btn-outline"}
-            aria-pressed={Boolean(vendor.is_open)}
+            className={isOpen ? "btn btn-gari" : "btn btn-outline"}
+            aria-pressed={isOpen}
             disabled={busy === "open"}
-            onClick={() =>
+            onClick={() => {
+              const next = !isOpen;
+              setIsOpen(next);
               run(
                 "open",
-                () => toggleOpen({ data: { is_open: !vendor.is_open } }),
-                vendor.is_open ? "Les commandes sont fermées." : "Vous prenez les commandes.",
-              )
-            }
+                () => toggleOpen({ data: { is_open: next } }),
+                next ? "Vous prenez les commandes." : "Les commandes sont fermées.",
+                () => setIsOpen(!next),
+              );
+            }}
           >
             <i className="fa-solid fa-fire" aria-hidden="true" />
-            {vendor.is_open ? "Prendre les commandes : oui" : "Prendre les commandes : non"}
+            {isOpen ? "Prendre les commandes : oui" : "Prendre les commandes : non"}
           </button>
           {vendor.status === "publie" ? (
             <Link
@@ -119,9 +139,9 @@ export function ProDashboard({ data }) {
           <h2 id="commandes-titre" className="font-titre text-[1.3rem]">
             Commandes
           </h2>
-          {orders.length ? (
+          {ordersView.length ? (
             <ul className="mt-[var(--s4)] space-y-[var(--s3)]">
-              {orders.map((order) => {
+              {ordersView.map((order) => {
                 const orderStatus = ORDER_STATUS[order.status] || ORDER_STATUS.en_attente;
                 const following = nextStatus(order.status);
                 return (
@@ -188,14 +208,17 @@ export function ProDashboard({ data }) {
                           type="button"
                           className="btn btn-primary h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]"
                           disabled={busy === order.id}
-                          onClick={() =>
+                          onClick={() => {
+                            const previous = order.status;
+                            setOrderStatusLocally(order.id, following);
                             run(
                               order.id,
                               () =>
                                 changeStatus({ data: { order_id: order.id, status: following } }),
                               "Statut de la commande mis à jour.",
-                            )
-                          }
+                              () => setOrderStatusLocally(order.id, previous),
+                            );
+                          }}
                         >
                           Marquer « {ORDER_STATUS[following].label} »
                         </button>
@@ -205,13 +228,16 @@ export function ProDashboard({ data }) {
                           type="button"
                           className="btn btn-danger h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]"
                           disabled={busy === `${order.id}-cancel`}
-                          onClick={() =>
+                          onClick={() => {
+                            const previous = order.status;
+                            setOrderStatusLocally(order.id, "annulee");
                             run(
                               `${order.id}-cancel`,
                               () => changeStatus({ data: { order_id: order.id, status: "annulee" } }),
                               "Commande annulée.",
-                            )
-                          }
+                              () => setOrderStatusLocally(order.id, previous),
+                            );
+                          }}
                         >
                           Annuler
                         </button>
