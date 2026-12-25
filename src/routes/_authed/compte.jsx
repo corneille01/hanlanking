@@ -5,6 +5,7 @@ import { ORDER_STATUS } from "@/lib/order-status";
 import { StatusBadge } from "@/components/StatusBadge";
 import { EmptyState } from "@/components/EmptyState";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import DeleteAccountSection from "@/components/account/DeleteAccountSection";
 
 export const Route = createFileRoute("/_authed/compte")({
   loader: () => listMyOrders(),
@@ -60,7 +61,7 @@ function AccountPage() {
                     to="/commandes/$orderId"
                     params={{ orderId: order.id }}
                     search={{ code: order.access_code }}
-                    className="btn btn-outline h-[40px] px-[var(--s3)] text-[0.85rem]"
+                    className="btn btn-outline h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]"
                   >
                     Suivre
                   </Link>
@@ -82,6 +83,8 @@ function AccountPage() {
           />
         </div>
       )}
+
+      <DeleteAccountSection />
     </div>
   );
 }

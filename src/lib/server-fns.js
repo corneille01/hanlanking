@@ -43,6 +43,27 @@ function assertAdmin(context) {
 
 /* ------------------------------------------------------------------ annuaire */
 
+// Les listes de villes, communes et quartiers ne dépendent pas du filtre : elles
+// sont gardées une minute au lieu d'être recalculées à chaque changement.
+let facetsCache = { at: 0, value: null };
+const FACETS_TTL_MS = 60 * 1000;
+
+async function vendorFacets(db) {
+  if (facetsCache.value && Date.now() - facetsCache.at < FACETS_TTL_MS) {
+    return facetsCache.value;
+  }
+  const all = await db.entities.Vendor.filter({ status: "publie" }, { limit: 200 });
+  const values = (key) =>
+    [...new Set(listOf(all).map((vendor) => vendor[key]).filter(Boolean))].sort();
+  const value = {
+    communes: values("commune"),
+    cities: values("city"),
+    quartiers: values("quartier"),
+  };
+  facetsCache = { at: Date.now(), value };
+  return value;
+}
+
 export const listVendors = createServerFn({ method: "GET" })
   .validator(
     z.object({
@@ -81,18 +102,14 @@ export const listVendors = createServerFn({ method: "GET" })
       query.id = { $in: vendorIds };
     }
 
-    const [page, all] = await Promise.all([
+    const [page, facets] = await Promise.all([
       db.entities.Vendor.filter(query, { sort: "-verified", limit: 60 }),
-      db.entities.Vendor.filter({ status: "publie" }, { limit: 200 }),
+      vendorFacets(db),
     ]);
-    const values = (key) =>
-      [...new Set(listOf(all).map((vendor) => vendor[key]).filter(Boolean))].sort();
 
     return {
       vendors: listOf(page).map(publicVendor),
-      communes: values("commune"),
-      cities: values("city"),
-      quartiers: values("quartier"),
+      ...facets,
     };
   });
 

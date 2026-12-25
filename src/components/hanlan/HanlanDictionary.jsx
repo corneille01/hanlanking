@@ -64,7 +64,7 @@ export function HanlanDictionary({ terms }) {
         <nav aria-label="Classement alphabétique" className="mt-[var(--s3)] flex flex-wrap gap-[6px]">
           <button
             type="button"
-            className={`btn h-[38px] px-[var(--s2)] text-[0.8rem] ${letter ? "btn-outline" : "btn-primary"}`}
+            className={`btn h-[var(--cible-min)] px-[var(--s2)] text-[0.875rem] ${letter ? "btn-outline" : "btn-primary"}`}
             onClick={() => setLetter("")}
           >
             Tout
@@ -73,7 +73,7 @@ export function HanlanDictionary({ terms }) {
             <button
               key={item}
               type="button"
-              className={`btn h-[38px] w-[38px] px-0 text-[0.8rem] ${letter === item ? "btn-primary" : "btn-outline"}`}
+              className={`btn h-[var(--cible-min)] w-[var(--cible-min)] px-0 text-[0.875rem] ${letter === item ? "btn-primary" : "btn-outline"}`}
               aria-pressed={letter === item}
               onClick={() => setLetter(letter === item ? "" : item)}
             >

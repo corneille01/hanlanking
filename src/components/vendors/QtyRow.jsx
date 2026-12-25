@@ -28,7 +28,7 @@ export function QtyRow({ item, lexicon, onChange }) {
       <div className="ml-auto flex shrink-0 items-center gap-[6px]">
         <button
           type="button"
-          className="btn btn-outline h-[40px] w-[40px] shrink-0 px-0"
+          className="btn btn-outline h-[var(--cible-min)] w-[var(--cible-min)] shrink-0 px-0"
           aria-label={`Retirer un ${item.name}`}
           disabled={item.qty === 0}
           onClick={() => onChange(item.qty - 1)}
@@ -38,7 +38,7 @@ export function QtyRow({ item, lexicon, onChange }) {
         <span className="min-w-[24px] text-center font-bold">{item.qty}</span>
         <button
           type="button"
-          className="btn btn-outline h-[40px] w-[40px] shrink-0 px-0"
+          className="btn btn-outline h-[var(--cible-min)] w-[var(--cible-min)] shrink-0 px-0"
           aria-label={`Ajouter un ${item.name}`}
           disabled={item.qty >= MAX_QTY}
           onClick={() => onChange(item.qty + 1)}

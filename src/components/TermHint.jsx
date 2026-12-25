@@ -18,7 +18,7 @@ export function TermHint({ label, term, lexicon = [] }) {
         <PopoverTrigger asChild>
           <button
             type="button"
-            className="inline-flex h-[26px] w-[26px] min-h-[26px] shrink-0 items-center justify-center border border-[var(--filet)] text-[0.7rem] text-[var(--lagune)] hover:bg-[var(--cendre-2)]"
+            className="my-[-9px] inline-flex h-[var(--cible-min)] w-[var(--cible-min)] min-h-[var(--cible-min)] shrink-0 items-center justify-center border border-[var(--filet)] text-[0.875rem] text-[var(--lagune)] hover:bg-[var(--cendre-2)]"
             aria-label={`Définition de ${entry.term}`}
           >
             <i className="fa-solid fa-circle-info" aria-hidden="true" />

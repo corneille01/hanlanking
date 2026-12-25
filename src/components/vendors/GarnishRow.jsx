@@ -35,7 +35,7 @@ export function GarnishRow({ item, lexicon, onTranches }) {
       <div className="ml-auto flex shrink-0 items-center gap-[6px]">
         <button
           type="button"
-          className="btn btn-outline h-[40px] w-[40px] shrink-0 px-0"
+          className="btn btn-outline h-[var(--cible-min)] w-[var(--cible-min)] shrink-0 px-0"
           aria-label={`Retirer ${item.supplement_step_grams} g de ${item.name}`}
           disabled={item.extra_tranches === 0}
           onClick={() => onTranches(item.extra_tranches - 1)}
@@ -45,7 +45,7 @@ export function GarnishRow({ item, lexicon, onTranches }) {
         <span className="min-w-[44px] text-center text-[0.9rem] font-bold">{item.extra_grams} g</span>
         <button
           type="button"
-          className="btn btn-outline h-[40px] w-[40px] shrink-0 px-0"
+          className="btn btn-outline h-[var(--cible-min)] w-[var(--cible-min)] shrink-0 px-0"
           aria-label={`Ajouter ${item.supplement_step_grams} g de ${item.name}`}
           disabled={!canAdd}
           onClick={() => onTranches(item.extra_tranches + 1)}

@@ -12,7 +12,7 @@ export function FavoriteButton({ vendorId, name, className = "" }) {
       aria-label={active ? `Retirer ${name} des favoris` : `Ajouter ${name} aux favoris`}
       title={active ? "Retirer des favoris" : "Ajouter aux favoris"}
       onClick={() => toggle(vendorId)}
-      className={`inline-flex h-[38px] w-[38px] items-center justify-center border border-[var(--filet)] bg-[var(--surface)] text-[1rem] hover:bg-[var(--cendre-2)] ${className}`}
+      className={`inline-flex h-[var(--cible-min)] w-[var(--cible-min)] items-center justify-center border border-[var(--filet)] bg-[var(--surface)] text-[1rem] hover:bg-[var(--cendre-2)] ${className}`}
       style={{ color: active ? "var(--kpete)" : "var(--gris)" }}
     >
       <i className={active ? "fa-solid fa-heart" : "fa-regular fa-heart"} aria-hidden="true" />

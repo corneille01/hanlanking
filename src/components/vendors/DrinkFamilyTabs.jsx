@@ -17,7 +17,7 @@ export function DrinkFamilyTabs({ families, active, onChange }) {
     <div className="mt-[var(--s3)] flex items-center gap-[var(--s1)]">
       <button
         type="button"
-        className="btn btn-outline h-[38px] w-[38px] shrink-0 px-0"
+        className="btn btn-outline h-[var(--cible-min)] w-[var(--cible-min)] shrink-0 px-0"
         aria-label="Faire défiler les familles de boissons vers la gauche"
         onClick={() => scrollBy(-160)}
       >
@@ -36,7 +36,7 @@ export function DrinkFamilyTabs({ families, active, onChange }) {
             type="button"
             role="tab"
             aria-selected={active === family.key}
-            className={`btn shrink-0 px-[var(--s3)] text-[0.85rem] ${
+            className={`btn shrink-0 px-[var(--s3)] text-[0.875rem] ${
               active === family.key ? "btn-gari" : "btn-outline"
             }`}
             onClick={() => onChange(family.key)}
@@ -48,7 +48,7 @@ export function DrinkFamilyTabs({ families, active, onChange }) {
 
       <button
         type="button"
-        className="btn btn-outline h-[38px] w-[38px] shrink-0 px-0"
+        className="btn btn-outline h-[var(--cible-min)] w-[var(--cible-min)] shrink-0 px-0"
         aria-label="Faire défiler les familles de boissons vers la droite"
         onClick={() => scrollBy(160)}
       >
