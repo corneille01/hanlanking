@@ -208,6 +208,14 @@ function OrderPage() {
             Les coordonnées du professionnel ne sont pas publiées : écrivez-lui dans la conversation
             ci-contre.
           </p>
+          <Link
+            to="/assistant"
+            search={{ order: order.reference, code }}
+            className="btn btn-primary w-full text-[0.9rem]"
+          >
+            <i className="fa-solid fa-comments mr-[var(--s2)]" aria-hidden="true" />
+            Demander à l'assistant
+          </Link>
           <Link to="/vendeurs" className="btn btn-quiet w-full text-[0.9rem]">
             Continuer mes achats
           </Link>
