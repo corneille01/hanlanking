@@ -466,6 +466,67 @@
   }
 }
 
+@layer base {
+  /* Application installée uniquement : le rebond de défilement y est supprimé.
+     Le site dans un navigateur garde son comportement d'origine. */
+  html[data-native="1"],
+  html[data-native="1"] body {
+    overscroll-behavior-y: none;
+  }
+
+  /* L'habillage et les contrôles ne se sélectionnent pas au toucher ; le texte
+     courant, les messages et les documents juridiques restent sélectionnables. */
+  button,
+  [role="button"],
+  .btn,
+  nav,
+  header,
+  footer {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
+
+@layer components {
+  /* Transition légère entre deux écrans ; la règle prefers-reduced-motion
+     ci-dessous la neutralise. */
+  .page-enter {
+    animation: page-in 0.22s ease-out both;
+  }
+
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Place réservée sous le contenu pour la barre d'onglets (application). */
+  html[data-native="1"] .site-main {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* La barre de panier flottante passe au-dessus de la barre d'onglets. */
+  html[data-native="1"] .barre-panier {
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  @media (min-width: 1024px) {
+    html[data-native="1"] .site-main {
+      padding-bottom: 0;
+    }
+
+    html[data-native="1"] .barre-panier {
+      bottom: max(8px, env(safe-area-inset-bottom, 0px));
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;

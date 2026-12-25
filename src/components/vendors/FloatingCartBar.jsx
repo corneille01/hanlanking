@@ -9,7 +9,10 @@ export function FloatingCartBar({ count, subtotal, minimum, onView, onContinue }
   const remaining = minimum > 0 ? Math.max(0, minimum - subtotal) : 0;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--filet)] bg-[var(--surface)] px-[var(--s3)] py-[var(--s2)] shadow-[0_-4px_12px_var(--filet)] lg:hidden">
+    <div
+      className="barre-panier fixed inset-x-0 z-30 border-t border-[var(--filet)] bg-[var(--surface)] px-[var(--s3)] py-[var(--s2)] shadow-[0_-4px_12px_var(--filet)] lg:hidden"
+      style={{ bottom: "max(8px, env(safe-area-inset-bottom, 0px))" }}
+    >
       <div className="mx-auto flex max-w-[720px] items-center gap-[var(--s2)]">
         <div className="min-w-0 flex-1">
           <p className="text-[0.75rem] leading-tight text-[var(--gris)]">

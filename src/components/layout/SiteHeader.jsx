@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { Logo } from "@/components/Logo";
+import { BackButton } from "@/components/layout/BackButton";
 import { useCart } from "@/lib/CartContext";
 import { useAuth } from "@/lib/AuthContext";
 import { useFavorites } from "@/lib/FavoritesContext";
@@ -20,17 +21,23 @@ const Badge = ({ value }) =>
     </span>
   ) : null;
 
+// Écrans racines : ils gardent le logo, les autres affichent le retour.
+const ROOT_PATHS = ["/", "/vendeurs", "/compte", "/pro"];
+
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [commander, setCommander] = useState(false);
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const showBack = !ROOT_PATHS.includes(pathname);
   const { count } = useCart();
   const { count: favorites } = useFavorites();
   const { user, isAuthenticated, isLoadingAuth, logout, navigateToLogin } = useAuth();
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-[var(--filet)] bg-[var(--cendre)]">
+      <header className="sticky top-0 z-40 border-b border-[var(--filet)] bg-[var(--cendre)] pt-[env(safe-area-inset-top)]">
         <div className="u-container flex h-[68px] items-center gap-[var(--s3)]">
+          {showBack ? <BackButton /> : null}
           <Link to="/" aria-label="HANLAN BÉNIN GO, retour à l'accueil" className="shrink-0">
             <Logo />
           </Link>

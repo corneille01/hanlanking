@@ -1,6 +1,8 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { BottomTabs } from "@/components/layout/BottomTabs";
+import { NativeChrome } from "@/components/native/NativeChrome";
 import { CartProvider } from "@/lib/CartContext";
 import { FavoritesProvider } from "@/lib/FavoritesContext";
 
@@ -9,6 +11,8 @@ export const Route = createFileRoute("/_site")({
 });
 
 function SiteLayout() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+
   return (
     <CartProvider>
       <FavoritesProvider>
@@ -20,10 +24,12 @@ function SiteLayout() {
             Aller au contenu
           </a>
           <SiteHeader />
-          <main id="contenu" className="flex-1">
+          <main id="contenu" key={pathname} className="site-main page-enter flex-1">
             <Outlet />
           </main>
           <SiteFooter />
+          <BottomTabs />
+          <NativeChrome />
         </div>
       </FavoritesProvider>
     </CartProvider>
