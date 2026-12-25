@@ -51,6 +51,11 @@
         "green"
       ],
       "default": "nouveau"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description (facultatif)",
+      "maxLength": 1000
     }
   },
   "required": [

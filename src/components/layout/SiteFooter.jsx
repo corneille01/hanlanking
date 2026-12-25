@@ -7,6 +7,8 @@ const COLUMNS = [
     links: [
       { to: "/vendeurs", label: "Annuaire des professionnels" },
       { to: "/hanlan", label: "Hanlan : histoire et dictionnaire" },
+      { to: "/a-propos", label: "À propos de la plateforme" },
+      { to: "/contact", label: "Contact" },
       { to: "/accessibilite", label: "Accessibilité" },
     ],
   },

@@ -383,6 +383,11 @@
     "pickup_code": {
       "type": "string",
       "title": "Code de retrait"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description (facultatif)",
+      "maxLength": 1000
     }
   },
   "required": [

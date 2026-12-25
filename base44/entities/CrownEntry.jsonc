@@ -51,6 +51,11 @@
     "expires_at": {
       "type": "string",
       "title": "Expiration \u00e9ventuelle"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description (facultatif)",
+      "maxLength": 1000
     }
   },
   "required": [

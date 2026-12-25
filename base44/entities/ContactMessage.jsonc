@@ -1,0 +1,55 @@
+{
+  "name": "ContactMessage",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "Nom du demandeur"
+    },
+    "email": {
+      "type": "string",
+      "title": "Adresse \u00e9lectronique"
+    },
+    "message": {
+      "type": "string",
+      "title": "Message",
+      "maxLength": 1000
+    },
+    "status": {
+      "type": "string",
+      "title": "Traitement",
+      "enum": [
+        "nouveau",
+        "traite"
+      ],
+      "enumColors": [
+        "yellow",
+        "green"
+      ],
+      "default": "nouveau"
+    }
+  },
+  "required": [
+    "name",
+    "email",
+    "message"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {},
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
