@@ -6,14 +6,33 @@
       "tool_name": "order_status",
       "route_path": "/api/agent/order-status",
       "method": "post",
-      "description": "\u00c9tat r\u00e9el d'une commande. \u00c0 appeler avant toute r\u00e9ponse sur une commande. Entr\u00e9e : {reference: string (HN-XXXXXX), code?: string (code de suivi)}. Le code est obligatoire pour un visiteur non connect\u00e9 ; un client connect\u00e9 peut consulter ses propres commandes sans code. Retourne {reference, statut, statut_cle, reception, professionnel, paiement, total_xof, livraison: {partenaire, etat, tarif_client_xof, recherche_prevue}, livreur, code_retrait, composition, prochaine_etape} ou {error}."
+      "description": "\u00c9tat r\u00e9el d'une commande (statut, paiement, livraison, prochaine \u00e9tape). Entr\u00e9e : {reference, code?}."
     },
     {
       "tool_name": "message_pro",
       "route_path": "/api/agent/order-message",
       "method": "post",
-      "description": "Transmet un message du client au professionnel dans la conversation de sa commande (instructions de livraison, changement d'horaire, personne qui retire). Entr\u00e9e : {reference: string, code?: string, message: string (2 \u00e0 600 caract\u00e8res)}. Retourne {sent: true, reference} ou {error}. Toujours faire confirmer le texte par le client avant l'appel."
+      "description": "Transmet un message du client au professionnel dans la conversation de la commande. Entr\u00e9e : {reference, code?, message}."
     }
   ],
+  "context_files": [],
+  "app_user_connector_configs": [],
+  "selected_skill_names": [],
+  "selected_workspace_skill_ids": [],
+  "model": "automatic",
+  "whatsapp_greeting": null,
+  "telegram_greeting": null,
+  "line_greeting": null,
+  "memory_config": {
+    "enabled": true,
+    "scope": "both",
+    "include_other_conversation_context": false,
+    "instructions": null
+  },
+  "voice_config": {
+    "voice_id": null
+  },
+  "emails_settings": null,
+  "allow_anonymous_access": false,
   "name": "order_assistant"
 }
