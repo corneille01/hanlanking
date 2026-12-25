@@ -231,6 +231,15 @@ const orderSchema = z.object({
 const STOCK_HOLD_MINUTES = 10;
 
 /**
+ * Code de retrait à 6 chiffres, tiré du générateur cryptographique du runtime.
+ * Math.random serait devinable par essais successifs devant le professionnel.
+ */
+function newPickupCode() {
+  const value = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
+  return String(value).padStart(6, "0");
+}
+
+/**
  * Réservation temporaire du stock des articles comptables (accompagnements et
  * boissons). Les portions à montant ne sont pas comptées à l'unité.
  * La vérification définitive reste faite ici, jamais dans le navigateur.
@@ -250,6 +259,18 @@ async function reserveStock(service, menu) {
       throw refuse(`Il ne reste pas assez de ${line.name} en stock.`, 409);
     }
     await service.entities.Product.update(product.id, { reserved_qty: reserved + line.qty });
+
+    // Relecture après écriture : deux commandes simultanées peuvent avoir lu la
+    // même quantité. La seconde voit le dépassement et annule sa réservation.
+    const after = await service.entities.Product.get(product.id).catch(() => null);
+    if (Number(after?.reserved_qty || 0) > stock) {
+      await service.entities.Product.update(product.id, {
+        reserved_qty: Math.max(0, Number(after?.reserved_qty || 0) - line.qty),
+      });
+      await releaseHolds(service, holds);
+      throw refuse(`Il ne reste pas assez de ${line.name} en stock.`, 409);
+    }
+
     holds.push({ product_id: product.id, qty: line.qty });
   }
 
@@ -398,7 +419,7 @@ export const createOrder = createServerFn({ method: "POST" })
       subtotal_xof: menu.subtotal_xof,
       delivery_fee_xof: 0,
       total_xof: menu.subtotal_xof,
-      pickup_code: String(Math.floor(1000 + Math.random() * 9000)),
+      pickup_code: newPickupCode(),
       });
     } catch (error) {
       await releaseHolds(service, holds);
@@ -821,6 +842,7 @@ export const setOrderStatus = createServerFn({ method: "POST" })
 /* --------------------------------------------------------------- signalement */
 
 export const reportVendor = createServerFn({ method: "POST" })
+  .middleware([requireUser])
   .validator(
     z.object({
       vendor_id: z.string().min(1).max(80),
@@ -836,11 +858,13 @@ export const reportVendor = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data, context }) => {
-    const service = context.getBase44().asServiceRole;
-    const vendors = await service.entities.Vendor.filter({ id: data.vendor_id }, { limit: 1 });
+    // Le client visiteur : les règles d'accès de Report s'appliquent, et le
+    // signalement est rattaché à son auteur (created_by_id).
+    const db = context.getBase44();
+    const vendors = await db.entities.Vendor.filter({ id: data.vendor_id }, { limit: 1 });
     const vendor = listOf(vendors)[0];
     if (!vendor) throw refuse("Fiche introuvable.", 404);
-    await service.entities.Report.create({
+    await db.entities.Report.create({
       vendor_id: vendor.id,
       vendor_name: vendor.name,
       category: data.category,
@@ -1401,8 +1425,8 @@ export const redeemCrownReward = createServerFn({ method: "POST" })
       throw refuse(`Il vous manque ${cost - balance} Couronnes pour cette récompense.`, 409);
     }
 
-    const code = `CR-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
-    await service.entities.CrownEntry.create({
+    const code = `CR-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
+    const entry = await service.entities.CrownEntry.create({
       user_id: context.user.id,
       user_email: context.user.email,
       points: -cost,
@@ -1412,7 +1436,20 @@ export const redeemCrownReward = createServerFn({ method: "POST" })
       idempotency_key: data.idempotency_key,
     });
 
-    return { code, reward: reward.name, balance: balance - cost };
+    // Vérification après écriture : deux utilisations simultanées peuvent avoir
+    // lu le même solde. Si le solde recalculé devient négatif, l'écriture est
+    // retirée et la récompense refusée.
+    const after = await service.entities.CrownEntry.aggregate({
+      query: { user_id: context.user.id },
+      sum: ["points"],
+    });
+    const remaining = Number(after?.rows?.[0]?.sum_points || 0);
+    if (remaining < 0) {
+      await service.entities.CrownEntry.delete(entry.id);
+      throw refuse("Votre solde de Couronnes ne suffit pas pour cette récompense.", 409);
+    }
+
+    return { code, reward: reward.name, balance: remaining };
   });
 
 /* -------------------------------------------------- messagerie : pièces jointes */
@@ -1446,7 +1483,22 @@ export const sendOrderAttachment = createServerFn({ method: "POST" })
     });
   });
 
+/**
+ * Modifier ou supprimer un message n'est possible que pour son auteur réel :
+ * le titulaire du compte client, le professionnel de la commande, ou
+ * l'administration. Le seul code de suivi ne suffit pas.
+ */
+function assertMessageAuthor(context, order, role) {
+  if (role === "admin" || role === "pro") return;
+  if (role === "client" && context.user && order.customer_user_id === context.user.id) return;
+  throw refuse(
+    "Connectez-vous avec le compte de la commande pour modifier ou supprimer un message.",
+    403,
+  );
+}
+
 export const editOrderMessage = createServerFn({ method: "POST" })
+  .middleware([requireUser])
   .validator(
     threadSchema.extend({
       message_id: z.string().min(1).max(80),
@@ -1455,6 +1507,7 @@ export const editOrderMessage = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { service, order, role } = await openThread(context, data);
+    assertMessageAuthor(context, order, role);
     const message = await service.entities.Message.get(data.message_id).catch(() => null);
     if (!message || message.order_id !== order.id) throw refuse("Message introuvable.", 404);
     if (message.deleted) throw refuse("Ce message a été supprimé.", 409);
@@ -1472,6 +1525,7 @@ export const editOrderMessage = createServerFn({ method: "POST" })
   });
 
 export const deleteOrderMessage = createServerFn({ method: "POST" })
+  .middleware([requireUser])
   .validator(
     threadSchema.extend({
       message_id: z.string().min(1).max(80),
@@ -1480,6 +1534,7 @@ export const deleteOrderMessage = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { service, order, role } = await openThread(context, data);
+    assertMessageAuthor(context, order, role);
     const message = await service.entities.Message.get(data.message_id).catch(() => null);
     if (!message || message.order_id !== order.id) throw refuse("Message introuvable.", 404);
     const side = role === "pro" ? "pro" : "client";
