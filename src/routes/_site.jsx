@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -12,6 +13,18 @@ export const Route = createFileRoute("/_site")({
 
 function SiteLayout() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const contentRef = useRef(null);
+
+  // La transition est relancée sur place, sans remonter la page : démonter tout
+  // le contenu à chaque navigation forçait React à refaire un rendu synchrone
+  // complet et effaçait l'état des écrans (recherche, filtres).
+  useEffect(() => {
+    const node = contentRef.current;
+    if (!node) return;
+    node.classList.remove("page-enter");
+    void node.offsetWidth;
+    node.classList.add("page-enter");
+  }, [pathname]);
 
   return (
     <CartProvider>
@@ -24,8 +37,10 @@ function SiteLayout() {
             Aller au contenu
           </a>
           <SiteHeader />
-          <main id="contenu" key={pathname} className="site-main page-enter flex-1">
-            <Outlet />
+          <main id="contenu" className="site-main flex-1">
+            <div ref={contentRef} className="page-enter">
+              <Outlet />
+            </div>
           </main>
           <SiteFooter />
           <BottomTabs />
