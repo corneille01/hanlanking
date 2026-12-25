@@ -6,6 +6,7 @@ import { DELIVERY_STATUS } from "@/lib/delivery";
 import { StatusBadge } from "@/components/StatusBadge";
 import { DeliveryFees } from "@/components/order/DeliveryFees";
 import { DeliveryProActions } from "@/components/order/DeliveryProActions";
+import { SingleSelectSheet } from "@/components/forms/SingleSelectSheet";
 
 /**
  * Livraison d'une commande : choix du partenaire, demande de livreur et suivi.
@@ -86,20 +87,20 @@ export function DeliveryPanel({ order, code, role }) {
           <label className="label" htmlFor="partner">
             Partenaire de livraison
           </label>
-          <select
+          <SingleSelectSheet
             id="partner"
-            className="field"
+            label="Partenaire de livraison"
+            placeholder="Choisir…"
             value={slug}
-            onChange={(event) => setSlug(event.target.value)}
-          >
-            <option value="">Choisir…</option>
-            {partners.map((partner) => (
-              <option key={partner.id} value={partner.slug}>
-                {partner.name}
-                {partner.api_ready ? "" : " (sur demande)"}
-              </option>
-            ))}
-          </select>
+            onChange={setSlug}
+            options={[
+              { value: "", label: "Choisir…" },
+              ...partners.map((partner) => ({
+                value: partner.slug,
+                label: `${partner.name}${partner.api_ready ? "" : " (sur demande)"}`,
+              })),
+            ]}
+          />
           <button
             type="button"
             className="btn btn-primary mt-[var(--s2)] w-full"

@@ -166,7 +166,7 @@ export function ProDashboard({ data }) {
                     <div className="mt-[var(--s3)] flex flex-wrap gap-[var(--s2)]">
                       <button
                         type="button"
-                        className="btn btn-outline h-[40px] px-[var(--s3)] text-[0.85rem]"
+                        className="btn btn-outline h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]"
                         onClick={() => setOpenThread(openThread === order.id ? "" : order.id)}
                       >
                         <i className="fa-solid fa-comment-dots" aria-hidden="true" />
@@ -177,7 +177,7 @@ export function ProDashboard({ data }) {
                           to="/commandes/$orderId"
                           params={{ orderId: order.id }}
                           search={{ code: order.access_code }}
-                          className="btn btn-outline h-[40px] px-[var(--s3)] text-[0.85rem]"
+                          className="btn btn-outline h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]"
                         >
                           <i className="fa-solid fa-motorcycle" aria-hidden="true" />
                           Livraison
@@ -186,7 +186,7 @@ export function ProDashboard({ data }) {
                       {following ? (
                         <button
                           type="button"
-                          className="btn btn-primary h-[40px] px-[var(--s3)] text-[0.85rem]"
+                          className="btn btn-primary h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]"
                           disabled={busy === order.id}
                           onClick={() =>
                             run(
@@ -203,7 +203,7 @@ export function ProDashboard({ data }) {
                       {order.status !== "annulee" && order.status !== "remise" ? (
                         <button
                           type="button"
-                          className="btn btn-danger h-[40px] px-[var(--s3)] text-[0.85rem]"
+                          className="btn btn-danger h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]"
                           disabled={busy === `${order.id}-cancel`}
                           onClick={() =>
                             run(

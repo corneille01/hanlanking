@@ -93,14 +93,14 @@ export function LexiconAdmin({ terms }) {
             <div className="flex items-center gap-[var(--s2)]">
               <button
                 type="button"
-                className="btn btn-outline h-[38px] px-[var(--s3)] text-[0.85rem]"
+                className="btn btn-outline h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]"
                 onClick={() => edit(term)}
               >
                 Modifier
               </button>
               <button
                 type="button"
-                className="btn btn-danger h-[38px] px-[var(--s3)] text-[0.85rem]"
+                className="btn btn-danger h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]"
                 disabled={busy}
                 onClick={() => drop(term)}
               >

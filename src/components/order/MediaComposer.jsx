@@ -122,10 +122,10 @@ export function MediaComposer({ onSend, disabled }) {
             <span className="braise" aria-hidden="true" />
             Enregistrement · {seconds} s
           </span>
-          <button type="button" className="btn btn-primary h-[40px] px-[var(--s3)] text-[0.85rem]" onClick={() => stop(false)}>
+          <button type="button" className="btn btn-primary h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]" onClick={() => stop(false)}>
             Envoyer
           </button>
-          <button type="button" className="btn btn-quiet h-[40px] px-[var(--s3)] text-[0.85rem]" onClick={() => stop(true)}>
+          <button type="button" className="btn btn-quiet h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]" onClick={() => stop(true)}>
             Annuler
           </button>
         </>
@@ -133,7 +133,7 @@ export function MediaComposer({ onSend, disabled }) {
         <>
           <button
             type="button"
-            className="btn btn-outline h-[40px] px-[var(--s3)] text-[0.85rem]"
+            className="btn btn-outline h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]"
             onClick={start}
             disabled={disabled || busy || !supported}
             title={supported ? "Enregistrer un message vocal" : "Micro non disponible sur cet appareil"}
@@ -143,7 +143,7 @@ export function MediaComposer({ onSend, disabled }) {
           </button>
           <button
             type="button"
-            className="btn btn-outline h-[40px] px-[var(--s3)] text-[0.85rem]"
+            className="btn btn-outline h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]"
             onClick={() => videoRef.current?.click()}
             disabled={disabled || busy}
           >

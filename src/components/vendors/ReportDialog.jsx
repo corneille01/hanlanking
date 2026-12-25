@@ -10,12 +10,22 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { reportVendor } from "@/lib/server-fns";
+import { SingleSelectSheet } from "@/components/forms/SingleSelectSheet";
+
+const MOTIFS = [
+  { value: "donnee_erronee", label: "Donnée erronée (adresse, horaire, prix)" },
+  { value: "etablissement_ferme", label: "Établissement fermé" },
+  { value: "contenu_inapproprie", label: "Contenu inapproprié" },
+  { value: "usurpation", label: "Usurpation" },
+  { value: "autre", label: "Autre" },
+];
 
 export function ReportDialog({ vendor }) {
   const sendReport = useServerFn(reportVendor);
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const [category, setCategory] = useState("donnee_erronee");
 
   const submit = async (event) => {
     event.preventDefault();
@@ -26,7 +36,7 @@ export function ReportDialog({ vendor }) {
       await sendReport({
         data: {
           vendor_id: vendor.id,
-          category: String(form.get("category")),
+          category,
           message: String(form.get("message")),
           contact: String(form.get("contact") || ""),
         },
@@ -62,13 +72,13 @@ export function ReportDialog({ vendor }) {
             <label className="label" htmlFor="report-category">
               Motif
             </label>
-            <select id="report-category" name="category" className="field" defaultValue="donnee_erronee">
-              <option value="donnee_erronee">Donnée erronée (adresse, horaire, prix)</option>
-              <option value="etablissement_ferme">Établissement fermé</option>
-              <option value="contenu_inapproprie">Contenu inapproprié</option>
-              <option value="usurpation">Usurpation</option>
-              <option value="autre">Autre</option>
-            </select>
+            <SingleSelectSheet
+              id="report-category"
+              label="Motif du signalement"
+              value={category}
+              onChange={setCategory}
+              options={MOTIFS}
+            />
           </div>
           <div>
             <label className="label" htmlFor="report-message">

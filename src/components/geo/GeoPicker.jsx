@@ -6,6 +6,7 @@ import {
   departmentOfCommune,
   DEPARTMENTS,
 } from "@/lib/benin-geo";
+import { SingleSelectSheet } from "@/components/forms/SingleSelectSheet";
 
 /**
  * Sélection guidée du lieu : département → commune → arrondissement, puis
@@ -17,6 +18,7 @@ export function GeoPicker({ initial = {}, quartierSuggestions = [] }) {
     initial.department || departmentOfCommune(initial.commune)?.name || "";
   const [department, setDepartment] = useState(initialDepartment);
   const [commune, setCommune] = useState(initial.commune || "");
+  const [arrondissement, setArrondissement] = useState(initial.arrondissement || "");
 
   const communes = department ? communesOf(department) : [];
   const arrondissements = arrondissementsOf(commune);
@@ -26,64 +28,57 @@ export function GeoPicker({ initial = {}, quartierSuggestions = [] }) {
     <div className="grid gap-[var(--s3)] sm:grid-cols-2">
       <label className="text-[0.85rem]">
         <span className="font-bold">Département</span>
-        <select
+        <SingleSelectSheet
           name="department"
-          className="field mt-[2px]"
+          label="Département"
+          placeholder="Choisir un département"
           value={department}
-          onChange={(event) => {
-            setDepartment(event.target.value);
+          onChange={(next) => {
+            setDepartment(next);
             setCommune("");
           }}
-        >
-          <option value="">Choisir un département</option>
-          {DEPARTMENTS.map((item) => (
-            <option key={item.code} value={item.name}>
-              {item.name}
-            </option>
-          ))}
-        </select>
+          options={[
+            { value: "", label: "Choisir un département" },
+            ...DEPARTMENTS.map((item) => ({ value: item.name, label: item.name })),
+          ]}
+        />
       </label>
 
       <label className="text-[0.85rem]">
         <span className="font-bold">Commune</span>
-        <select
+        <SingleSelectSheet
           name="commune"
-          className="field mt-[2px]"
-          required
+          label="Commune"
+          placeholder="Choisir une commune"
           value={commune}
-          onChange={(event) => {
-            const next = event.target.value;
+          onChange={(next) => {
             setCommune(next);
             const parent = departmentOfCommune(next);
             if (parent) setDepartment(parent.name);
           }}
-        >
-          <option value="">Choisir une commune</option>
-          {(communes.length ? communes : departmentOfCommune(commune)?.communes || []).map(
-            (item) => (
-              <option key={item.code} value={item.name}>
-                {item.name}
-              </option>
+          options={[
+            { value: "", label: "Choisir une commune" },
+            ...(communes.length ? communes : departmentOfCommune(commune)?.communes || []).map(
+              (item) => ({ value: item.name, label: item.name }),
             ),
-          )}
-        </select>
+          ]}
+        />
       </label>
 
       <label className="text-[0.85rem]">
         <span className="font-bold">Arrondissement</span>
         {arrondissements.length ? (
-          <select
+          <SingleSelectSheet
             name="arrondissement"
-            className="field mt-[2px]"
-            defaultValue={initial.arrondissement || ""}
-          >
-            <option value="">Choisir un arrondissement</option>
-            {arrondissements.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </select>
+            label="Arrondissement"
+            placeholder="Choisir un arrondissement"
+            value={arrondissement}
+            onChange={setArrondissement}
+            options={[
+              { value: "", label: "Choisir un arrondissement" },
+              ...arrondissements.map((item) => ({ value: item, label: item })),
+            ]}
+          />
         ) : (
           <input
             name="arrondissement"

@@ -67,7 +67,7 @@ export function AdminDashboard({ data }) {
                 <div className="mt-[var(--s3)] flex flex-wrap gap-[var(--s2)]">
                   <button
                     type="button"
-                    className="btn btn-primary h-[40px] px-[var(--s3)] text-[0.85rem]"
+                    className="btn btn-primary h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]"
                     disabled={busy === vendor.id}
                     onClick={() =>
                       run(
@@ -84,7 +84,7 @@ export function AdminDashboard({ data }) {
                   </button>
                   <button
                     type="button"
-                    className="btn btn-outline h-[40px] px-[var(--s3)] text-[0.85rem]"
+                    className="btn btn-outline h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]"
                     disabled={busy === `${vendor.id}-pub`}
                     onClick={() =>
                       run(
@@ -98,7 +98,7 @@ export function AdminDashboard({ data }) {
                   </button>
                   <button
                     type="button"
-                    className="btn btn-danger h-[40px] px-[var(--s3)] text-[0.85rem]"
+                    className="btn btn-danger h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]"
                     disabled={busy === `${vendor.id}-ref`}
                     onClick={() =>
                       run(
@@ -146,7 +146,7 @@ export function AdminDashboard({ data }) {
                   {report.status !== "traite" ? (
                     <button
                       type="button"
-                      className="btn btn-outline mt-[var(--s3)] h-[40px] px-[var(--s3)] text-[0.85rem]"
+                      className="btn btn-outline mt-[var(--s3)] h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]"
                       disabled={busy === report.id}
                       onClick={() =>
                         run(
@@ -192,7 +192,7 @@ export function AdminDashboard({ data }) {
                   <div className="flex items-center gap-[var(--s2)]">
                     <StatusBadge label={status.label} color={status.color} />
                     <select
-                      className="field h-[40px] w-auto text-[0.85rem]"
+                      className="field h-[var(--cible-min)] w-auto text-[0.875rem]"
                       value={order.status}
                       aria-label={`Statut de la commande ${order.reference}`}
                       onChange={(event) =>
@@ -244,7 +244,7 @@ export function AdminDashboard({ data }) {
                   <StatusBadge label={status.label} color={status.color} />
                   <button
                     type="button"
-                    className="btn btn-quiet h-[40px] px-[var(--s3)] text-[0.85rem]"
+                    className="btn btn-quiet h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]"
                     disabled={busy === `${vendor.id}-toggle`}
                     onClick={() =>
                       run(

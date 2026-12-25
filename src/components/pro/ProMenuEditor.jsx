@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { deleteMenuProduct, saveMenuProduct, setProductAvailability } from "@/lib/server-fns";
 import { DRINK_FAMILIES, PART_LABELS } from "@/lib/menu";
 import { formatXof } from "@/lib/format";
+import { SingleSelectSheet } from "@/components/forms/SingleSelectSheet";
 
 const GROUPS = ["hanlan", "kpete", "kpetessin", "garniture", "accompagnement", "boisson"];
 
@@ -38,6 +39,7 @@ export function ProMenuEditor({ products }) {
   const toggle = useServerFn(setProductAvailability);
   const [busy, setBusy] = useState("");
   const [adding, setAdding] = useState("boisson");
+  const [family, setFamily] = useState(DRINK_FAMILIES[0].key);
 
   const run = async (key, action, message) => {
     setBusy(key);
@@ -163,7 +165,7 @@ export function ProMenuEditor({ products }) {
                         </span>
                         <button
                           type="button"
-                          className="btn btn-quiet h-[38px] px-[var(--s2)] text-[0.8rem]"
+                          className="btn btn-quiet h-[var(--cible-min)] px-[var(--s2)] text-[0.875rem]"
                           disabled={busy === `t-${product.id}`}
                           onClick={() =>
                             run(
@@ -183,7 +185,7 @@ export function ProMenuEditor({ products }) {
                         </button>
                         <button
                           type="button"
-                          className="btn btn-danger h-[38px] px-[var(--s2)] text-[0.8rem]"
+                          className="btn btn-danger h-[var(--cible-min)] px-[var(--s2)] text-[0.875rem]"
                           disabled={busy === `d-${product.id}`}
                           onClick={() => {
                             if (!window.confirm(`Supprimer « ${product.name} » de votre carte ?`)) return;
@@ -213,18 +215,13 @@ export function ProMenuEditor({ products }) {
         <form className="mt-[var(--s2)] grid gap-[var(--s2)] sm:grid-cols-2" onSubmit={addItem}>
           <label className="text-[0.85rem]">
             <span className="font-bold">Partie de la carte</span>
-            <select
+            <SingleSelectSheet
               name="menu_part"
+              label="Partie de la carte"
               value={adding}
-              onChange={(event) => setAdding(event.target.value)}
-              className="field mt-[2px]"
-            >
-              {GROUPS.map((group) => (
-                <option key={group} value={group}>
-                  {PART_LABELS[group]}
-                </option>
-              ))}
-            </select>
+              onChange={setAdding}
+              options={GROUPS.map((group) => ({ value: group, label: PART_LABELS[group] }))}
+            />
           </label>
           <label className="text-[0.85rem]">
             <span className="font-bold">Nom</span>
@@ -237,13 +234,13 @@ export function ProMenuEditor({ products }) {
           {adding === "boisson" ? (
             <label className="text-[0.85rem]">
               <span className="font-bold">Famille de boisson</span>
-              <select name="drink_family" className="field mt-[2px]">
-                {DRINK_FAMILIES.map((family) => (
-                  <option key={family.key} value={family.key}>
-                    {family.label}
-                  </option>
-                ))}
-              </select>
+              <SingleSelectSheet
+                name="drink_family"
+                label="Famille de boisson"
+                value={family}
+                onChange={setFamily}
+                options={DRINK_FAMILIES.map((item) => ({ value: item.key, label: item.label }))}
+              />
             </label>
           ) : null}
           <button type="submit" className="btn btn-primary sm:col-span-2" disabled={busy === "add"}>

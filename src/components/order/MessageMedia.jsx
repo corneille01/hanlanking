@@ -39,7 +39,7 @@ export function MessageMedia({ message }) {
         type="button"
         onClick={open}
         disabled={busy}
-        className="btn btn-outline h-[38px] px-[var(--s3)] text-[0.85rem]"
+        className="btn btn-outline h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]"
       >
         <i
           className={isVideo ? "fa-solid fa-circle-play" : "fa-solid fa-play"}

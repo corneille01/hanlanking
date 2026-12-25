@@ -1,6 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { PART_LABELS } from "@/lib/menu";
 import { VoiceInput } from "@/components/a11y/VoiceInput";
+import { SingleSelectSheet } from "@/components/forms/SingleSelectSheet";
 
 /**
  * Recherche guidée : ville ou localité et quartier d'abord, commune ensuite,
@@ -50,92 +51,86 @@ export function VendorFilters({ communes, cities, quartiers, search, count, onLo
         <label className="label" htmlFor="filtre-ville">
           Ville ou localité
         </label>
-        <select
+        <SingleSelectSheet
           id="filtre-ville"
-          className="field"
+          label="Ville ou localité"
+          placeholder="Toutes les villes"
           value={search.city || ""}
-          onChange={(event) => apply({ city: event.target.value || undefined })}
-        >
-          <option value="">Toutes les villes</option>
-          {cities.map((city) => (
-            <option key={city} value={city}>
-              {city}
-            </option>
-          ))}
-        </select>
+          onChange={(next) => apply({ city: next || undefined })}
+          options={[
+            { value: "", label: "Toutes les villes" },
+            ...cities.map((city) => ({ value: city, label: city })),
+          ]}
+        />
       </div>
 
       <div>
         <label className="label" htmlFor="filtre-quartier">
           Quartier
         </label>
-        <select
+        <SingleSelectSheet
           id="filtre-quartier"
-          className="field"
+          label="Quartier"
+          placeholder="Tous les quartiers"
           value={search.quartier || ""}
-          onChange={(event) => apply({ quartier: event.target.value || undefined })}
-        >
-          <option value="">Tous les quartiers</option>
-          {quartiers.map((quartier) => (
-            <option key={quartier} value={quartier}>
-              {quartier}
-            </option>
-          ))}
-        </select>
+          onChange={(next) => apply({ quartier: next || undefined })}
+          options={[
+            { value: "", label: "Tous les quartiers" },
+            ...quartiers.map((quartier) => ({ value: quartier, label: quartier })),
+          ]}
+        />
       </div>
 
       <div>
         <label className="label" htmlFor="filtre-commune">
           Commune
         </label>
-        <select
+        <SingleSelectSheet
           id="filtre-commune"
-          className="field"
+          label="Commune"
+          placeholder="Toutes les communes"
           value={search.commune || ""}
-          onChange={(event) => apply({ commune: event.target.value || undefined })}
-        >
-          <option value="">Toutes les communes</option>
-          {communes.map((commune) => (
-            <option key={commune} value={commune}>
-              {commune}
-            </option>
-          ))}
-        </select>
+          onChange={(next) => apply({ commune: next || undefined })}
+          options={[
+            { value: "", label: "Toutes les communes" },
+            ...communes.map((commune) => ({ value: commune, label: commune })),
+          ]}
+        />
       </div>
 
       <div>
         <label className="label" htmlFor="filtre-categorie">
           Catégorie de produits
         </label>
-        <select
+        <SingleSelectSheet
           id="filtre-categorie"
-          className="field"
+          label="Catégorie de produits"
+          placeholder="Toutes les catégories"
           value={search.category || ""}
-          onChange={(event) => apply({ category: event.target.value || undefined })}
-        >
-          <option value="">Toutes les catégories</option>
-          {Object.entries(PART_LABELS).map(([key, label]) => (
-            <option key={key} value={key}>
-              {label}
-            </option>
-          ))}
-        </select>
+          onChange={(next) => apply({ category: next || undefined })}
+          options={[
+            { value: "", label: "Toutes les catégories" },
+            ...Object.entries(PART_LABELS).map(([key, label]) => ({ value: key, label })),
+          ]}
+        />
       </div>
 
       <div>
         <label className="label" htmlFor="filtre-mode">
           Mode de réception
         </label>
-        <select
+        <SingleSelectSheet
           id="filtre-mode"
-          className="field"
+          label="Mode de réception"
+          placeholder="Retrait ou livraison"
           value={search.mode || ""}
-          onChange={(event) => apply({ mode: event.target.value || undefined })}
-        >
-          <option value="">Retrait ou livraison</option>
-          <option value="retrait">Retrait sur place</option>
-          <option value="livraison">Livraison</option>
-        </select>
+          onChange={(next) => apply({ mode: next || undefined })}
+          options={[
+            { value: "", label: "Retrait ou livraison" },
+            { value: "retrait", label: "Retrait sur place" },
+            { value: "livraison", label: "Livraison" },
+          ]}
+        />
       </div>
 
       <div className="flex flex-col gap-[var(--s2)] md:col-span-2 lg:col-span-3">

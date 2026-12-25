@@ -9,6 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { getCommanderOptions } from "@/lib/server-fns";
+import { SingleSelectSheet } from "@/components/forms/SingleSelectSheet";
 
 const TOUTES = "";
 
@@ -100,75 +101,74 @@ export function CommanderDialog({ open, onOpenChange }) {
         </DialogHeader>
 
         <div className="mt-[var(--s2)] grid gap-[var(--s3)]">
-          <label className="block">
+          <div>
             <span className="label">Ville</span>
-            <select
-              className="field"
+            <SingleSelectSheet
+              label="Ville"
+              placeholder="Toutes les villes"
               value={commune}
-              onChange={(event) => {
-                setCommune(event.target.value);
+              onChange={(next) => {
+                setCommune(next);
                 setQuartier(TOUTES);
                 setVendorId(TOUTES);
               }}
-            >
-              <option value={TOUTES}>Toutes les villes</option>
-              {communes.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-          </label>
+              options={[
+                { value: TOUTES, label: "Toutes les villes" },
+                ...communes.map((item) => ({ value: item, label: item })),
+              ]}
+            />
+          </div>
 
-          <label className="block">
+          <div>
             <span className="label">Quartier</span>
-            <select
-              className="field"
+            <SingleSelectSheet
+              label="Quartier"
+              placeholder="Tous les quartiers"
               value={quartier}
-              onChange={(event) => {
-                setQuartier(event.target.value);
+              onChange={(next) => {
+                setQuartier(next);
                 setVendorId(TOUTES);
               }}
-            >
-              <option value={TOUTES}>Tous les quartiers</option>
-              {quartiers.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-          </label>
+              options={[
+                { value: TOUTES, label: "Tous les quartiers" },
+                ...quartiers.map((item) => ({ value: item, label: item })),
+              ]}
+            />
+          </div>
 
-          <label className="block">
+          <div>
             <span className="label">Professionnel</span>
-            <select
-              className="field"
+            <SingleSelectSheet
+              label="Professionnel"
+              placeholder={matching.length ? `Tous (${matching.length})` : "Aucun professionnel"}
               value={vendorId}
-              onChange={(event) => setVendorId(event.target.value)}
-            >
-              <option value={TOUTES}>
-                {matching.length ? `Tous (${matching.length})` : "Aucun professionnel"}
-              </option>
-              {matching.map((vendor) => (
-                <option key={vendor.id} value={vendor.id}>
-                  {vendor.name} · {vendor.commune}
-                  {vendor.quartier ? ` (${vendor.quartier})` : ""}
-                </option>
-              ))}
-            </select>
-          </label>
+              onChange={setVendorId}
+              options={[
+                {
+                  value: TOUTES,
+                  label: matching.length ? `Tous (${matching.length})` : "Aucun professionnel",
+                },
+                ...matching.map((vendor) => ({
+                  value: vendor.id,
+                  label: `${vendor.name} · ${vendor.commune}${vendor.quartier ? ` (${vendor.quartier})` : ""}`,
+                })),
+              ]}
+            />
+          </div>
 
-          <label className="block">
+          <div>
             <span className="label">Catégorie</span>
-            <select className="field" value={part} onChange={(event) => setPart(event.target.value)}>
-              <option value={TOUTES}>Toute la carte</option>
-              {categories.map((item) => (
-                <option key={item.key} value={item.key}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
-          </label>
+            <SingleSelectSheet
+              label="Catégorie"
+              placeholder="Toute la carte"
+              value={part}
+              onChange={setPart}
+              options={[
+                { value: TOUTES, label: "Toute la carte" },
+                ...categories.map((item) => ({ value: item.key, label: item.label })),
+              ]}
+            />
+          </div>
         </div>
 
         {error ? <p className="text-[0.9rem] text-[var(--erreur)]">{error}</p> : null}
