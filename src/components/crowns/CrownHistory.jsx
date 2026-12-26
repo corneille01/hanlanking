@@ -5,7 +5,8 @@ export function CrownHistory({ entries }) {
   if (!entries.length) {
     return (
       <p className="mt-[var(--s3)] text-[0.95rem] text-[var(--gris)]">
-        Aucune Couronne pour le moment. Elles apparaîtront après votre première commande livrée.
+        Aucun cochon pour le moment. Ils apparaîtront après votre première commande livrée ou
+        remise.
       </p>
     );
   }

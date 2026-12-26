@@ -16,7 +16,7 @@ export function Hero() {
     <section className="border-b border-[var(--filet)]">
       <div className="u-container grid items-center gap-[var(--s6)] py-[var(--s7)] lg:grid-cols-[1.02fr_1fr] lg:gap-[var(--s7)] lg:py-[var(--s8)]">
         <div>
-          <p className="flex items-center gap-[var(--s2)] text-[0.9rem] font-bold text-[var(--gris)]">
+          <p className="flex items-center justify-center gap-[var(--s2)] text-[0.9rem] font-bold text-[var(--gris)]">
             <span className="inline-block h-[8px] w-[8px] bg-braise" aria-hidden="true" />
             Porto-Novo et communes voisines
           </p>
@@ -28,7 +28,10 @@ export function Hero() {
             accompagnements, puis choisissez le retrait sur place ou la livraison.
           </p>
 
-          <form onSubmit={search} className="mt-[var(--s5)] flex flex-col gap-[var(--s2)] sm:flex-row">
+          <form
+            onSubmit={search}
+            className="mt-[var(--s5)] flex flex-col gap-[var(--s2)] sm:flex-row sm:justify-center"
+          >
             <div className="relative flex-1">
               <i
                 className="fa-solid fa-magnifying-glass absolute left-[var(--s4)] top-1/2 -translate-y-1/2 text-[var(--gris)]"
@@ -48,7 +51,7 @@ export function Hero() {
             </button>
           </form>
 
-          <ul className="mt-[var(--s4)] flex flex-wrap gap-x-[var(--s5)] gap-y-[var(--s2)] text-[0.9rem] text-[var(--gris)]">
+          <ul className="mt-[var(--s4)] flex flex-wrap justify-center gap-x-[var(--s5)] gap-y-[var(--s2)] text-[0.9rem] text-[var(--gris)]">
             <li className="flex items-center gap-[var(--s2)]">
               <i className="fa-solid fa-store text-[var(--kpete)]" aria-hidden="true" />
               Retrait avec code unique
@@ -74,7 +77,7 @@ export function Hero() {
           </div>
         </div>
       </div>
-      <div className="u-container pb-[var(--s5)]">
+      <div className="u-container pb-[var(--s5)] text-center">
         <Link
           to="/vendeurs"
           className="inline-flex items-center gap-[var(--s2)] text-[0.95rem] font-bold text-[var(--lagune)] underline underline-offset-4"

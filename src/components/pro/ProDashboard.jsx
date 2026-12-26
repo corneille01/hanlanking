@@ -10,6 +10,7 @@ import { OrderThread } from "@/components/order/OrderThread";
 import { ProMenuEditor } from "@/components/pro/ProMenuEditor";
 import { ProProfilePanel } from "@/components/pro/ProProfilePanel";
 import { ProStats } from "@/components/pro/ProStats";
+import { ProCrowns } from "@/components/pro/ProCrowns";
 
 export function ProDashboard({ data }) {
   const { vendor, products, orders } = data;
@@ -59,6 +60,7 @@ export function ProDashboard({ data }) {
     { key: "commandes", label: "Commandes", icon: "fa-receipt" },
     { key: "carte", label: "Ma carte", icon: "fa-utensils" },
     { key: "fiche", label: "Ma fiche", icon: "fa-store" },
+    { key: "cochons", label: "Cochons couronnés", icon: "fa-crown" },
   ];
 
   return (
@@ -270,6 +272,21 @@ export function ProDashboard({ data }) {
           </p>
           <div className="mt-[var(--s4)]">
             <ProMenuEditor products={products} />
+          </div>
+        </section>
+      ) : null}
+
+      {tab === "cochons" ? (
+        <section aria-labelledby="cochons-pro-titre">
+          <h2 id="cochons-pro-titre" className="font-titre text-[1.3rem]">
+            Les Cochons Couronnés
+          </h2>
+          <p className="aide justifie mt-[var(--s2)]">
+            Vous choisissez les produits de votre carte offerts en récompense et les quantités
+            réservées. La plateforme fixe le coût en cochons.
+          </p>
+          <div className="mt-[var(--s4)]">
+            <ProCrowns />
           </div>
         </section>
       ) : null}

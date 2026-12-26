@@ -1,0 +1,117 @@
+{
+  "name": "CrownClaim",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "title": "Compte client"
+    },
+    "user_email": {
+      "type": "string",
+      "title": "Courriel du compte"
+    },
+    "offer_id": {
+      "type": "string",
+      "title": "R\u00e9compense choisie"
+    },
+    "vendor_id": {
+      "type": "string",
+      "title": "Professionnel"
+    },
+    "vendor_name": {
+      "type": "string",
+      "title": "Nom du professionnel"
+    },
+    "product_name": {
+      "type": "string",
+      "title": "Produit offert"
+    },
+    "category": {
+      "type": "string",
+      "title": "Cat\u00e9gorie",
+      "enum": [
+        "boisson",
+        "akassa",
+        "piron"
+      ],
+      "enumColors": [
+        "blue",
+        "yellow",
+        "green"
+      ]
+    },
+    "cost_points": {
+      "type": "number",
+      "title": "Cochons d\u00e9bit\u00e9s",
+      "default": 0
+    },
+    "code": {
+      "type": "string",
+      "title": "Code de retrait"
+    },
+    "status": {
+      "type": "string",
+      "title": "\u00c9tat",
+      "enum": [
+        "a_recuperer",
+        "remise",
+        "annulee"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red"
+      ],
+      "default": "a_recuperer"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "title": "Cl\u00e9 anti-doublon"
+    },
+    "redeemed_at": {
+      "type": "string",
+      "title": "Remise le"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description (facultatif)",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "user_id",
+    "offer_id",
+    "vendor_id",
+    "code",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

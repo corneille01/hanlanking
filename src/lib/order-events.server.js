@@ -1,5 +1,5 @@
 import { courierSearchMoment } from "@/lib/delivery";
-import { crownsForOrder } from "@/lib/crowns";
+import { CROWN_CAP, crownsForOrder } from "@/lib/crowns";
 import { notify } from "@/lib/notify.server";
 
 const orderLink = (order) => `/commandes/${order.id}?code=${order.access_code || ""}`;
@@ -17,29 +17,38 @@ async function grantCrowns(service, order) {
   const items = Array.isArray(existing) ? existing : (existing?.items ?? []);
   if (items.length) return 0;
 
+  // Plafond du portefeuille : au-delà, la commande ne crédite plus rien.
+  const aggregate = await service.entities.CrownEntry.aggregate({
+    query: { user_id: order.customer_user_id },
+    sum: ["points"],
+  });
+  const balance = Number(aggregate?.rows?.[0]?.sum_points || 0);
+  const granted = Math.min(points, Math.max(0, CROWN_CAP - balance));
+  if (granted <= 0) return 0;
+
   await service.entities.CrownEntry.create({
     user_id: order.customer_user_id,
     user_email: order.customer_email || "",
-    points,
+    points: granted,
     kind: "acquisition",
     reason: `Commande ${order.reference}`,
     order_id: order.id,
     idempotency_key: key,
   });
 
-  await service.entities.Order.update(order.id, { crowns_earned: points });
+  await service.entities.Order.update(order.id, { crowns_earned: granted });
 
   await notify(service, {
     user_id: order.customer_user_id,
     user_email: order.customer_email,
     kind: "recompense",
-    title: `+${points} Couronnes`,
-    body: `Merci pour la commande ${order.reference}. Vos Couronnes sont créditées.`,
+    title: `+${granted} cochon${granted > 1 ? "s" : ""}`,
+    body: `Merci pour la commande ${order.reference}. Vos cochons couronnés sont crédités.`,
     action_url: "/couronnes",
     dedupe_key: `crowns-${order.id}`,
   });
 
-  return points;
+  return granted;
 }
 
 /** Effets de bord d'un changement de statut de commande, tous idempotents. */

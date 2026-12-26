@@ -48,7 +48,7 @@ export function ReceptionChoice() {
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                 />
               </div>
-              <div className="flex flex-1 flex-col p-[var(--s5)]">
+              <div className="flex flex-1 flex-col items-center p-[var(--s5)] text-center">
                 <h3 className="font-titre text-[1.3rem]">{choice.title}</h3>
                 <p className="mt-[var(--s2)] text-[0.98rem] text-[var(--gris)]">{choice.text}</p>
                 <span className="mt-[var(--s4)] inline-flex items-center gap-[var(--s2)] font-bold text-[var(--kpete)]">

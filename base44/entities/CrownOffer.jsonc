@@ -1,0 +1,98 @@
+{
+  "name": "CrownOffer",
+  "type": "object",
+  "properties": {
+    "vendor_id": {
+      "type": "string",
+      "title": "Professionnel"
+    },
+    "vendor_name": {
+      "type": "string",
+      "title": "Nom du professionnel"
+    },
+    "vendor_slug": {
+      "type": "string",
+      "title": "Identifiant du professionnel"
+    },
+    "product_id": {
+      "type": "string",
+      "title": "Produit offert (catalogue du professionnel)"
+    },
+    "product_name": {
+      "type": "string",
+      "title": "Nom du produit offert"
+    },
+    "category": {
+      "type": "string",
+      "title": "Cat\u00e9gorie de r\u00e9compense",
+      "enum": [
+        "boisson",
+        "akassa",
+        "piron"
+      ],
+      "enumColors": [
+        "blue",
+        "yellow",
+        "green"
+      ]
+    },
+    "cost_points": {
+      "type": "number",
+      "title": "Co\u00fbt en cochons (fix\u00e9 par la plateforme)",
+      "default": 0
+    },
+    "quantity_total": {
+      "type": "number",
+      "title": "Quantit\u00e9 r\u00e9serv\u00e9e au programme",
+      "default": 0
+    },
+    "quantity_claimed": {
+      "type": "number",
+      "title": "Quantit\u00e9 d\u00e9j\u00e0 \u00e9chang\u00e9e",
+      "default": 0
+    },
+    "image_url": {
+      "type": "string",
+      "title": "Photo du produit"
+    },
+    "image_alt": {
+      "type": "string",
+      "title": "Description de la photo"
+    },
+    "is_active": {
+      "type": "boolean",
+      "title": "Proposition ouverte",
+      "default": true
+    },
+    "position": {
+      "type": "number",
+      "title": "Ordre d'affichage",
+      "default": 0
+    }
+  },
+  "required": [
+    "vendor_id",
+    "product_id",
+    "category",
+    "cost_points",
+    "quantity_total"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

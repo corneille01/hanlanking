@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { BottomTabs } from "@/components/layout/BottomTabs";
 import { NativeChrome } from "@/components/native/NativeChrome";
+import { HomeReturn } from "@/components/layout/HomeReturn";
 import { CartProvider } from "@/lib/CartContext";
 import { FavoritesProvider } from "@/lib/FavoritesContext";
 
@@ -41,6 +42,7 @@ function SiteLayout() {
             <div ref={contentRef} className="page-enter">
               <Outlet />
             </div>
+            <HomeReturn />
           </main>
           <SiteFooter />
           <BottomTabs />
