@@ -9,7 +9,7 @@ export function Manifesto() {
             Une spécialité fortement associée à Porto-Novo, partagée bien au-delà.
           </h2>
           <p className="mesure mt-[var(--s4)] text-[var(--gris)]">
-            Le hanlan désigne le porc grillé et les métiers qui l'accompagnent : la braise, la
+            HANLAN désigne le porc grillé et les métiers qui l'accompagnent : la braise, la
             découpe, les accompagnements comme l'akassa et le piron, les sauces dont le kpètè,
             dont chaque vendeur déclare sa composition.
           </p>
