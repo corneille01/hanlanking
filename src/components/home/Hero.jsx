@@ -23,7 +23,7 @@ export function Hero() {
   <span style={{ color: "#6B3F25", fontWeight: 800 }}>
     HANLAN, FLÈ GUY
   </span>
-  {" "} : LE PORC GRILLÉ QUI RASSEMBLE !
+  {" "}  LE PORC GRILLÉ QUI RASSEMBLE !
 </h1>
 
 <p className="mesure mt-[var(--s4)] text-[1.05rem] text-[var(--gris)]">
