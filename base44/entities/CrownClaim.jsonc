@@ -74,6 +74,10 @@
       ],
       "default": "a_recuperer"
     },
+    "expires_at": {
+      "type": "string",
+      "title": "Validit\u00e9 du code"
+    },
     "idempotency_key": {
       "type": "string",
       "title": "Cl\u00e9 anti-doublon"

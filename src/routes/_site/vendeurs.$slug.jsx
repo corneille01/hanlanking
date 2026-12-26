@@ -16,6 +16,7 @@ import { MenuComposer } from "@/components/vendors/MenuComposer";
 import { ReportDialog } from "@/components/vendors/ReportDialog";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { ShareButton } from "@/components/ShareButton";
+import { CrownBadge } from "@/components/CrownBadge";
 
 const VendorMap = lazy(() => import("@/components/vendors/VendorMap"));
 
@@ -118,6 +119,11 @@ function VendorPage() {
             <div className="mt-[var(--s2)]">
               <Stars value={reviews.avg} count={reviews.count} />
             </div>
+            {vendor.crown_earn ? (
+              <div className="mt-[var(--s3)]">
+                <CrownBadge rewards={vendor.crown_rewards_available} />
+              </div>
+            ) : null}
             <div className="mt-[var(--s3)] flex flex-wrap items-center gap-[var(--s2)]">
               <FavoriteButton vendorId={vendor.id} name={vendor.name} />
               <ShareButton

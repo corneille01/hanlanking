@@ -19,7 +19,8 @@ async function grantCrowns(service, order) {
   const vendor = await service.entities.Vendor.get(order.vendor_id).catch(() => null);
   if (!vendor || vendor.crown_earn !== true) return 0;
 
-  const points = crownsForOrder(eligibleAmountXof(order));
+  const eligible = eligibleAmountXof(order);
+  const points = crownsForOrder(eligible);
   if (points <= 0) return 0;
 
   const settings = await loadSettings(service);
@@ -46,7 +47,7 @@ async function grantCrowns(service, order) {
     user_email: order.customer_email || "",
     points: granted,
     kind: "acquisition",
-    reason: `Commande ${order.reference}`,
+    reason: `Commande ${order.reference} — ${order.vendor_name} · ${new Intl.NumberFormat("fr-FR").format(eligible)} FCFA`,
     order_id: order.id,
     expires_at: addMonths(new Date(), settings.validity_months),
     idempotency_key: key,

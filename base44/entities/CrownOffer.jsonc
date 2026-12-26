@@ -22,6 +22,11 @@
       "type": "string",
       "title": "Nom du produit offert"
     },
+    "product_description": {
+      "type": "string",
+      "title": "Description du produit",
+      "maxLength": 400
+    },
     "category": {
       "type": "string",
       "title": "Cat\u00e9gorie de r\u00e9compense",
@@ -63,6 +68,37 @@
       "type": "boolean",
       "title": "Proposition ouverte",
       "default": true
+    },
+    "funding_model": {
+      "type": "string",
+      "title": "Financement de la r\u00e9compense",
+      "enum": [
+        "professionnel",
+        "hanlan",
+        "partage",
+        "sponsor"
+      ],
+      "enumColors": [
+        "green",
+        "blue",
+        "yellow",
+        "purple"
+      ],
+      "default": "professionnel"
+    },
+    "funding_share_percent": {
+      "type": "number",
+      "title": "Part HANLAN en financement partag\u00e9 (%)",
+      "default": 0
+    },
+    "sponsor_name": {
+      "type": "string",
+      "title": "Sponsor"
+    },
+    "unit_cost_xof": {
+      "type": "number",
+      "title": "Co\u00fbt estim\u00e9 d'une unit\u00e9 (FCFA, interne)",
+      "default": 0
     },
     "position": {
       "type": "number",

@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Image } from "@/components/ui/image";
 import { CROWN_ART } from "@/lib/crown-assets";
 import { CROWN_CATEGORIES, formatCochons } from "@/lib/crowns";
+import { formatXof } from "@/lib/format";
 import {
   deleteVendorCrownOffer,
   getVendorCrownSpace,
@@ -161,6 +162,36 @@ export function ProCrowns() {
             {error}
           </p>
         ) : null}
+      </section>
+
+      <section className="card p-[var(--s4)] text-start">
+        <h3 className="font-titre text-[1rem] text-center">Mes chiffres</h3>
+        <dl className="mt-[var(--s2)] grid gap-[var(--s2)] text-[0.9rem] sm:grid-cols-2">
+          <div>
+            <dt className="text-[var(--gris)]">Commandes ayant généré des points</dt>
+            <dd className="font-bold">{data.stats.orders_with_points}</dd>
+          </div>
+          <div>
+            <dt className="text-[var(--gris)]">Achats éligibles</dt>
+            <dd className="font-bold">{formatXof(data.stats.eligible_xof)}</dd>
+          </div>
+          <div>
+            <dt className="text-[var(--gris)]">Cochons générés par mes ventes</dt>
+            <dd className="font-bold">{formatCochons(data.stats.points_generated)}</dd>
+          </div>
+          <div>
+            <dt className="text-[var(--gris)]">Récompenses remises</dt>
+            <dd className="font-bold">{data.stats.units_distributed}</dd>
+          </div>
+          <div>
+            <dt className="text-[var(--gris)]">Réclamations en cours</dt>
+            <dd className="font-bold">{data.stats.pending_claims}</dd>
+          </div>
+          <div>
+            <dt className="text-[var(--gris)]">Offres en ligne</dt>
+            <dd className="font-bold">{offers.filter((offer) => offer.is_active).length}</dd>
+          </div>
+        </dl>
       </section>
 
       {vendor.crown_redeem ? (

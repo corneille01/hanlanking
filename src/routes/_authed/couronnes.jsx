@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_authed/couronnes")({
   loader: () => getCrownProgram(),
   head: () => ({
     meta: [
-      { title: "Les Cochons Couronnés — HANLAN BÉNIN" },
+      { title: "Mes Cochons Couronnés — HANLAN BÉNIN" },
       {
         name: "description",
         content:
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/_authed/couronnes")({
 });
 
 function CrownsPage() {
-  const { balance, claims, entries, offers, costs, expiring, rules, next_expiry } =
+  const { balance, claims, entries, expired, offers, costs, expiring, rules, next_expiry } =
     Route.useLoaderData();
 
   const soonest = expiring?.length
@@ -46,7 +46,7 @@ function CrownsPage() {
       />
 
       <h1 className="equilibre mt-[var(--s2)] font-titre text-[clamp(1.7rem,4vw,2.3rem)]">
-        Les Cochons Couronnés
+        Mes Cochons Couronnés
       </h1>
       <p className="justifie mesure mx-auto mt-[var(--s2)] text-[var(--gris)]">
         Le programme de fidélité collectif du hanlan, porté par Le Cochon Couronné. {rules.per_xof}{" "}
@@ -100,7 +100,7 @@ function CrownsPage() {
           />
           Historique
         </h2>
-        <CrownHistory entries={entries} />
+        <CrownHistory entries={entries} expired={expired || []} />
       </section>
 
       <div className="mt-[var(--s6)] flex flex-wrap justify-center gap-[var(--s2)]">

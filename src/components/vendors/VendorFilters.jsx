@@ -169,6 +169,15 @@ export function VendorFilters({ communes, cities, quartiers, search, count, onLo
             />
             Fait gagner des cochons
           </label>
+          <label className="flex min-h-[var(--cible-min)] items-center gap-[var(--s2)] text-[0.9rem]">
+            <input
+              type="checkbox"
+              className="h-[20px] w-[20px]"
+              checked={Boolean(search.crown_rewards)}
+              onChange={(event) => apply({ crown_rewards: event.target.checked || undefined })}
+            />
+            Accepte les récompenses
+          </label>
         </div>
         {geoMessage ? <p className="aide">{geoMessage}</p> : null}
       </div>

@@ -279,7 +279,7 @@ export function ProDashboard({ data }) {
       {tab === "cochons" ? (
         <section aria-labelledby="cochons-pro-titre">
           <h2 id="cochons-pro-titre" className="font-titre text-[1.3rem]">
-            Les Cochons Couronnés
+            Mes Cochons Couronnés
           </h2>
           <p className="aide justifie mt-[var(--s2)]">
             Vous choisissez les produits de votre carte offerts en récompense et les quantités

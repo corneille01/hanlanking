@@ -102,6 +102,17 @@ export const productCrownCategory = (product) => {
   return null;
 };
 
+/** Validité d'un code de retrait, à compter de la réclamation. */
+export const CLAIM_VALIDITY_DAYS = 30;
+
+export const claimExpiry = () =>
+  new Date(Date.now() + CLAIM_VALIDITY_DAYS * 24 * 60 * 60 * 1000).toISOString();
+
+export const claimIsExpired = (claim) =>
+  claim?.status === "a_recuperer" &&
+  Boolean(claim.expires_at) &&
+  new Date(claim.expires_at).getTime() < Date.now();
+
 /** Code de retrait à 6 chiffres, tiré du générateur cryptographique. */
 export const newClaimCode = () => {
   const value = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;

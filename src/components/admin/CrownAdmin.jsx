@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { getCrownAdmin, saveCrownSettings } from "@/lib/server-fns-crown-admin";
 import { CROWN_KIND, formatCochons } from "@/lib/crowns";
+import { CrownFunding } from "@/components/admin/CrownFunding";
 
 const dateOf = (value) =>
   value
@@ -176,6 +177,10 @@ export function CrownAdmin() {
             <p className="mt-[var(--s2)] text-[0.9rem] text-[var(--gris)]">Aucun point expiré.</p>
           )}
         </div>
+      </div>
+
+      <div className="mt-[var(--s5)]">
+        <CrownFunding offers={data.offers || []} onSaved={refresh} />
       </div>
 
       <div className="mt-[var(--s5)] text-start">

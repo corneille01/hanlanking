@@ -62,8 +62,9 @@ export function CrownRewards({ offers, balance, costs, expired }) {
         Choisissez vos récompenses
       </h2>
       <p className="justifie mesure mx-auto mt-[var(--s2)] text-[0.9rem] text-[var(--gris)]">
-        Trois récompenses seulement. Vous choisissez librement selon votre solde, sans ordre de
-        progression, et vous pouvez combiner plusieurs récompenses dans une même réclamation.
+        Trois récompenses seulement, proposées par les professionnels eux-mêmes. Vous choisissez
+        librement selon votre solde et pouvez combiner plusieurs récompenses dans une même
+        réclamation.
       </p>
 
       <Image
@@ -88,35 +89,58 @@ export function CrownRewards({ offers, balance, costs, expired }) {
                   const remaining =
                     Number(offer.quantity_total || 0) - Number(offer.quantity_claimed || 0);
                   return (
-                    <li
-                      key={offer.id}
-                      className="card flex flex-wrap items-center justify-between gap-[var(--s2)] p-[var(--s3)]"
-                    >
-                      <div className="min-w-0">
-                        <p className="font-bold">{offer.product_name}</p>
-                        <p className="text-[0.82rem] text-[var(--gris)]">
-                          {offer.vendor_name} · {remaining} disponible{remaining > 1 ? "s" : ""}
-                        </p>
+                    <li key={offer.id} className="card p-[var(--s3)]">
+                      <div className="flex gap-[var(--s3)]">
+                        <div className="h-[64px] w-[64px] shrink-0 overflow-hidden border border-[var(--filet)] bg-[var(--cendre-2)]">
+                          {offer.image_url ? (
+                            <Image
+                              src={offer.image_url}
+                              alt={offer.image_alt || offer.product_name}
+                              fittingType="fill"
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <span className="flex h-full w-full items-center justify-center text-[1.4rem] text-[var(--kpete)]">
+                              <i className={`fa-solid ${category.icon}`} aria-hidden="true" />
+                            </span>
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="font-bold">{offer.product_name}</p>
+                          {offer.product_description ? (
+                            <p className="text-[0.82rem] text-[var(--gris)]">
+                              {offer.product_description}
+                            </p>
+                          ) : null}
+                          <p className="text-[0.82rem] text-[var(--gris)]">{offer.vendor_name}</p>
+                          <p className="text-[0.85rem] font-bold">
+                            {formatCochons(costOf(offer))} cochons · {remaining} disponible
+                            {remaining > 1 ? "s" : ""}
+                          </p>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-[var(--s2)]">
+
+                      <div className="mt-[var(--s2)] flex items-center justify-center gap-[var(--s2)]">
+                        {quantity > 0 ? (
+                          <>
+                            <button
+                              type="button"
+                              className="btn btn-outline h-[var(--cible-min)] w-[var(--cible-min)] px-0"
+                              onClick={() => step(offer, -1)}
+                              aria-label={`Retirer un ${offer.product_name}`}
+                            >
+                              <i className="fa-solid fa-minus" aria-hidden="true" />
+                            </button>
+                            <span className="min-w-[24px] text-center font-bold">{quantity}</span>
+                          </>
+                        ) : null}
                         <button
                           type="button"
-                          className="btn btn-outline h-[var(--cible-min)] w-[var(--cible-min)] px-0"
-                          onClick={() => step(offer, -1)}
-                          disabled={quantity === 0}
-                          aria-label={`Retirer un ${offer.product_name}`}
-                        >
-                          <i className="fa-solid fa-minus" aria-hidden="true" />
-                        </button>
-                        <span className="min-w-[24px] text-center font-bold">{quantity}</span>
-                        <button
-                          type="button"
-                          className="btn btn-outline h-[var(--cible-min)] w-[var(--cible-min)] px-0"
+                          className="btn btn-primary text-[0.9rem]"
                           onClick={() => step(offer, 1)}
-                          disabled={quantity >= remaining || quantity >= 10}
-                          aria-label={`Ajouter un ${offer.product_name}`}
+                          disabled={quantity >= remaining || quantity >= 10 || expired}
                         >
-                          <i className="fa-solid fa-plus" aria-hidden="true" />
+                          Réclamer
                         </button>
                       </div>
                     </li>
@@ -152,7 +176,7 @@ export function CrownRewards({ offers, balance, costs, expired }) {
           onClick={submit}
           disabled={busy || !lines.length || expired}
         >
-          {expired ? "Cochons expirés" : busy ? "Réclamation…" : "Réclamer mes récompenses"}
+          {expired ? "Cochons expirés" : busy ? "Réclamation…" : "Confirmer ma réclamation"}
         </button>
       </div>
 

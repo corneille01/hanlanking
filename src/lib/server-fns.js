@@ -78,6 +78,7 @@ export const listVendors = createServerFn({ method: "GET" })
       accessible: z.boolean().optional(),
       open: z.boolean().optional(),
       crowns: z.boolean().optional(),
+      crown_rewards: z.boolean().optional(),
     }),
   )
   .handler(async ({ data, context }) => {
@@ -94,14 +95,32 @@ export const listVendors = createServerFn({ method: "GET" })
     const q = normalize(data.q);
     if (q) query.search_text = { $regex: q };
 
+    // Récompenses réellement disponibles : offre active et quota restant.
+    const offersPage = await db.entities.CrownOffer.filter({ is_active: true }, { limit: 300 });
+    const rewardVendors = new Set(
+      listOf(offersPage)
+        .filter(
+          (offer) => Number(offer.quantity_claimed || 0) < Number(offer.quantity_total || 0),
+        )
+        .map((offer) => offer.vendor_id),
+    );
+
+    let allowed = null;
     if (data.category) {
       const products = await db.entities.Product.filter(
         { menu_part: data.category },
         { limit: 300 },
       );
-      const vendorIds = [...new Set(listOf(products).map((product) => product.vendor_id))];
-      if (!vendorIds.length) return { vendors: [], communes: [], cities: [], quartiers: [] };
-      query.id = { $in: vendorIds };
+      allowed = [...new Set(listOf(products).map((product) => product.vendor_id))];
+    }
+    if (data.crown_rewards) {
+      allowed = allowed
+        ? allowed.filter((id) => rewardVendors.has(id))
+        : [...rewardVendors];
+    }
+    if (allowed) {
+      if (!allowed.length) return { vendors: [], communes: [], cities: [], quartiers: [] };
+      query.id = { $in: allowed };
     }
 
     const [page, facets] = await Promise.all([
@@ -110,7 +129,10 @@ export const listVendors = createServerFn({ method: "GET" })
     ]);
 
     return {
-      vendors: listOf(page).map(publicVendor),
+      vendors: listOf(page).map((vendor) => ({
+        ...publicVendor(vendor),
+        crown_rewards_available: rewardVendors.has(vendor.id),
+      })),
       ...facets,
     };
   });
@@ -119,10 +141,24 @@ export const listVendorsByIds = createServerFn({ method: "POST" })
   .validator(z.object({ ids: z.array(z.string().min(1).max(80)).max(60) }))
   .handler(async ({ data, context }) => {
     if (!data.ids.length) return { vendors: [] };
-    const page = await context
-      .getBase44()
-      .entities.Vendor.filter({ id: { $in: data.ids }, status: "publie" }, { limit: 60 });
-    return { vendors: listOf(page).map(publicVendor) };
+    const db = context.getBase44();
+    const [page, offersPage] = await Promise.all([
+      db.entities.Vendor.filter({ id: { $in: data.ids }, status: "publie" }, { limit: 60 }),
+      db.entities.CrownOffer.filter({ is_active: true }, { limit: 300 }),
+    ]);
+    const rewardVendors = new Set(
+      listOf(offersPage)
+        .filter(
+          (offer) => Number(offer.quantity_claimed || 0) < Number(offer.quantity_total || 0),
+        )
+        .map((offer) => offer.vendor_id),
+    );
+    return {
+      vendors: listOf(page).map((vendor) => ({
+        ...publicVendor(vendor),
+        crown_rewards_available: rewardVendors.has(vendor.id),
+      })),
+    };
   });
 
 export const getVendor = createServerFn({ method: "GET" })
@@ -135,11 +171,24 @@ export const getVendor = createServerFn({ method: "GET" })
     );
     const vendor = listOf(vendors)[0];
     if (!vendor) return null;
-    const [products, lexicon] = await Promise.all([
+    const [products, lexicon, offersPage] = await Promise.all([
       db.entities.Product.filter({ vendor_id: vendor.id }, { sort: "position", limit: 120 }),
       db.entities.Lexicon.list({ sort: "position", limit: 60 }),
+      db.entities.CrownOffer.filter(
+        { vendor_id: vendor.id, is_active: true },
+        { limit: 60 },
+      ),
     ]);
-    return { vendor: publicVendor(vendor), products: listOf(products), lexicon: listOf(lexicon) };
+
+    const rewardsAvailable = listOf(offersPage).some(
+      (offer) => Number(offer.quantity_claimed || 0) < Number(offer.quantity_total || 0),
+    );
+
+    return {
+      vendor: { ...publicVendor(vendor), crown_rewards_available: rewardsAvailable },
+      products: listOf(products),
+      lexicon: listOf(lexicon),
+    };
   });
 
 export const listLexicon = createServerFn({ method: "GET" }).handler(async ({ context }) => {

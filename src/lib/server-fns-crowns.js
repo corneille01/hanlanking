@@ -1,8 +1,20 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
-import { newClaimCode, productCrownCategory, roundPoints } from "@/lib/crowns";
-import { allocateLots, availablePoints, buildLots, lotsExpiringWithin } from "@/lib/crown-lots";
+import {
+  claimExpiry,
+  claimIsExpired,
+  newClaimCode,
+  productCrownCategory,
+  roundPoints,
+} from "@/lib/crowns";
+import {
+  addMonths,
+  allocateLots,
+  availablePoints,
+  buildLots,
+  lotsExpiringWithin,
+} from "@/lib/crown-lots";
 import {
   balanceOf,
   costsOf,
@@ -70,6 +82,8 @@ export const getCrownProgram = createServerFn({ method: "GET" })
       .filter((lot) => !lot.expired && lot.remaining > 0)
       .sort((a, b) => new Date(a.expires_at) - new Date(b.expires_at));
 
+    const expiredLots = lots.filter((lot) => lot.expired && lot.remaining > 0);
+
     // Seuls les professionnels qui acceptent encore les récompenses sont visibles.
     const vendorIds = [...new Set(offers.map((offer) => offer.vendor_id))];
     const redeemers = new Set(
@@ -94,6 +108,11 @@ export const getCrownProgram = createServerFn({ method: "GET" })
         remaining: lot.remaining,
         expires_at: lot.expires_at,
         days_left: lot.days_left,
+      })),
+      expired: expiredLots.map((lot) => ({
+        id: lot.id,
+        remaining: lot.remaining,
+        expires_at: lot.expires_at,
       })),
       rules: {
         per_xof: settings.per_xof,
@@ -261,6 +280,7 @@ export const claimCrownRewards = createServerFn({ method: "POST" })
           total_points: line.total,
           code: newClaimCode(),
           status: "a_recuperer",
+          expires_at: claimExpiry(),
           idempotency_key: data.idempotency_key,
         }),
       );
@@ -331,6 +351,19 @@ export const getVendorCrownSpace = createServerFn({ method: "GET" })
       ),
     ]);
 
+    const [ordersAggregate, distributedAggregate] = await Promise.all([
+      service.entities.Order.aggregate({
+        query: { vendor_id: vendor.id, crowns_earned: { $gt: 0 } },
+        sum: ["subtotal_xof", "crowns_earned"],
+      }),
+      service.entities.CrownClaim.aggregate({
+        query: { vendor_id: vendor.id, status: "remise" },
+        sum: ["quantity", "total_points"],
+      }),
+    ]);
+    const orders = ordersAggregate?.rows?.[0] || {};
+    const distributed = distributedAggregate?.rows?.[0] || {};
+
     // Les listes déroulantes viennent du catalogue réel du professionnel.
     const categories = { boisson: [], akassa: [], piron: [] };
     for (const product of listOf(productsPage)) {
@@ -356,6 +389,15 @@ export const getVendorCrownSpace = createServerFn({ method: "GET" })
       categories,
       offers: listOf(offersPage),
       claims: listOf(claimsPage),
+      stats: {
+        orders_with_points: orders.count || 0,
+        eligible_xof: orders.sum_subtotal_xof || 0,
+        points_generated: roundPoints(orders.sum_crowns_earned),
+        rewards_distributed: distributed.count || 0,
+        units_distributed: distributed.sum_quantity || 0,
+        pending_claims: listOf(claimsPage).filter((claim) => claim.status === "a_recuperer")
+          .length,
+      },
       costs,
       settings: {
         validity_months: settings.validity_months,
@@ -419,6 +461,7 @@ export const saveVendorCrownOffer = createServerFn({ method: "POST" })
     const base = {
       product_id: product.id,
       product_name: product.name,
+      product_description: product.description || "",
       category,
       cost_points: costs[category] || 0,
       quantity_total: data.quantity_total,
@@ -542,6 +585,9 @@ export const setCrownClaimStatus = createServerFn({ method: "POST" })
     if (claim.status !== "a_recuperer") {
       throw refuse("Cette récompense a déjà été traitée.", 409);
     }
+    if (claimIsExpired(claim)) {
+      throw refuse("Ce code a expiré : la récompense ne peut plus être remise.", 409);
+    }
 
     const updated = await service.entities.CrownClaim.update(claim.id, {
       status: "remise",
@@ -560,4 +606,54 @@ export const setCrownClaimStatus = createServerFn({ method: "POST" })
     });
 
     return updated;
+  });
+
+/** Annulation par le client, avant remise : points restitués et quota libéré. */
+export const cancelCrownClaim = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ claim_id: z.string().min(1).max(80) }))
+  .handler(async ({ data, context }) => {
+    const service = context.getBase44().asServiceRole;
+    const claim = await service.entities.CrownClaim.get(data.claim_id).catch(() => null);
+    if (!claim || claim.user_id !== context.user.id) {
+      throw refuse("Cette récompense ne vous appartient pas.");
+    }
+    if (claim.status !== "a_recuperer") {
+      throw refuse("Cette récompense a déjà été traitée.", 409);
+    }
+
+    const settings = await loadSettings(service);
+    const refundKey = `claim-refund-${claim.id}`;
+    const previous = await service.entities.CrownEntry.filter(
+      { idempotency_key: refundKey },
+      { limit: 1 },
+    );
+
+    if (!listOf(previous).length) {
+      await service.entities.CrownEntry.create({
+        user_id: claim.user_id,
+        user_email: claim.user_email || "",
+        points: Number(claim.total_points || claim.cost_points || 0),
+        kind: "acquisition",
+        reason: `Annulation de la récompense ${claim.product_name}`,
+        code: claim.code,
+        expires_at: addMonths(new Date(), settings.validity_months),
+        idempotency_key: refundKey,
+      });
+    }
+
+    const offer = await service.entities.CrownOffer.get(claim.offer_id).catch(() => null);
+    if (offer) {
+      await service.entities.CrownOffer.update(offer.id, {
+        quantity_claimed: Math.max(
+          0,
+          Number(offer.quantity_claimed || 0) - Number(claim.quantity || 1),
+        ),
+      });
+    }
+
+    return service.entities.CrownClaim.update(claim.id, {
+      status: "annulee",
+      redeemed_at: new Date().toISOString(),
+    });
   });

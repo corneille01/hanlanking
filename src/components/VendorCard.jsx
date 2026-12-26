@@ -3,6 +3,7 @@ import { Image } from "@/components/ui/image";
 import { OpenTag } from "@/components/OpenTag";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { FavoriteButton } from "@/components/FavoriteButton";
+import { CrownBadge } from "@/components/CrownBadge";
 
 export function VendorCard({ vendor, distance = null }) {
   return (
@@ -44,10 +45,7 @@ export function VendorCard({ vendor, distance = null }) {
         <div className="mt-[var(--s3)] flex flex-wrap items-center gap-x-[var(--s4)] gap-y-[var(--s2)]">
           <OpenTag open={vendor.is_open} />
           {vendor.crown_earn ? (
-            <span className="inline-flex items-center gap-[4px] text-[0.8rem] font-bold text-[var(--kpete)]">
-              <i className="fa-solid fa-crown text-[var(--gari)]" aria-hidden="true" />
-              Cochons couronnés
-            </span>
+            <CrownBadge compact rewards={vendor.crown_rewards_available} />
           ) : null}
           <span className="text-[0.85rem] text-[var(--gris)]">
             {vendor.offers_delivery ? "Retrait et livraison" : "Retrait sur place"}
