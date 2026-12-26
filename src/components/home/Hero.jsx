@@ -18,11 +18,12 @@ export function Hero() {
         <div>
         
 
-<h1 className="equilibre font-titre text-[clamp(2.1rem,5.4vw,3.6rem)] leading-[1.06]">
-  <span style={{ color: "#6B3F25" }}>
+
+<h1 className="equilibre font-titre font-extrabold text-[clamp(2.1rem,5.4vw,3.6rem)] leading-[1.06]">
+  <span style={{ color: "#6B3F25", fontWeight: 800 }}>
     HANLAN, FLÈ GUY
   </span>
-  {" "}  LE PORC GRILLÉ QUI RASSEMBLE !
+  {" "} : LE PORC GRILLÉ QUI RASSEMBLE !
 </h1>
 
 <p className="mesure mt-[var(--s4)] text-[1.05rem] text-[var(--gris)]">
@@ -31,6 +32,7 @@ export function Hero() {
   vos accompagnements préférés. Commandez en quelques clics
   et profitez du retrait sur place ou de la livraison.
 </p>
+
 
 
 
