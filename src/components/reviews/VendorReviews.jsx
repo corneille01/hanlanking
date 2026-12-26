@@ -5,7 +5,7 @@ import { ReviewForm } from "@/components/reviews/ReviewForm";
 /** Bloc d'avis d'un professionnel : moyenne, liste et dépôt d'un avis. */
 export function VendorReviews({ vendor, data }) {
   return (
-    <section aria-labelledby="avis-titre" className="mt-[var(--s6)]">
+    <section id="avis" aria-labelledby="avis-titre" className="mt-[var(--s6)] scroll-mt-[84px]">
       <div className="flex flex-wrap items-center justify-between gap-[var(--s2)]">
         <h2 id="avis-titre" className="font-titre text-[clamp(1.3rem,3vw,1.7rem)]">
           Avis des clients

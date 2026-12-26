@@ -17,8 +17,15 @@ const distanceKm = (from, to) => {
 function Resize() {
   const map = useMap();
   useEffect(() => {
-    const timer = setTimeout(() => map.invalidateSize(), 150);
-    return () => clearTimeout(timer);
+    const invalidate = () => map.invalidateSize();
+    const timer = setTimeout(invalidate, 120);
+    const observer = new ResizeObserver(invalidate);
+    const parent = map.getContainer()?.parentElement;
+    if (parent) observer.observe(parent);
+    return () => {
+      clearTimeout(timer);
+      observer.disconnect();
+    };
   }, [map]);
   return null;
 }
@@ -67,12 +74,10 @@ export default function VendorMap({ vendor }) {
           center={[lat, lng]}
           zoom={15}
           scrollWheelZoom={false}
+          attributionControl={false}
           style={{ height: "100%", width: "100%" }}
         >
-          <TileLayer
-            attribution="OpenStreetMap"
-            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-          />
+          <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
           <Resize />
           <CircleMarker
             center={[lat, lng]}
@@ -109,8 +114,8 @@ export default function VendorMap({ vendor }) {
 
       {message ? <p className="aide mt-[var(--s2)]">{message}</p> : null}
       <p className="aide mt-[var(--s2)]">
-        Carte libre OpenStreetMap, sans service payant. Les coordonnées sont déclarées par le
-        professionnel et vérifiées lors de la validation du profil.
+        Les coordonnées sont déclarées par le professionnel et vérifiées lors de la validation du
+        profil.
       </p>
     </div>
   );

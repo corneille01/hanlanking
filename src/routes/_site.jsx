@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { BottomTabs } from "@/components/layout/BottomTabs";
 import { NativeChrome } from "@/components/native/NativeChrome";
 import { HomeReturn } from "@/components/layout/HomeReturn";
+import { ScrollTopButton } from "@/components/layout/ScrollTopButton";
 import { CartProvider } from "@/lib/CartContext";
 import { FavoritesProvider } from "@/lib/FavoritesContext";
 
@@ -47,6 +48,7 @@ function SiteLayout() {
           <SiteFooter />
           <BottomTabs />
           <NativeChrome />
+          <ScrollTopButton />
         </div>
       </FavoritesProvider>
     </CartProvider>

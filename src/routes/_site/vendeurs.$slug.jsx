@@ -116,9 +116,13 @@ function VendorPage() {
                 {vendor.quartier ? ` · ${vendor.quartier}` : ""}
               </span>
             </div>
-            <div className="mt-[var(--s2)]">
+            <a
+              href="#avis"
+              className="mt-[var(--s2)] inline-flex min-h-[var(--cible-min)] items-center"
+              aria-label="Voir la section des avis"
+            >
               <Stars value={reviews.avg} count={reviews.count} />
-            </div>
+            </a>
             {vendor.crown_earn ? (
               <div className="mt-[var(--s3)]">
                 <CrownBadge rewards={vendor.crown_rewards_available} />

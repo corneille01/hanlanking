@@ -33,11 +33,14 @@ import { UnavailableProducts } from "@/components/vendors/UnavailableProducts";
 const MAX_TRANCHES = 8;
 
 const SectionTitle = ({ step, children }) => (
-  <h3 className="font-titre text-[1.15rem] uppercase tracking-[0.02em]">
-    <span className="mr-[var(--s2)] text-[0.85rem] font-bold text-[var(--kpete)]" aria-hidden="true">
+  <h3 className="flex items-center justify-center gap-[var(--s2)] font-titre text-[1.05rem] font-extrabold uppercase tracking-[0.06em]">
+    <span
+      className="inline-flex h-[26px] w-[26px] shrink-0 items-center justify-center bg-[var(--kpete)] text-[0.8rem] font-bold text-[var(--sur-kpete)]"
+      aria-hidden="true"
+    >
       {step}
     </span>
-    {children}
+    <span className="min-w-0">{children}</span>
   </h3>
 );
 
@@ -53,7 +56,6 @@ export function MenuComposer({ vendor, products, lexicon = [], focusPart }) {
   const [draft, setDraft] = useState(emptyDraft);
   const [touched, setTouched] = useState(false);
   const [open, setOpen] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [drinkFamily, setDrinkFamily] = useState(DRINK_FAMILIES[0].key);
 
   useEffect(() => {
@@ -98,7 +100,6 @@ export function MenuComposer({ vendor, products, lexicon = [], focusPart }) {
 
   const patch = (next) => {
     setTouched(true);
-    setHidden(false);
     setDraft((currentDraft) => ({ ...currentDraft, ...next }));
   };
 
@@ -119,23 +120,19 @@ export function MenuComposer({ vendor, products, lexicon = [], focusPart }) {
 
   return (
     <div className="grid min-w-0 gap-[var(--s5)] lg:grid-cols-[1.6fr_1fr] lg:items-start">
-      <div className="min-w-0">
+      <div className="min-w-0 space-y-[var(--s4)]">
         {PLAT_PARTS.map((part) => {
           const product = platOf(part);
           if (!product) return null;
           step += 1;
           const stepValue = Math.max(1, toInt(product.amount_step_xof) || 100);
           return (
-            <div
-              key={part}
-              id={`carte-${part}`}
-              className="scroll-mt-[84px] border-t border-[var(--filet)] py-[var(--s4)] first:border-t-0 first:pt-0"
-            >
+            <div key={part} id={`carte-${part}`} className="card scroll-mt-[84px] p-[var(--s4)]">
               <SectionTitle step={step}>
                 <TermHint label={product.name || PART_LABELS[part]} lexicon={lexicon} />
               </SectionTitle>
-              <div className="mt-[var(--s3)] grid gap-[var(--s4)] sm:grid-cols-[170px_1fr] sm:items-start">
-                <div className="aspect-[4/3] overflow-hidden bg-[var(--cendre-2)] sm:aspect-square">
+              <div className="mt-[var(--s3)] flex flex-wrap items-center gap-[var(--s3)]">
+                <div className="h-[76px] w-[76px] shrink-0 overflow-hidden bg-[var(--cendre-2)]">
                   <Image
                     src={product.image_url}
                     alt={product.image_alt || product.name}
@@ -143,36 +140,31 @@ export function MenuComposer({ vendor, products, lexicon = [], focusPart }) {
                     className="h-full w-full object-cover"
                   />
                 </div>
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1 basis-[150px]">
                   {product.description ? (
-                    <p className="justifie text-[0.9rem] text-[var(--gris)]">
+                    <p className="justifie text-[0.88rem] text-[var(--gris)]">
                       {product.description}
                     </p>
                   ) : null}
-                  <p className="aide mt-[var(--s2)]">
+                  <p className="aide mt-[var(--s1)]">
                     À partir de {formatXof(minAmountOf(product))} · paliers de{" "}
                     {formatXof(stepValue)}
                   </p>
-                  <div className="mt-[var(--s3)]">
-                    <AmountRow
-                      product={product}
-                      value={menu.amounts[part]}
-                      onChange={(value) =>
-                        patch({ amounts: { ...draft.amounts, [part]: value } })
-                      }
-                    />
-                  </div>
                 </div>
+              </div>
+              <div className="mt-[var(--s3)]">
+                <AmountRow
+                  product={product}
+                  value={menu.amounts[part]}
+                  onChange={(value) => patch({ amounts: { ...draft.amounts, [part]: value } })}
+                />
               </div>
             </div>
           );
         })}
 
         {menu.garnitures.length ? (
-          <div
-            id="carte-garniture"
-            className="scroll-mt-[84px] border-t border-[var(--filet)] py-[var(--s4)]"
-          >
+          <div id="carte-garniture" className="card scroll-mt-[84px] p-[var(--s4)]">
             <SectionTitle step={++step}>{PART_LABELS.garniture}</SectionTitle>
             <p className="aide mt-[var(--s2)]">
               Les garnitures de base sont incluses. Au-delà, chaque tranche de{" "}
@@ -199,10 +191,7 @@ export function MenuComposer({ vendor, products, lexicon = [], focusPart }) {
         ) : null}
 
         {menu.accompagnements.length ? (
-          <div
-            id="carte-accompagnement"
-            className="scroll-mt-[84px] border-t border-[var(--filet)] py-[var(--s4)]"
-          >
+          <div id="carte-accompagnement" className="card scroll-mt-[84px] p-[var(--s4)]">
             <SectionTitle step={++step}>{PART_LABELS.accompagnement}</SectionTitle>
             <p className="aide mt-[var(--s2)]">
               Vendus à l'unité, aucun accompagnement n'est inclus dans le prix du menu. Prenez
@@ -224,10 +213,7 @@ export function MenuComposer({ vendor, products, lexicon = [], focusPart }) {
         ) : null}
 
         {menu.boissons.length && currentFamily ? (
-          <div
-            id="carte-boisson"
-            className="scroll-mt-[84px] border-t border-[var(--filet)] py-[var(--s4)]"
-          >
+          <div id="carte-boisson" className="card scroll-mt-[84px] p-[var(--s4)]">
             <SectionTitle step={++step}>{PART_LABELS.boisson}</SectionTitle>
             <DrinkFamilyTabs
               families={drinkGroups.map((family) => ({ key: family.key, label: family.label }))}
@@ -308,15 +294,12 @@ export function MenuComposer({ vendor, products, lexicon = [], focusPart }) {
         </DialogContent>
       </Dialog>
 
-      {!hidden ? (
-        <FloatingCartBar
-          count={menu.itemCount}
-          subtotal={menu.subtotal_xof}
-          minimum={minimum}
-          onView={() => setOpen(true)}
-          onContinue={() => setHidden(true)}
-        />
-      ) : null}
+      <FloatingCartBar
+        count={menu.itemCount}
+        subtotal={menu.subtotal_xof}
+        minimum={minimum}
+        onView={() => setOpen(true)}
+      />
     </div>
   );
 }

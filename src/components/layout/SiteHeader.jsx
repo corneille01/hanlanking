@@ -5,7 +5,6 @@ import { BackButton } from "@/components/layout/BackButton";
 import { useCart } from "@/lib/CartContext";
 import { useAuth } from "@/lib/AuthContext";
 import { useFavorites } from "@/lib/FavoritesContext";
-import { CommanderDialog } from "@/components/layout/CommanderDialog";
 import { NotificationsBell } from "@/components/layout/NotificationsBell";
 
 const NAV = [
@@ -26,9 +25,10 @@ const ROOT_PATHS = ["/", "/vendeurs", "/compte", "/pro"];
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
-  const [commander, setCommander] = useState(false);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const showBack = !ROOT_PATHS.includes(pathname);
+  // Pas de retour sur la fiche d'un professionnel : il décalait le logo et
+  // masquait une partie du menu sur téléphone.
+  const showBack = !ROOT_PATHS.includes(pathname) && !pathname.startsWith("/vendeurs/");
   const { count } = useCart();
   const { count: favorites } = useFavorites();
   const { user, isAuthenticated, isLoadingAuth, logout, navigateToLogin } = useAuth();
@@ -54,14 +54,10 @@ export function SiteHeader() {
           </nav>
 
           <div className="ml-auto flex items-center gap-[var(--s1)]">
-            <button
-              type="button"
-              className="btn btn-commander hidden md:inline-flex"
-              onClick={() => setCommander(true)}
-            >
+            <Link to="/vendeurs" className="btn btn-commander hidden md:inline-flex">
               <i className="fa-solid fa-utensils" aria-hidden="true" />
               Commander
-            </button>
+            </Link>
 
             <NotificationsBell />
 
@@ -123,14 +119,10 @@ export function SiteHeader() {
         </div>
 
         <div className="u-container pb-[var(--s3)] md:hidden">
-          <button
-            type="button"
-            className="btn btn-commander w-full"
-            onClick={() => setCommander(true)}
-          >
+          <Link to="/vendeurs" className="btn btn-commander w-full">
             <i className="fa-solid fa-utensils" aria-hidden="true" />
             Commander
-          </button>
+          </Link>
         </div>
 
         {open ? (
@@ -188,8 +180,6 @@ export function SiteHeader() {
           </div>
         ) : null}
       </header>
-
-      <CommanderDialog open={commander} onOpenChange={setCommander} />
     </>
   );
 }
