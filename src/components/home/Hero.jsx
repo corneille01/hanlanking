@@ -16,11 +16,7 @@ export function Hero() {
     <section className="border-b border-[var(--filet)]">
       <div className="u-container grid items-center gap-[var(--s6)] py-[var(--s7)] lg:grid-cols-[1.02fr_1fr] lg:gap-[var(--s7)] lg:py-[var(--s8)]">
         <div>
-          <p className="flex items-center justify-center gap-[var(--s2)] text-[0.9rem] font-bold text-[var(--gris)]">
-            <span className="inline-block h-[8px] w-[8px] bg-braise" aria-hidden="true" />
-            Porto-Novo et communes voisines
-          </p>
-          <h1 className="equilibre mt-[var(--s3)] font-titre text-[clamp(2.1rem,5.4vw,3.6rem)] leading-[1.06]">
+          <h1 className="equilibre font-titre text-[clamp(2.1rem,5.4vw,3.6rem)] leading-[1.06]">
             Le hanlan, la braise qui rassemble Porto-Novo.
           </h1>
           <p className="mesure mt-[var(--s4)] text-[1.05rem] text-[var(--gris)]">

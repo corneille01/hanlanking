@@ -53,12 +53,14 @@ export function NotificationsBell() {
           className="btn btn-quiet relative px-[var(--s2)]"
           aria-label={`Notifications${unread ? `, ${unread} non lue` : ""}`}
         >
-          <i className="fa-regular fa-bell" aria-hidden="true" />
-          {unread > 0 ? (
-            <span className="absolute right-0 top-[8px] inline-flex h-[18px] min-w-[18px] items-center justify-center bg-[var(--braise)] px-[var(--s1)] text-[0.7rem] font-bold text-[var(--blanc)]">
-              {unread}
-            </span>
-          ) : null}
+          <span className="relative">
+            <i className="fa-regular fa-bell" aria-hidden="true" />
+            {unread > 0 ? (
+              <span className="absolute -right-[7px] -top-[7px] inline-flex h-[17px] min-w-[17px] items-center justify-center bg-[var(--kpete)] px-[3px] text-[0.65rem] font-bold text-[var(--sur-kpete)]">
+                {unread > 99 ? "99+" : unread}
+              </span>
+            ) : null}
+          </span>
         </button>
       </PopoverTrigger>
       <PopoverContent

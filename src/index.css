@@ -525,7 +525,19 @@
     padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
   }
 
-  /* La barre de panier flottante passe au-dessus de la barre d'onglets. */
+  /* Barre de panier flottante : elle passe au-dessus du bouton rond
+     « Commander », sur téléphone comme sur tablette. */
+  .barre-panier {
+    bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  }
+
+  @media (min-width: 1024px) {
+    .barre-panier {
+      bottom: max(8px, env(safe-area-inset-bottom, 0px));
+    }
+  }
+
+  /* Dans l'application installée, elle passe au-dessus de la barre d'onglets. */
   html[data-native="1"] .barre-panier {
     bottom: calc(76px + env(safe-area-inset-bottom, 0px));
   }

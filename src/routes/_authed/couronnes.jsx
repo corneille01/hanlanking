@@ -9,6 +9,10 @@ import { CrownHistory } from "@/components/crowns/CrownHistory";
 import { CROWN_ART } from "@/lib/crown-assets";
 import { formatCochons } from "@/lib/crowns";
 
+/** Le cochon couronné de la marque HANLAN, mascotte du programme. */
+const PIG_URL =
+  "https://media.base44.com/images/public/6b1f47313396fd1eadc954e3/f7fe9067c68ba28417a7ee5c3f05072a_generated_image.png";
+
 export const Route = createFileRoute("/_authed/couronnes")({
   loader: () => getCrownProgram(),
   head: () => ({
@@ -39,10 +43,10 @@ function CrownsPage() {
       />
 
       <Image
-        src={CROWN_ART.mascot}
+        src={PIG_URL}
         alt="Le Cochon Couronné, mascotte du programme de fidélité HANLAN"
         fittingType="fit"
-        className="mx-auto mt-[var(--s3)] h-[150px] w-[150px] object-contain"
+        className="mx-auto mt-[var(--s3)] h-[170px] w-[170px] object-contain"
       />
 
       <h1 className="equilibre mt-[var(--s2)] font-titre text-[clamp(1.7rem,4vw,2.3rem)]">

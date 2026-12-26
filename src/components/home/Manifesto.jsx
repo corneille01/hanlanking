@@ -5,8 +5,7 @@ export function Manifesto() {
     <section className="border-y border-[var(--filet)] bg-[var(--cendre-2)]">
       <div className="u-container grid gap-[var(--s6)] py-[var(--s7)] lg:grid-cols-[1fr_1.05fr] lg:items-center lg:py-[var(--s8)]">
         <div className="order-2 lg:order-1">
-          <p className="text-[0.9rem] font-bold text-[var(--gris)]">Le plat et son vocabulaire</p>
-          <h2 className="equilibre mt-[var(--s3)] font-titre text-[clamp(1.7rem,3.6vw,2.5rem)]">
+          <h2 className="equilibre font-titre text-[clamp(1.7rem,3.6vw,2.5rem)]">
             Une spécialité fortement associée à Porto-Novo, partagée bien au-delà.
           </h2>
           <p className="mesure mt-[var(--s4)] text-[var(--gris)]">

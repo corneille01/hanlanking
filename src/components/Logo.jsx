@@ -6,8 +6,10 @@ const MARK_URL =
   "https://media.base44.com/images/public/6b1f47313396fd1eadc954e3/42f564eac69f134d0be8d1de63b127ac_generated_image.png";
 
 /**
- * Logo HANLAN BÉNIN GO : la marque illustrée (cochon couronné dans le H) suivie
- * du nom. Si l'image est indisponible, le H typographique la remplace.
+ * Logo HANLAN BÉNIN GO.
+ * Sur téléphone, seule la marque « H » s'affiche, pour laisser de la place aux
+ * compteurs du menu. À partir de la tablette, la marque est suivie du nom.
+ * Si l'image est indisponible, le H typographique la remplace.
  */
 export function Logo() {
   const [broken, setBroken] = useState(false);
@@ -23,12 +25,12 @@ export function Logo() {
           src={MARK_URL}
           alt="Cochon couronné dans le H de HANLAN"
           fittingType="fill"
-          className="block h-[38px] w-[38px] shrink-0 object-cover sm:h-[44px] sm:w-[44px]"
+          className="block h-[40px] w-[40px] shrink-0 object-cover"
           onError={() => setBroken(true)}
         />
       )}
-      <span className="text-start leading-none">
-        <span className="block font-titre text-[1.15rem] font-extrabold tracking-[-0.01em] sm:text-[1.3rem]">
+      <span className="hidden text-start leading-none sm:block">
+        <span className="block font-titre text-[1.2rem] font-extrabold tracking-[-0.01em]">
           HANLAN
         </span>
         <span className="mt-[3px] block font-titre text-[0.6rem] font-semibold tracking-[0.16em] text-[var(--gris)]">

@@ -45,8 +45,8 @@ const COLUMNS = [
 export function SiteFooter() {
   return (
     <footer className="mt-[var(--s8)] border-t border-[var(--filet)] bg-[var(--cendre-2)]">
-      <div className="u-container grid gap-[var(--s6)] py-[var(--s7)] sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]">
-        <div>
+      <div className="u-container grid justify-items-center gap-[var(--s6)] py-[var(--s7)] text-center sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]">
+        <div className="flex flex-col items-center">
           <Logo />
           <p className="mt-[var(--s3)] max-w-[38ch] text-[0.95rem] text-[var(--gris)]">
             Découverte, valorisation et commande des professionnels du hanlan, spécialité
@@ -58,7 +58,7 @@ export function SiteFooter() {
           </p>
         </div>
         {COLUMNS.map((column) => (
-          <nav key={column.title} aria-label={column.title}>
+          <nav key={column.title} aria-label={column.title} className="text-center">
             <h3 className="font-titre text-[1rem] font-bold">{column.title}</h3>
             <ul className="mt-[var(--s3)] space-y-[var(--s2)]">
               {column.links.map((link) => (
@@ -76,7 +76,7 @@ export function SiteFooter() {
         ))}
       </div>
       <div className="border-t border-[var(--filet)]">
-        <div className="u-container flex flex-wrap items-center justify-between gap-[var(--s2)] py-[var(--s4)] text-[0.85rem] text-[var(--gris)]">
+        <div className="u-container flex flex-col items-center justify-center gap-[var(--s2)] py-[var(--s4)] text-center text-[0.85rem] text-[var(--gris)]">
           <p>© 2026 HANLAN BÉNIN. Contenus patrimoniaux à valider par des personnes ressources.</p>
           <p>Le badge « Profil vérifié » ne remplace pas un contrôle sanitaire.</p>
         </div>

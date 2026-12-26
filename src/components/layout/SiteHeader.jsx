@@ -13,10 +13,11 @@ const NAV = [
   { to: "/pro", label: "Espace pro" },
 ];
 
+// Compteur posé dans l'angle supérieur droit de l'icône.
 const Badge = ({ value }) =>
   value > 0 ? (
-    <span className="ml-[var(--s1)] inline-flex h-[20px] min-w-[20px] items-center justify-center bg-[var(--kpete)] px-[var(--s1)] text-[0.75rem] font-bold text-[var(--sur-kpete)]">
-      {value}
+    <span className="absolute -right-[7px] -top-[7px] inline-flex h-[17px] min-w-[17px] items-center justify-center bg-[var(--kpete)] px-[3px] text-[0.65rem] font-bold text-[var(--sur-kpete)]">
+      {value > 99 ? "99+" : value}
     </span>
   ) : null;
 
@@ -54,25 +55,40 @@ export function SiteHeader() {
           </nav>
 
           <div className="ml-auto flex items-center gap-[var(--s1)]">
-            <Link to="/vendeurs" className="btn btn-commander hidden md:inline-flex">
+            <Link to="/vendeurs" className="btn btn-commander hidden text-[0.9rem] md:inline-flex">
               <i className="fa-solid fa-utensils" aria-hidden="true" />
               Commander
+            </Link>
+
+            <Link
+              to="/couronnes"
+              className="btn btn-quiet px-[var(--s2)]"
+              aria-label="Mes Cochons Couronnés"
+            >
+              <span className="relative">
+                <i className="fa-solid fa-crown" aria-hidden="true" />
+              </span>
+              <span className="hidden xl:inline">Couronnes</span>
             </Link>
 
             <NotificationsBell />
 
             <Link to="/favoris" className="btn btn-quiet hidden px-[var(--s2)] sm:inline-flex">
-              <i className="fa-regular fa-heart" aria-hidden="true" />
+              <span className="relative">
+                <i className="fa-regular fa-heart" aria-hidden="true" />
+                <Badge value={favorites} />
+              </span>
               <span className="hidden xl:inline">Favoris</span>
               <span className="sr-only xl:hidden">Favoris</span>
-              <Badge value={favorites} />
             </Link>
 
             <Link to="/panier" className="btn btn-quiet px-[var(--s2)]">
-              <i className="fa-solid fa-basket-shopping" aria-hidden="true" />
+              <span className="relative">
+                <i className="fa-solid fa-basket-shopping" aria-hidden="true" />
+                <Badge value={count} />
+              </span>
               <span className="hidden xl:inline">Panier</span>
               <span className="sr-only xl:hidden">Panier</span>
-              <Badge value={count} />
             </Link>
 
             {isLoadingAuth ? null : isAuthenticated ? (
@@ -118,13 +134,6 @@ export function SiteHeader() {
           </div>
         </div>
 
-        <div className="u-container pb-[var(--s3)] md:hidden">
-          <Link to="/vendeurs" className="btn btn-commander w-full">
-            <i className="fa-solid fa-utensils" aria-hidden="true" />
-            Commander
-          </Link>
-        </div>
-
         {open ? (
           <div id="menu-mobile" className="border-t border-[var(--filet)] xl:hidden">
             <nav className="u-container flex flex-col py-[var(--s2)]" aria-label="Navigation mobile">
@@ -143,6 +152,14 @@ export function SiteHeader() {
                   {item.label}
                 </Link>
               ))}
+              <Link
+                to="/couronnes"
+                className="flex min-h-[var(--cible-min)] items-center border-b border-[var(--filet)] font-semibold"
+                onClick={() => setOpen(false)}
+              >
+                <i className="fa-solid fa-crown mr-[var(--s2)]" aria-hidden="true" />
+                Mes Cochons Couronnés
+              </Link>
               <Link
                 to="/favoris"
                 className="flex min-h-[var(--cible-min)] items-center border-b border-[var(--filet)] font-semibold"

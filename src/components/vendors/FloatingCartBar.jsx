@@ -2,10 +2,11 @@ import { createPortal } from "react-dom";
 import { formatXof } from "@/lib/format";
 
 /**
- * Panier flottant des petits écrans : total toujours visible, sans masquer la
- * navigation ni bloquer le défilement. Rendu directement dans <body> pour
- * rester au-dessus du contenu quel que soit le parent, en couche z-40, sous
- * les modales (z-50).
+ * Panier flottant : total toujours visible, sans masquer la navigation ni
+ * bloquer le défilement. Rendu directement dans <body> pour rester au-dessus
+ * du contenu quel que soit le parent, en couche z-40, sous les modales (z-50).
+ * Affiché à toutes les largeurs, y compris sur tablette : le comportement est
+ * identique au téléphone.
  */
 export function FloatingCartBar({ count, subtotal, minimum, onView }) {
   const remaining = minimum > 0 ? Math.max(0, minimum - subtotal) : 0;
@@ -13,10 +14,7 @@ export function FloatingCartBar({ count, subtotal, minimum, onView }) {
   if (typeof document === "undefined") return null;
 
   return createPortal(
-    <div
-      className="barre-panier fixed inset-x-0 z-40 border-t border-[var(--filet)] bg-[var(--surface)] px-[var(--s3)] py-[var(--s2)] shadow-[0_-4px_12px_var(--filet)] lg:hidden"
-      style={{ bottom: "max(8px, env(safe-area-inset-bottom, 0px))" }}
-    >
+    <div className="barre-panier fixed inset-x-0 z-40 border-t border-[var(--filet)] bg-[var(--surface)] px-[var(--s3)] py-[var(--s2)] shadow-[0_-4px_12px_var(--filet)]">
       <div className="mx-auto flex max-w-[720px] items-center gap-[var(--s3)]">
         <div className="min-w-0 flex-1">
           <p className="text-[0.75rem] leading-tight text-[var(--gris)]">
