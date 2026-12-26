@@ -16,13 +16,18 @@ export function Hero() {
     <section className="border-b border-[var(--filet)]">
       <div className="u-container grid items-center gap-[var(--s6)] py-[var(--s7)] lg:grid-cols-[1.02fr_1fr] lg:gap-[var(--s7)] lg:py-[var(--s8)]">
         <div>
-          <h1 className="equilibre font-titre text-[clamp(2.1rem,5.4vw,3.6rem)] leading-[1.06]">
-          HANLAN, la braise qui rassemble.
-          </h1>
-          <p className="mesure mt-[var(--s4)] text-[1.05rem] text-[var(--gris)]">
-            Trouvez les professionnels du porc grillé, composez votre portion avec leurs
-            accompagnements, puis choisissez le retrait sur place ou la livraison.
-          </p>
+        
+<h1 className="equilibre font-titre text-[clamp(2.1rem,5.4vw,3.6rem)] leading-[1.06]">
+  HANLAN, FLÈ GUY : LE PORC GRILLÉ QUI RASSEMBLE !
+</h1>
+
+<p className="mesure mt-[var(--s4)] text-[1.05rem] text-[var(--gris)]">
+  Retrouvez les professionnels du porc grillé, découvrez
+  leurs spécialités et composez votre assiette avec vos
+  accompagnements préférés. Commandez en quelques clics
+  et profitez du retrait sur place ou de la livraison.
+</p>
+
 
           <form
             onSubmit={search}
