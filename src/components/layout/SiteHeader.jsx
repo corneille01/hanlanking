@@ -55,6 +55,12 @@ export function SiteHeader() {
           </nav>
 
           <div className="ml-auto flex items-center gap-[var(--s1)]">
+            {/* Sur téléphone, la barre du bas porte déjà panier, couronne et
+                compte : l'en-tête propose l'espace professionnel. */}
+            <Link to="/pro" className="btn btn-outline px-[var(--s2)] text-[0.85rem] lg:hidden">
+              Espace pro
+            </Link>
+
             <Link to="/vendeurs" className="btn btn-commander hidden text-[0.9rem] md:inline-flex">
               <i className="fa-solid fa-utensils" aria-hidden="true" />
               Commander
@@ -62,7 +68,7 @@ export function SiteHeader() {
 
             <Link
               to="/couronnes"
-              className="btn btn-quiet px-[var(--s2)]"
+              className="btn btn-quiet hidden px-[var(--s2)] lg:inline-flex"
               aria-label="Mes Cochons Couronnés"
             >
               <span className="relative">
@@ -82,7 +88,7 @@ export function SiteHeader() {
               <span className="sr-only xl:hidden">Favoris</span>
             </Link>
 
-            <Link to="/panier" className="btn btn-quiet px-[var(--s2)]">
+            <Link to="/panier" className="btn btn-quiet hidden px-[var(--s2)] lg:inline-flex">
               <span className="relative">
                 <i className="fa-solid fa-basket-shopping" aria-hidden="true" />
                 <Badge value={count} />
@@ -93,7 +99,7 @@ export function SiteHeader() {
 
             {isLoadingAuth ? null : isAuthenticated ? (
               <>
-                <Link to="/compte" className="btn btn-outline px-[var(--s3)] text-[0.95rem]">
+                <Link to="/compte" className="btn btn-outline hidden px-[var(--s3)] text-[0.95rem] lg:inline-flex">
                   <i className="fa-solid fa-user" aria-hidden="true" />
                   <span className="hidden max-w-[150px] truncate xl:inline">
                     {user?.full_name || "Mon compte"}
@@ -112,7 +118,7 @@ export function SiteHeader() {
             ) : (
               <button
                 type="button"
-                className="btn btn-outline px-[var(--s3)] text-[0.95rem]"
+                className="btn btn-outline hidden px-[var(--s3)] text-[0.95rem] lg:inline-flex"
                 onClick={() => navigateToLogin()}
               >
                 <i className="fa-solid fa-right-to-bracket" aria-hidden="true" />

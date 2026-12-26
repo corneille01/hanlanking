@@ -1,8 +1,13 @@
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+
 // Full-screen card shared by the auth pages; it sets its own color tokens so it stays readable under any theme.
-export function AuthLayout({ icon: Icon, title, subtitle, footer, children }) {
+export function AuthLayout({ icon: Icon, title, subtitle, footer, breadcrumb, children }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] text-foreground">
       <div className="w-full max-w-md">
+        {breadcrumb ? (
+          <Breadcrumbs items={[{ label: breadcrumb }]} className="mb-6" />
+        ) : null}
         <div className="mb-8 text-center">
           <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary">
             <Icon className="h-7 w-7 text-primary-foreground" aria-hidden="true" />

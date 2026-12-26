@@ -3,7 +3,7 @@ import { useCart } from "@/lib/CartContext";
 import { useAuth } from "@/lib/AuthContext";
 
 const LEFT_TABS = [
-  { to: "/", label: "Accueil", full: "Accueil", icon: "fa-house" },
+  { to: "/couronnes", label: "Couronnes", full: "Mes Cochons Couronnés", icon: "fa-crown" },
   { to: "/vendeurs", label: "Pros", full: "Professionnels", icon: "fa-store" },
 ];
 
