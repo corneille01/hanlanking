@@ -12,9 +12,14 @@ export function kkiapayKeys() {
   };
 }
 
+/**
+ * Le widget et la vérification serveur fonctionnent avec la clé publique et la
+ * clé privée. La clé secrète et le secret du webhook renforcent le contrôle
+ * quand ils sont renseignés, sans bloquer l'encaissement.
+ */
 export function isKkiapayReady() {
-  const { publicKey, privateKey, secretKey } = kkiapayKeys();
-  return Boolean(publicKey && privateKey && secretKey);
+  const { publicKey, privateKey } = kkiapayKeys();
+  return Boolean(publicKey && privateKey);
 }
 
 /**
@@ -23,19 +28,21 @@ export function isKkiapayReady() {
  */
 export async function verifyKkiapayTransaction(transactionId) {
   const { publicKey, privateKey, secretKey, sandbox } = kkiapayKeys();
-  if (!publicKey || !privateKey || !secretKey) {
+  if (!publicKey || !privateKey) {
     throw fail("Le paiement Kkiapay n'est pas encore configuré.", 503);
   }
+
+  const headers = {
+    "Content-Type": "application/json",
+    "x-api-key": publicKey,
+    "x-private-key": privateKey,
+  };
+  if (secretKey) headers["x-secret-key"] = secretKey;
 
   const base = sandbox ? "https://api-sandbox.kkiapay.me" : "https://api.kkiapay.me";
   const response = await fetch(`${base}/api/v1/transactions/status`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-api-key": publicKey,
-      "x-private-key": privateKey,
-      "x-secret-key": secretKey,
-    },
+    headers,
     body: JSON.stringify({ transactionId }),
   });
 

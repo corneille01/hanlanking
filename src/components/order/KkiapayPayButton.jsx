@@ -97,6 +97,7 @@ export function KkiapayPayButton({ orderId, code, amount, publicKey, sandbox, di
       </button>
       <p className="aide mt-[var(--s2)]">
         Mobile Money (MTN, Moov) ou carte bancaire. Le paiement s'ouvre dans HANLAN.
+        {sandbox ? " Mode test Kkiapay : aucun débit réel n'est effectué." : ""}
       </p>
       {error ? (
         <p className="mt-[var(--s2)] text-[0.9rem] text-[var(--erreur)]" role="alert">
