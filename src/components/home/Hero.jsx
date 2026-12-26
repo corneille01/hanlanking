@@ -17,7 +17,7 @@ export function Hero() {
       <div className="u-container grid items-center gap-[var(--s6)] py-[var(--s7)] lg:grid-cols-[1.02fr_1fr] lg:gap-[var(--s7)] lg:py-[var(--s8)]">
         <div>
           <h1 className="equilibre font-titre text-[clamp(2.1rem,5.4vw,3.6rem)] leading-[1.06]">
-            Le hanlan, la braise qui rassemble Porto-Novo.
+          HANLAN, la braise qui rassemble.
           </h1>
           <p className="mesure mt-[var(--s4)] text-[1.05rem] text-[var(--gris)]">
             Trouvez les professionnels du porc grillé, composez votre portion avec leurs
