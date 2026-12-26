@@ -26,7 +26,7 @@ export function ClaimList({ claims }) {
           <li key={claim.id} className="card p-[var(--s4)] text-center">
             <p className="font-titre text-[1rem] font-bold">
               <i className={`fa-solid ${category.icon} mr-[var(--s2)]`} aria-hidden="true" />
-              {claim.product_name}
+              {claim.quantity || 1} × {claim.product_name}
             </p>
             <p className="text-[0.85rem] text-[var(--gris)]">{claim.vendor_name}</p>
             <p className="mt-[var(--s2)] text-[0.8rem]">
@@ -37,7 +37,7 @@ export function ClaimList({ claims }) {
             </p>
             <p className="font-mono text-[1.2rem] font-bold tracking-[0.12em]">{claim.code}</p>
             <p className="text-[0.78rem] text-[var(--gris)]">
-              {claim.cost_points} cochons ·{" "}
+              {claim.total_points ?? claim.cost_points} cochons ·{" "}
               {new Date(claim.created_date).toLocaleDateString("fr-FR", {
                 timeZone: "Africa/Porto-Novo",
               })}

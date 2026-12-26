@@ -77,6 +77,7 @@ export const listVendors = createServerFn({ method: "GET" })
       mode: z.enum(["retrait", "livraison"]).optional(),
       accessible: z.boolean().optional(),
       open: z.boolean().optional(),
+      crowns: z.boolean().optional(),
     }),
   )
   .handler(async ({ data, context }) => {
@@ -89,6 +90,7 @@ export const listVendors = createServerFn({ method: "GET" })
     if (data.mode === "livraison") query.offers_delivery = true;
     if (data.accessible) query.easy_access = true;
     if (data.open) query.is_open = true;
+    if (data.crowns) query.crown_earn = true;
     const q = normalize(data.q);
     if (q) query.search_text = { $regex: q };
 

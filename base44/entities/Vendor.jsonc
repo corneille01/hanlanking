@@ -139,6 +139,16 @@
       "title": "Remise au livreur du client",
       "default": false
     },
+    "crown_earn": {
+      "type": "boolean",
+      "title": "Fait gagner des Cochons Couronn\u00e9s",
+      "default": false
+    },
+    "crown_redeem": {
+      "type": "boolean",
+      "title": "Accepte les r\u00e9compenses Cochons Couronn\u00e9s",
+      "default": false
+    },
     "delivery_zones": {
       "type": "string",
       "title": "Zones desservies par les livreurs"

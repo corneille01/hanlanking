@@ -9,8 +9,8 @@ export const CROWNS_PER_XOF = 1000;
 /** Plafond du portefeuille : au-delà, les achats ne créditent plus. */
 export const CROWN_CAP = 1000;
 
-/** Validité du solde, prolongée à chaque nouvelle commande réglée. */
-export const CROWN_VALIDITY_MONTHS = 6;
+/** Validité par défaut, pilotée depuis l'administration. */
+export const CROWN_VALIDITY_MONTHS = 12;
 
 /** Deux décimales, cohérentes entre le calcul, la base et l'affichage. */
 export const CROWN_PRECISION = 2;
@@ -18,6 +18,19 @@ export const CROWN_PRECISION = 2;
 export const roundPoints = (value) => {
   const number = Number(value) || 0;
   return Math.round(number * 100) / 100;
+};
+
+/** Réglages par défaut du programme, recopiés dans l'entité d'administration. */
+export const DEFAULT_CROWN_SETTINGS = {
+  key: "programme",
+  validity_months: CROWN_VALIDITY_MONTHS,
+  expiry_enabled: true,
+  extend_on_order: false,
+  per_xof: CROWNS_PER_XOF,
+  cap: CROWN_CAP,
+  cost_boisson: 5,
+  cost_akassa: 8,
+  cost_piron: 10,
 };
 
 /**
@@ -62,24 +75,32 @@ export const CROWN_CATEGORIES = {
   },
 };
 
-/** Coût en cochons, fixé par la plateforme et non par le professionnel. */
+/** Coûts par défaut, fixés par HANLAN et modifiables depuis l'administration. */
 export const CROWN_COSTS = {
-  boisson: 25,
-  akassa: 15,
-  piron: 10,
+  boisson: DEFAULT_CROWN_SETTINGS.cost_boisson,
+  akassa: DEFAULT_CROWN_SETTINGS.cost_akassa,
+  piron: DEFAULT_CROWN_SETTINGS.cost_piron,
 };
 
-/** Échéance du solde : six mois après la dernière commande créditée. */
-export const crownsExpiry = (date) => {
-  if (!date) return "";
-  const expires = new Date(date);
-  if (Number.isNaN(expires.getTime())) return "";
-  expires.setMonth(expires.getMonth() + CROWN_VALIDITY_MONTHS);
-  return expires.toISOString();
-};
+const fold = (value) =>
+  String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
 
-export const crownsExpired = (expiresAt) =>
-  Boolean(expiresAt) && new Date(expiresAt).getTime() < Date.now();
+/**
+ * Nature d'un produit du catalogue, sans jamais forcer une catégorie :
+ * l'akassa et le piron sont reconnus par leur nom, les boissons par leur
+ * partie de carte. Un produit qui ne correspond pas reste hors programme.
+ */
+export const productCrownCategory = (product) => {
+  if (!product) return null;
+  const name = fold(product.name);
+  if (name.includes("akassa")) return "akassa";
+  if (name.includes("piron")) return "piron";
+  if (product.menu_part === "boisson") return "boisson";
+  return null;
+};
 
 /** Code de retrait à 6 chiffres, tiré du générateur cryptographique. */
 export const newClaimCode = () => {

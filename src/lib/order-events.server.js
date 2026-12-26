@@ -7,13 +7,22 @@ import {
   roundPoints,
 } from "@/lib/crowns";
 import { notify } from "@/lib/notify.server";
+import { addMonths } from "@/lib/crown-lots";
+import { loadSettings } from "@/lib/crowns.server";
 
 const orderLink = (order) => `/commandes/${order.id}?code=${order.access_code || ""}`;
 
 async function grantCrowns(service, order) {
   if (!order.customer_user_id) return 0;
+
+  // Le professionnel doit avoir accepté de faire gagner des cochons.
+  const vendor = await service.entities.Vendor.get(order.vendor_id).catch(() => null);
+  if (!vendor || vendor.crown_earn !== true) return 0;
+
   const points = crownsForOrder(eligibleAmountXof(order));
   if (points <= 0) return 0;
+
+  const settings = await loadSettings(service);
 
   const key = `order-${order.id}`;
   const existing = await service.entities.CrownEntry.filter(
@@ -39,8 +48,21 @@ async function grantCrowns(service, order) {
     kind: "acquisition",
     reason: `Commande ${order.reference}`,
     order_id: order.id,
+    expires_at: addMonths(new Date(), settings.validity_months),
     idempotency_key: key,
   });
+
+  // Règle de prolongation : tous les lots encore valables repartent pour la durée.
+  if (settings.extend_on_order === true) {
+    await service.entities.CrownEntry.updateMany(
+      {
+        user_id: order.customer_user_id,
+        kind: "acquisition",
+        expires_at: { $gt: new Date().toISOString() },
+      },
+      { $set: { expires_at: addMonths(new Date(), settings.validity_months) } },
+    );
+  }
 
   await service.entities.Order.update(order.id, { crowns_earned: granted });
 
@@ -94,6 +116,7 @@ async function revokeCrowns(service, order) {
     kind: "correction",
     reason: `Commande ${order.reference} annulée ou remboursée`,
     order_id: order.id,
+    lot_id: entry.id,
     idempotency_key: correctionKey,
   });
 

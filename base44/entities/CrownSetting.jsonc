@@ -1,0 +1,72 @@
+{
+  "name": "CrownSetting",
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string",
+      "title": "Cl\u00e9 de configuration",
+      "default": "programme"
+    },
+    "validity_months": {
+      "type": "number",
+      "title": "Dur\u00e9e de validit\u00e9 (mois)",
+      "default": 12
+    },
+    "expiry_enabled": {
+      "type": "boolean",
+      "title": "Expiration active",
+      "default": true
+    },
+    "extend_on_order": {
+      "type": "boolean",
+      "title": "Prolonger la validit\u00e9 \u00e0 chaque commande",
+      "default": false
+    },
+    "per_xof": {
+      "type": "number",
+      "title": "FCFA par cochon",
+      "default": 1000
+    },
+    "cap": {
+      "type": "number",
+      "title": "Plafond du portefeuille",
+      "default": 1000
+    },
+    "cost_boisson": {
+      "type": "number",
+      "title": "Co\u00fbt boisson locale (cochons)",
+      "default": 5
+    },
+    "cost_akassa": {
+      "type": "number",
+      "title": "Co\u00fbt portion d'akassa (cochons)",
+      "default": 8
+    },
+    "cost_piron": {
+      "type": "number",
+      "title": "Co\u00fbt boule de piron (cochons)",
+      "default": 10
+    }
+  },
+  "required": [
+    "key"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

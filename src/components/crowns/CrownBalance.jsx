@@ -51,7 +51,7 @@ export function CrownBalance({ balance, cap = CROWN_CAP, expiresAt, expired }) {
         {expired
           ? "Vos cochons ont expiré : une nouvelle commande relance le programme."
           : date
-            ? `Valables jusqu'au ${date}, prolongés de ${CROWN_VALIDITY_MONTHS} mois à chaque commande.`
+            ? `Valables jusqu'au ${date}.`
             : `Validité de ${CROWN_VALIDITY_MONTHS} mois à partir de votre première commande.`}
       </p>
     </div>

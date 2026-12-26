@@ -38,12 +38,12 @@
     },
     "cost_points": {
       "type": "number",
-      "title": "Co\u00fbt en cochons (fix\u00e9 par la plateforme)",
+      "title": "Co\u00fbt en cochons (fix\u00e9 par HANLAN)",
       "default": 0
     },
     "quantity_total": {
       "type": "number",
-      "title": "Quantit\u00e9 r\u00e9serv\u00e9e au programme",
+      "title": "Quota r\u00e9serv\u00e9 au programme",
       "default": 0
     },
     "quantity_claimed": {
@@ -68,6 +68,27 @@
       "type": "number",
       "title": "Ordre d'affichage",
       "default": 0
+    },
+    "history": {
+      "type": "array",
+      "title": "Historique des modifications",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          }
+        }
+      }
     }
   },
   "required": [

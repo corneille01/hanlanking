@@ -40,9 +40,19 @@
         "green"
       ]
     },
+    "quantity": {
+      "type": "number",
+      "title": "Quantit\u00e9 r\u00e9clam\u00e9e",
+      "default": 1
+    },
     "cost_points": {
       "type": "number",
-      "title": "Cochons d\u00e9bit\u00e9s",
+      "title": "Cochons par unit\u00e9",
+      "default": 0
+    },
+    "total_points": {
+      "type": "number",
+      "title": "Cochons d\u00e9bit\u00e9s au total",
       "default": 0
     },
     "code": {

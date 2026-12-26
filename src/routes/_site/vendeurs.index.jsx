@@ -25,6 +25,7 @@ export const Route = createFileRoute("/_site/vendeurs/")({
       search.mode === "retrait" || search.mode === "livraison" ? search.mode : undefined,
     accessible: search.accessible === true ? true : undefined,
     open: search.open === true ? true : undefined,
+    crowns: search.crowns === true ? true : undefined,
   }),
   // Dépendances explicites : la clé de chargement de la page ne dépend que des
   // filtres connus, jamais des paramètres ajoutés à l'adresse par un tiers.
@@ -37,6 +38,7 @@ export const Route = createFileRoute("/_site/vendeurs/")({
     mode: search.mode,
     accessible: search.accessible === true ? true : undefined,
     open: search.open === true ? true : undefined,
+    crowns: search.crowns === true ? true : undefined,
   }),
   loader: ({ deps }) => listVendors({ data: deps }),
   head: () => ({

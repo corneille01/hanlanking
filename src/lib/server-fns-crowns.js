@@ -1,45 +1,19 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
+import { newClaimCode, productCrownCategory, roundPoints } from "@/lib/crowns";
+import { allocateLots, availablePoints, buildLots, lotsExpiringWithin } from "@/lib/crown-lots";
 import {
-  CROWN_CAP,
-  CROWN_COSTS,
-  CROWN_VALIDITY_MONTHS,
-  CROWNS_PER_XOF,
-  crownsExpired,
-  crownsExpiry,
-  newClaimCode,
-  roundPoints,
-} from "@/lib/crowns";
+  balanceOf,
+  costsOf,
+  entriesOf,
+  listOf,
+  loadSettings,
+  refuse,
+  vendorForUser,
+} from "@/lib/crowns.server";
 
-const listOf = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
-const refuse = (message, status = 403) => Object.assign(new Error(message), { status });
-
-async function balanceOf(service, userId) {
-  const aggregate = await service.entities.CrownEntry.aggregate({
-    query: { user_id: userId },
-    sum: ["points"],
-  });
-  return roundPoints(aggregate?.rows?.[0]?.sum_points);
-}
-
-/** Dernière commande créditée : elle fixe l'échéance du solde. */
-async function lastAcquisitionOf(service, userId) {
-  const page = await service.entities.CrownEntry.filter(
-    { user_id: userId, kind: "acquisition" },
-    { sort: "-created_date", limit: 1 },
-  );
-  return listOf(page)[0] || null;
-}
-
-async function vendorForUser(context) {
-  const service = context.getBase44().asServiceRole;
-  const page = await service.entities.Vendor.filter(
-    { owner_email: context.user.email },
-    { limit: 1 },
-  );
-  return listOf(page)[0] || null;
-}
+const DATE_FR = { timeZone: "Africa/Porto-Novo" };
 
 /* ------------------------------------------------------------------- client */
 
@@ -47,171 +21,306 @@ export const getCrownProgram = createServerFn({ method: "GET" })
   .middleware([requireUser])
   .handler(async ({ context }) => {
     const service = context.getBase44().asServiceRole;
-    const [balance, entriesPage, offersPage, claimsPage, lastAcquisition] = await Promise.all([
-      balanceOf(service, context.user.id),
-      service.entities.CrownEntry.filter(
-        { user_id: context.user.id },
-        { sort: "-created_date", limit: 40 },
-      ),
+    const settings = await loadSettings(service);
+
+    const [entries, offersPage, claimsPage] = await Promise.all([
+      entriesOf(service, context.user.id, 300),
       service.entities.CrownOffer.filter({ is_active: true }, { sort: "position", limit: 120 }),
       service.entities.CrownClaim.filter(
         { user_id: context.user.id },
         { sort: "-created_date", limit: 20 },
       ),
-      lastAcquisitionOf(service, context.user.id),
     ]);
 
-    const expiresAt = crownsExpiry(lastAcquisition?.created_date);
+    const lots = buildLots(entries, {
+      validityMonths: settings.validity_months,
+      expiryEnabled: settings.expiry_enabled,
+    });
+    const balance = availablePoints(lots);
+    const expiring = lotsExpiringWithin(lots, 30);
+    const costs = costsOf(settings);
+
+    // Rappels 30 jours et 7 jours avant expiration, dédupliqués par lot.
+    if (expiring.length) {
+      const { notify } = await import("@/lib/notify.server");
+      for (const lot of expiring) {
+        const tier = lot.days_left <= 7 ? 7 : 30;
+        await notify(service, {
+          user_id: context.user.id,
+          user_email: context.user.email,
+          kind: "recompense",
+          title:
+            tier === 7
+              ? "7 jours avant l'expiration de vos cochons"
+              : "30 jours avant l'expiration de vos cochons",
+          body: `${lot.remaining} cochon(s) expireront le ${new Date(lot.expires_at).toLocaleDateString("fr-FR", DATE_FR)}.`,
+          action_url: "/couronnes",
+          dedupe_key: `crown-exp-${tier}-${lot.id}`,
+        });
+      }
+    }
+
+    const offers = listOf(offersPage)
+      .map((offer) => ({ ...offer, cost_points: costs[offer.category] ?? offer.cost_points }))
+      .filter(
+        (offer) => Number(offer.quantity_claimed || 0) < Number(offer.quantity_total || 0),
+      );
+
+    const active = lots
+      .filter((lot) => !lot.expired && lot.remaining > 0)
+      .sort((a, b) => new Date(a.expires_at) - new Date(b.expires_at));
+
+    // Seuls les professionnels qui acceptent encore les récompenses sont visibles.
+    const vendorIds = [...new Set(offers.map((offer) => offer.vendor_id))];
+    const redeemers = new Set(
+      vendorIds.length
+        ? listOf(
+            await service.entities.Vendor.filter({ id: { $in: vendorIds } }, { limit: 60 }),
+          )
+            .filter((vendor) => vendor.crown_redeem === true)
+            .map((vendor) => vendor.id)
+        : [],
+    );
 
     return {
       balance,
-      entries: listOf(entriesPage),
+      entries,
       claims: listOf(claimsPage),
-      offers: listOf(offersPage).filter(
-        (offer) => Number(offer.quantity_claimed || 0) < Number(offer.quantity_total || 0),
-      ),
-      expires_at: expiresAt,
-      expired: crownsExpired(expiresAt),
+      offers: offers.filter((offer) => redeemers.has(offer.vendor_id)),
+      costs,
+      next_expiry: active[0]?.expires_at || "",
+      expiring: expiring.map((lot) => ({
+        id: lot.id,
+        remaining: lot.remaining,
+        expires_at: lot.expires_at,
+        days_left: lot.days_left,
+      })),
       rules: {
-        per_xof: CROWNS_PER_XOF,
-        cap: CROWN_CAP,
-        validity_months: CROWN_VALIDITY_MONTHS,
-        costs: CROWN_COSTS,
+        per_xof: settings.per_xof,
+        cap: settings.cap,
+        validity_months: settings.validity_months,
+        expiry_enabled: settings.expiry_enabled,
       },
     };
   });
 
-export const claimCrownOffer = createServerFn({ method: "POST" })
+export const claimCrownRewards = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .validator(
     z.object({
-      offer_id: z.string().min(1).max(80),
+      items: z
+        .array(
+          z.object({
+            offer_id: z.string().min(1).max(80),
+            quantity: z.number().int().min(1).max(10),
+          }),
+        )
+        .min(1)
+        .max(8),
       idempotency_key: z.string().min(8).max(80),
     }),
   )
   .handler(async ({ data, context }) => {
     const service = context.getBase44().asServiceRole;
 
-    // Rejeu d'un même clic : la réclamation déjà enregistrée est renvoyée.
     const previous = await service.entities.CrownClaim.filter(
       { idempotency_key: data.idempotency_key, user_id: context.user.id },
-      { limit: 1 },
+      { limit: 20 },
     );
-    const existing = listOf(previous)[0];
-    if (existing) {
+    const already = listOf(previous);
+    if (already.length) {
+      const settings = await loadSettings(service);
+      const { balance } = await balanceOf(service, context.user.id, settings);
       return {
-        code: existing.code,
-        product_name: existing.product_name,
-        vendor_name: existing.vendor_name,
-        balance: await balanceOf(service, context.user.id),
+        balance,
+        claims: already.map((claim) => ({
+          code: claim.code,
+          product_name: claim.product_name,
+          vendor_name: claim.vendor_name,
+          quantity: claim.quantity || 1,
+        })),
       };
     }
 
-    const offer = await service.entities.CrownOffer.get(data.offer_id).catch(() => null);
-    if (!offer || !offer.is_active) {
-      throw refuse("Cette récompense n'est plus proposée.", 404);
+    const settings = await loadSettings(service);
+    const costs = costsOf(settings);
+    const ids = [...new Set(data.items.map((item) => item.offer_id))];
+    const offers = listOf(
+      await service.entities.CrownOffer.filter({ id: { $in: ids } }, { limit: 40 }),
+    );
+
+    const lines = [];
+    for (const item of data.items) {
+      const offer = offers.find((candidate) => candidate.id === item.offer_id);
+      if (!offer || !offer.is_active) {
+        throw refuse("Cette récompense n'est plus proposée.", 404);
+      }
+      const remaining =
+        Number(offer.quantity_total || 0) - Number(offer.quantity_claimed || 0);
+      if (remaining < item.quantity) {
+        throw refuse(`Il ne reste pas assez de ${offer.product_name}.`, 409);
+      }
+      const cost = Number(costs[offer.category] ?? offer.cost_points ?? 0);
+      lines.push({
+        offer,
+        quantity: item.quantity,
+        cost,
+        total: roundPoints(cost * item.quantity),
+      });
     }
 
-    const claimed = Number(offer.quantity_claimed || 0);
-    const total = Number(offer.quantity_total || 0);
-    if (claimed >= total) {
-      throw refuse("Ce professionnel n'a plus de portions disponibles.", 409);
+    // Le professionnel doit toujours accepter les récompenses.
+    const vendorIds = [...new Set(lines.map((line) => line.offer.vendor_id))];
+    const vendors = listOf(
+      await service.entities.Vendor.filter({ id: { $in: vendorIds } }, { limit: 20 }),
+    );
+    for (const line of lines) {
+      const vendor = vendors.find((candidate) => candidate.id === line.offer.vendor_id);
+      if (!vendor || vendor.crown_redeem !== true) {
+        throw refuse("Ce professionnel n'accepte plus les récompenses.", 409);
+      }
     }
 
-    const cost = Math.max(0, Number(offer.cost_points) || 0);
-    const balance = await balanceOf(service, context.user.id);
-    if (balance < cost) {
-      throw refuse(`Il vous manque ${cost - balance} cochons pour cette récompense.`, 409);
-    }
-
-    const lastAcquisition = await lastAcquisitionOf(service, context.user.id);
-    if (crownsExpired(crownsExpiry(lastAcquisition?.created_date))) {
+    const { balance, lots } = await balanceOf(service, context.user.id, settings);
+    const total = roundPoints(lines.reduce((sum, line) => sum + line.total, 0));
+    if (total > balance) {
       throw refuse(
-        "Vos cochons ont expiré. Passez une nouvelle commande pour relancer le programme.",
+        `Il vous manque ${roundPoints(total - balance)} cochon(s) pour cette réclamation.`,
         409,
       );
     }
 
-    const code = newClaimCode();
-    const entry = await service.entities.CrownEntry.create({
-      user_id: context.user.id,
-      user_email: context.user.email,
-      points: -cost,
-      kind: "utilisation",
-      reason: `Cochons couronnés — ${offer.product_name} (${offer.vendor_name})`,
-      code,
-      idempotency_key: `claim-${data.idempotency_key}`,
-    });
-
-    await service.entities.CrownOffer.update(offer.id, { quantity_claimed: claimed + 1 });
-
-    // Relecture après écriture : deux échanges simultanés peuvent avoir lu la
-    // même quantité restante. Le second voit le dépassement et se retire.
-    const afterOffer = await service.entities.CrownOffer.get(offer.id).catch(() => null);
-    if (Number(afterOffer?.quantity_claimed || 0) > total) {
-      await service.entities.CrownOffer.update(offer.id, {
-        quantity_claimed: Math.max(0, Number(afterOffer?.quantity_claimed || 0) - 1),
-      });
-      await service.entities.CrownEntry.delete(entry.id);
-      throw refuse("Ce professionnel n'a plus de portions disponibles.", 409);
+    const parts = allocateLots(lots, total);
+    if (!parts.length) {
+      throw refuse("Vos cochons disponibles ne suffisent pas pour cette réclamation.", 409);
     }
 
-    const after = await balanceOf(service, context.user.id);
-    if (after < 0) {
-      await service.entities.CrownEntry.delete(entry.id);
-      await service.entities.CrownOffer.update(offer.id, {
-        quantity_claimed: Math.max(0, Number(afterOffer?.quantity_claimed || 0) - 1),
-      });
-      throw refuse("Votre solde de cochons ne suffit pas pour cette récompense.", 409);
+    const label = lines
+      .map((line) => `${line.quantity} × ${line.offer.product_name}`)
+      .join(", ");
+
+    // Débit lot par lot, en commençant par ceux qui expirent le plus tôt.
+    const debits = [];
+    for (let index = 0; index < parts.length; index += 1) {
+      debits.push(
+        await service.entities.CrownEntry.create({
+          user_id: context.user.id,
+          user_email: context.user.email,
+          points: -parts[index].points,
+          kind: "utilisation",
+          lot_id: parts[index].lot_id,
+          reason: label,
+          idempotency_key: `claim-${data.idempotency_key}-${index}`,
+        }),
+      );
     }
 
-    await service.entities.CrownClaim.create({
-      user_id: context.user.id,
-      user_email: context.user.email,
-      offer_id: offer.id,
-      vendor_id: offer.vendor_id,
-      vendor_name: offer.vendor_name,
-      product_name: offer.product_name,
-      category: offer.category,
-      cost_points: cost,
-      code,
-      status: "a_recuperer",
-      idempotency_key: data.idempotency_key,
-    });
+    // Quotas des offres, avec relecture pour éviter deux réclamations croisées.
+    const touched = [];
+    try {
+      for (const line of lines) {
+        await service.entities.CrownOffer.update(line.offer.id, {
+          quantity_claimed: Number(line.offer.quantity_claimed || 0) + line.quantity,
+        });
+        touched.push(line.offer);
+        const after = await service.entities.CrownOffer.get(line.offer.id).catch(() => null);
+        if (!after || Number(after.quantity_claimed || 0) > Number(after.quantity_total || 0)) {
+          throw refuse(`Il ne reste pas assez de ${line.offer.product_name}.`, 409);
+        }
+      }
+
+      const check = await balanceOf(service, context.user.id, settings);
+      if (check.balance < 0) {
+        throw refuse("Votre solde de cochons ne suffit pas pour cette réclamation.", 409);
+      }
+    } catch (error) {
+      for (const offer of touched) {
+        await service.entities.CrownOffer.update(offer.id, {
+          quantity_claimed: Number(offer.quantity_claimed || 0),
+        });
+      }
+      for (const debit of debits) {
+        await service.entities.CrownEntry.delete(debit.id);
+      }
+      throw error;
+    }
+
+    const claims = [];
+    for (const line of lines) {
+      claims.push(
+        await service.entities.CrownClaim.create({
+          user_id: context.user.id,
+          user_email: context.user.email,
+          offer_id: line.offer.id,
+          vendor_id: line.offer.vendor_id,
+          vendor_name: line.offer.vendor_name,
+          product_name: line.offer.product_name,
+          category: line.offer.category,
+          quantity: line.quantity,
+          cost_points: line.cost,
+          total_points: line.total,
+          code: newClaimCode(),
+          status: "a_recuperer",
+          idempotency_key: data.idempotency_key,
+        }),
+      );
+    }
 
     const { notify } = await import("@/lib/notify.server");
     await notify(service, {
       user_id: context.user.id,
       user_email: context.user.email,
       kind: "recompense",
-      title: "Récompense réservée",
-      body: `Présentez le code ${code} chez ${offer.vendor_name} pour retirer ${offer.product_name}.`,
+      title: "Récompenses réservées",
+      body: claims
+        .map(
+          (claim) =>
+            `${claim.quantity} × ${claim.product_name} chez ${claim.vendor_name} · code ${claim.code}`,
+        )
+        .join(" — "),
       action_url: "/couronnes",
       dedupe_key: `claim-${data.idempotency_key}`,
     });
 
+    const after = await balanceOf(service, context.user.id, settings);
     return {
-      code,
-      product_name: offer.product_name,
-      vendor_name: offer.vendor_name,
-      balance: after,
+      balance: after.balance,
+      claims: claims.map((claim) => ({
+        code: claim.code,
+        product_name: claim.product_name,
+        vendor_name: claim.vendor_name,
+        quantity: claim.quantity,
+      })),
     };
   });
 
 /* ------------------------------------------------------------- professionnel */
 
-export const getVendorCrownOffers = createServerFn({ method: "GET" })
+const EMPTY_CATEGORIES = { boisson: [], akassa: [], piron: [] };
+
+export const getVendorCrownSpace = createServerFn({ method: "GET" })
   .middleware([requireUser])
   .handler(async ({ context }) => {
     const service = context.getBase44().asServiceRole;
+    const settings = await loadSettings(service);
+    const costs = costsOf(settings);
     const vendor = await vendorForUser(context);
-    if (!vendor) return { vendor: null, products: [], offers: [], claims: [] };
+    if (!vendor) {
+      return {
+        vendor: null,
+        categories: EMPTY_CATEGORIES,
+        offers: [],
+        claims: [],
+        costs,
+        settings: {
+          validity_months: settings.validity_months,
+          expiry_enabled: settings.expiry_enabled,
+        },
+      };
+    }
 
     const [productsPage, offersPage, claimsPage] = await Promise.all([
-      service.entities.Product.filter(
-        { vendor_id: vendor.id, menu_part: { $in: ["boisson", "accompagnement"] } },
-        { sort: "position", limit: 120 },
-      ),
+      service.entities.Product.filter({ vendor_id: vendor.id }, { sort: "position", limit: 120 }),
       service.entities.CrownOffer.filter(
         { vendor_id: vendor.id },
         { sort: "-created_date", limit: 60 },
@@ -222,12 +331,50 @@ export const getVendorCrownOffers = createServerFn({ method: "GET" })
       ),
     ]);
 
+    // Les listes déroulantes viennent du catalogue réel du professionnel.
+    const categories = { boisson: [], akassa: [], piron: [] };
+    for (const product of listOf(productsPage)) {
+      if (product.is_available === false) continue;
+      const category = productCrownCategory(product);
+      if (!category) continue;
+      categories[category].push({
+        id: product.id,
+        name: product.name,
+        stock_qty: Number(product.stock_qty ?? -1),
+      });
+    }
+
     return {
-      vendor: { id: vendor.id, name: vendor.name, slug: vendor.slug },
-      products: listOf(productsPage),
+      vendor: {
+        id: vendor.id,
+        name: vendor.name,
+        slug: vendor.slug,
+        status: vendor.status,
+        crown_earn: vendor.crown_earn === true,
+        crown_redeem: vendor.crown_redeem === true,
+      },
+      categories,
       offers: listOf(offersPage),
       claims: listOf(claimsPage),
+      costs,
+      settings: {
+        validity_months: settings.validity_months,
+        expiry_enabled: settings.expiry_enabled,
+      },
     };
+  });
+
+export const setVendorCrownParticipation = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ earn: z.boolean(), redeem: z.boolean() }))
+  .handler(async ({ data, context }) => {
+    const service = context.getBase44().asServiceRole;
+    const vendor = await vendorForUser(context);
+    if (!vendor) throw refuse("Aucun profil associé à votre compte.");
+    return service.entities.Vendor.update(vendor.id, {
+      crown_earn: data.earn === true,
+      crown_redeem: data.redeem === true,
+    });
   });
 
 export const saveVendorCrownOffer = createServerFn({ method: "POST" })
@@ -236,32 +383,52 @@ export const saveVendorCrownOffer = createServerFn({ method: "POST" })
     z.object({
       id: z.string().max(80).optional(),
       product_id: z.string().min(1).max(80),
-      category: z.enum(["boisson", "akassa", "piron"]),
       quantity_total: z.number().int().min(1).max(500),
     }),
   )
   .handler(async ({ data, context }) => {
     const service = context.getBase44().asServiceRole;
+    const settings = await loadSettings(service);
+    const costs = costsOf(settings);
     const vendor = await vendorForUser(context);
     if (!vendor) throw refuse("Aucun profil associé à votre compte.");
-    if (vendor.status !== "publie" && context.user.role !== "admin") {
-      throw refuse("Votre fiche doit être publiée pour proposer des récompenses.", 409);
+    if (vendor.crown_redeem !== true) {
+      throw refuse("Activez d'abord « Accepter les récompenses ».", 409);
     }
 
     const product = await service.entities.Product.get(data.product_id).catch(() => null);
     if (!product || product.vendor_id !== vendor.id) {
       throw refuse("Cet article n'appartient pas à votre carte.");
     }
+    const category = productCrownCategory(product);
+    if (!category) {
+      throw refuse(
+        "Ce produit ne correspond à aucune des trois catégories du programme.",
+        409,
+      );
+    }
 
-    const payload = {
+    const stock = Number(product.stock_qty ?? -1);
+    if (stock >= 0 && data.quantity_total > stock) {
+      throw refuse(
+        `Votre stock de ${product.name} est de ${stock} : le quota ne peut pas le dépasser.`,
+        409,
+      );
+    }
+
+    const base = {
       product_id: product.id,
       product_name: product.name,
-      category: data.category,
-      cost_points: CROWN_COSTS[data.category] || 0,
+      category,
+      cost_points: costs[category] || 0,
       quantity_total: data.quantity_total,
       image_url: product.image_url || "",
       image_alt: product.image_alt || product.name,
       is_active: true,
+    };
+    const log = {
+      at: new Date().toISOString(),
+      by: context.user.email,
     };
 
     if (data.id) {
@@ -270,9 +437,22 @@ export const saveVendorCrownOffer = createServerFn({ method: "POST" })
         throw refuse("Cette récompense n'appartient pas à votre boutique.");
       }
       if (data.quantity_total < Number(existing.quantity_claimed || 0)) {
-        throw refuse("La quantité ne peut pas être inférieure aux récompenses déjà remises.", 409);
+        throw refuse(
+          "La quantité ne peut pas être inférieure aux récompenses déjà réclamées.",
+          409,
+        );
       }
-      return service.entities.CrownOffer.update(data.id, payload);
+      return service.entities.CrownOffer.update(data.id, {
+        ...base,
+        history: [
+          ...(Array.isArray(existing.history) ? existing.history : []),
+          {
+            ...log,
+            action: "quota",
+            detail: `${existing.quantity_total} → ${data.quantity_total}`,
+          },
+        ],
+      });
     }
 
     const active = await service.entities.CrownOffer.count({
@@ -282,11 +462,37 @@ export const saveVendorCrownOffer = createServerFn({ method: "POST" })
     if (active >= 30) throw refuse("Vous avez atteint la limite de 30 récompenses.", 409);
 
     return service.entities.CrownOffer.create({
-      ...payload,
+      ...base,
       vendor_id: vendor.id,
       vendor_name: vendor.name,
       vendor_slug: vendor.slug || "",
       quantity_claimed: 0,
+      history: [{ ...log, action: "creation", detail: `${data.quantity_total} réservés` }],
+    });
+  });
+
+export const setVendorCrownOfferActive = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ offer_id: z.string().min(1).max(80), is_active: z.boolean() }))
+  .handler(async ({ data, context }) => {
+    const service = context.getBase44().asServiceRole;
+    const vendor = await vendorForUser(context);
+    if (!vendor) throw refuse("Aucun profil associé à votre compte.");
+    const offer = await service.entities.CrownOffer.get(data.offer_id).catch(() => null);
+    if (!offer || offer.vendor_id !== vendor.id) {
+      throw refuse("Cette récompense n'appartient pas à votre boutique.");
+    }
+    return service.entities.CrownOffer.update(offer.id, {
+      is_active: data.is_active,
+      history: [
+        ...(Array.isArray(offer.history) ? offer.history : []),
+        {
+          at: new Date().toISOString(),
+          by: context.user.email,
+          action: data.is_active ? "reactivation" : "suspension",
+          detail: "",
+        },
+      ],
     });
   });
 
@@ -301,7 +507,19 @@ export const deleteVendorCrownOffer = createServerFn({ method: "POST" })
     if (!offer || offer.vendor_id !== vendor.id) {
       throw refuse("Cette récompense n'appartient pas à votre boutique.");
     }
-    // Les échanges déjà enregistrés restent valables : l'offre est seulement retirée.
+
+    // Une récompense déjà réclamée ne peut pas disparaître sans être honorée.
+    const open = await service.entities.CrownClaim.count({
+      offer_id: offer.id,
+      status: "a_recuperer",
+    });
+    if (open > 0) {
+      throw refuse(
+        "Des récompenses sont en attente de retrait : suspendez l'offre au lieu de la supprimer.",
+        409,
+      );
+    }
+
     if (Number(offer.quantity_claimed || 0) > 0) {
       return service.entities.CrownOffer.update(offer.id, { is_active: false });
     }
@@ -311,12 +529,7 @@ export const deleteVendorCrownOffer = createServerFn({ method: "POST" })
 
 export const setCrownClaimStatus = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .validator(
-    z.object({
-      claim_id: z.string().min(1).max(80),
-      status: z.enum(["remise", "annulee"]),
-    }),
-  )
+  .validator(z.object({ claim_id: z.string().min(1).max(80) }))
   .handler(async ({ data, context }) => {
     const service = context.getBase44().asServiceRole;
     const vendor = await vendorForUser(context);
@@ -331,22 +544,20 @@ export const setCrownClaimStatus = createServerFn({ method: "POST" })
     }
 
     const updated = await service.entities.CrownClaim.update(claim.id, {
-      status: data.status,
-      redeemed_at: data.status === "remise" ? new Date().toISOString() : "",
+      status: "remise",
+      redeemed_at: new Date().toISOString(),
     });
 
-    if (data.status === "remise") {
-      const { notify } = await import("@/lib/notify.server");
-      await notify(service, {
-        user_id: claim.user_id,
-        user_email: claim.user_email,
-        kind: "recompense",
-        title: "Récompense remise",
-        body: `${claim.product_name} vous a été remis chez ${claim.vendor_name}.`,
-        action_url: "/couronnes",
-        dedupe_key: `claim-done-${claim.id}`,
-      });
-    }
+    const { notify } = await import("@/lib/notify.server");
+    await notify(service, {
+      user_id: claim.user_id,
+      user_email: claim.user_email,
+      kind: "recompense",
+      title: "Récompense remise",
+      body: `${claim.quantity || 1} × ${claim.product_name} vous a été remis chez ${claim.vendor_name}.`,
+      action_url: "/couronnes",
+      dedupe_key: `claim-done-${claim.id}`,
+    });
 
     return updated;
   });

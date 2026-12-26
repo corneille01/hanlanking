@@ -160,6 +160,15 @@ export function VendorFilters({ communes, cities, quartiers, search, count, onLo
             />
             Accès facile
           </label>
+          <label className="flex min-h-[var(--cible-min)] items-center gap-[var(--s2)] text-[0.9rem]">
+            <input
+              type="checkbox"
+              className="h-[20px] w-[20px]"
+              checked={Boolean(search.crowns)}
+              onChange={(event) => apply({ crowns: event.target.checked || undefined })}
+            />
+            Fait gagner des cochons
+          </label>
         </div>
         {geoMessage ? <p className="aide">{geoMessage}</p> : null}
       </div>

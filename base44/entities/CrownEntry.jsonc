@@ -12,7 +12,7 @@
     },
     "points": {
       "type": "number",
-      "title": "Couronnes (n\u00e9gatif pour une utilisation)",
+      "title": "Cochons (n\u00e9gatif pour une utilisation)",
       "default": 0
     },
     "kind": {
@@ -39,6 +39,10 @@
     "order_id": {
       "type": "string",
       "title": "Commande li\u00e9e"
+    },
+    "lot_id": {
+      "type": "string",
+      "title": "Lot de points d\u00e9bit\u00e9"
     },
     "code": {
       "type": "string",

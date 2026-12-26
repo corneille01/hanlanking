@@ -7,6 +7,7 @@ import { ORDER_STATUS, REPORT_CATEGORY, REPORT_STATUS, VENDOR_STATUS } from "@/l
 import { formatXof } from "@/lib/format";
 import { StatusBadge } from "@/components/StatusBadge";
 import { LexiconAdmin } from "@/components/admin/LexiconAdmin";
+import { CrownAdmin } from "@/components/admin/CrownAdmin";
 import { AdminStats } from "@/components/admin/AdminStats";
 
 export function AdminDashboard({ data }) {
@@ -268,6 +269,8 @@ export function AdminDashboard({ data }) {
           })}
         </ul>
       </section>
+
+      <CrownAdmin />
 
       <LexiconAdmin terms={data.lexicon || []} />
     </div>
