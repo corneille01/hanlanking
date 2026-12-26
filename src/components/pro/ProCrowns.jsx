@@ -8,6 +8,8 @@ import {
   setCrownClaimStatus,
 } from "@/lib/server-fns-crowns";
 import { CROWN_CATEGORIES, CROWN_COSTS } from "@/lib/crowns";
+import { CROWN_ART } from "@/lib/crown-assets";
+import { Image } from "@/components/ui/image";
 
 const guessCategory = (product) => {
   const name = (product?.name || "").toLowerCase();
@@ -104,6 +106,13 @@ export function ProCrowns() {
 
   return (
     <div className="space-y-[var(--s5)] text-center">
+      <Image
+        src={CROWN_ART.badge}
+        alt="Badge des professionnels partenaires du programme"
+        fittingType="fit"
+        className="mx-auto h-[72px] w-[72px] object-contain"
+      />
+
       <section className="card p-[var(--s4)]">
         <h3 className="font-titre text-[1.1rem]">Proposer une récompense</h3>
         <p className="justifie mt-[var(--s2)] text-[0.9rem] text-[var(--gris)]">

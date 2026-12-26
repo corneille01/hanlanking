@@ -1,4 +1,4 @@
-import { CROWN_KIND } from "@/lib/crowns";
+import { CROWN_KIND, formatCochons } from "@/lib/crowns";
 
 /** Historique des mouvements de Couronnes, du plus récent au plus ancien. */
 export function CrownHistory({ entries }) {
@@ -33,7 +33,7 @@ export function CrownHistory({ entries }) {
               style={{ color: positive ? "var(--piment)" : "var(--erreur)" }}
             >
               {positive ? "+" : ""}
-              {entry.points}
+              {formatCochons(entry.points)}
             </span>
           </li>
         );

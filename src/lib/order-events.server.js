@@ -1,12 +1,18 @@
 import { courierSearchMoment } from "@/lib/delivery";
-import { CROWN_CAP, crownsForOrder } from "@/lib/crowns";
+import {
+  CROWN_CAP,
+  crownsForOrder,
+  eligibleAmountXof,
+  formatCochons,
+  roundPoints,
+} from "@/lib/crowns";
 import { notify } from "@/lib/notify.server";
 
 const orderLink = (order) => `/commandes/${order.id}?code=${order.access_code || ""}`;
 
 async function grantCrowns(service, order) {
   if (!order.customer_user_id) return 0;
-  const points = crownsForOrder(order.total_xof);
+  const points = crownsForOrder(eligibleAmountXof(order));
   if (points <= 0) return 0;
 
   const key = `order-${order.id}`;
@@ -22,8 +28,8 @@ async function grantCrowns(service, order) {
     query: { user_id: order.customer_user_id },
     sum: ["points"],
   });
-  const balance = Number(aggregate?.rows?.[0]?.sum_points || 0);
-  const granted = Math.min(points, Math.max(0, CROWN_CAP - balance));
+  const balance = roundPoints(aggregate?.rows?.[0]?.sum_points);
+  const granted = roundPoints(Math.min(points, Math.max(0, CROWN_CAP - balance)));
   if (granted <= 0) return 0;
 
   await service.entities.CrownEntry.create({
@@ -42,13 +48,56 @@ async function grantCrowns(service, order) {
     user_id: order.customer_user_id,
     user_email: order.customer_email,
     kind: "recompense",
-    title: `+${granted} cochon${granted > 1 ? "s" : ""}`,
+    title: `+${formatCochons(granted)} cochon${granted === 1 ? "" : "s"}`,
     body: `Merci pour la commande ${order.reference}. Vos cochons couronnés sont crédités.`,
     action_url: "/couronnes",
     dedupe_key: `crowns-${order.id}`,
   });
 
   return granted;
+}
+
+/**
+ * Annulation ou remboursement après crédit : correction négative traçable,
+ * sans jamais rendre le solde négatif ni retirer des points déjà dépensés.
+ */
+async function revokeCrowns(service, order) {
+  if (!order.customer_user_id) return 0;
+
+  const acquisition = await service.entities.CrownEntry.filter(
+    { idempotency_key: `order-${order.id}` },
+    { limit: 1 },
+  );
+  const entry = (Array.isArray(acquisition) ? acquisition : (acquisition?.items ?? []))[0];
+  if (!entry) return 0;
+
+  const correctionKey = `correction-${order.id}`;
+  const previous = await service.entities.CrownEntry.filter(
+    { idempotency_key: correctionKey },
+    { limit: 1 },
+  );
+  const already = Array.isArray(previous) ? previous : (previous?.items ?? []);
+  if (already.length) return 0;
+
+  const aggregate = await service.entities.CrownEntry.aggregate({
+    query: { user_id: order.customer_user_id },
+    sum: ["points"],
+  });
+  const balance = roundPoints(aggregate?.rows?.[0]?.sum_points);
+  const amount = roundPoints(Math.min(Number(entry.points) || 0, Math.max(0, balance)));
+  if (amount <= 0) return 0;
+
+  await service.entities.CrownEntry.create({
+    user_id: order.customer_user_id,
+    user_email: order.customer_email || "",
+    points: -amount,
+    kind: "correction",
+    reason: `Commande ${order.reference} annulée ou remboursée`,
+    order_id: order.id,
+    idempotency_key: correctionKey,
+  });
+
+  return amount;
 }
 
 /** Effets de bord d'un changement de statut de commande, tous idempotents. */
@@ -80,6 +129,7 @@ export async function afterOrderStatusChange(service, order, status) {
   }
 
   if (status === "annulee" || status === "remboursee") {
+    await revokeCrowns(service, order);
     await notify(service, {
       user_id: order.customer_user_id,
       user_email: order.customer_email,

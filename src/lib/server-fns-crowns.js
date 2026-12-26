@@ -9,6 +9,7 @@ import {
   crownsExpired,
   crownsExpiry,
   newClaimCode,
+  roundPoints,
 } from "@/lib/crowns";
 
 const listOf = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
@@ -19,7 +20,7 @@ async function balanceOf(service, userId) {
     query: { user_id: userId },
     sum: ["points"],
   });
-  return Number(aggregate?.rows?.[0]?.sum_points || 0);
+  return roundPoints(aggregate?.rows?.[0]?.sum_points);
 }
 
 /** Dernière commande créditée : elle fixe l'échéance du solde. */
