@@ -8,7 +8,7 @@ import {
 } from "@/lib/crowns";
 import { notify } from "@/lib/notify.server";
 import { addMonths } from "@/lib/crown-lots";
-import { loadSettings } from "@/lib/crowns.server";
+import { costsOf, loadSettings } from "@/lib/crowns.server";
 
 const orderLink = (order) => `/commandes/${order.id}?code=${order.access_code || ""}`;
 
@@ -24,6 +24,7 @@ async function grantCrowns(service, order) {
   if (points <= 0) return 0;
 
   const settings = await loadSettings(service);
+  if (settings.is_active === false) return 0;
 
   const key = `order-${order.id}`;
   const existing = await service.entities.CrownEntry.filter(
@@ -76,6 +77,20 @@ async function grantCrowns(service, order) {
     action_url: "/couronnes",
     dedupe_key: `crowns-${order.id}`,
   });
+
+  const costs = costsOf(settings);
+  const cheapest = Math.min(costs.boisson, costs.akassa, costs.piron);
+  if (balance < cheapest && roundPoints(balance + granted) >= cheapest) {
+    await notify(service, {
+      user_id: order.customer_user_id,
+      user_email: order.customer_email || "",
+      kind: "recompense",
+      title: "Une récompense est accessible",
+      body: "Votre solde permet désormais de réclamer une récompense chez un professionnel participant.",
+      action_url: "/couronnes",
+      dedupe_key: `crowns-unlocked-${order.id}`,
+    });
+  }
 
   return granted;
 }

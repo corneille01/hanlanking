@@ -25,7 +25,7 @@ export const Route = createFileRoute("/_authed/couronnes")({
 });
 
 function CrownsPage() {
-  const { balance, claims, entries, expired, offers, costs, expiring, rules, next_expiry } =
+  const { balance, claims, entries, expired, offers, costs, expiring, rules, next_expiry, active } =
     Route.useLoaderData();
 
   const soonest = expiring?.length
@@ -64,6 +64,14 @@ function CrownsPage() {
           expired={false}
         />
       </div>
+
+      {active === false ? (
+        <p className="mt-[var(--s3)] border border-[var(--erreur)] p-[var(--s3)] text-[0.9rem]">
+          <i className="fa-solid fa-circle-pause mr-[var(--s2)]" aria-hidden="true" />
+          Le programme est momentanément suspendu : vos cochons restent acquis, les réclamations
+          sont fermées jusqu'à sa réactivation.
+        </p>
+      ) : null}
 
       {soonest ? (
         <p className="mt-[var(--s3)] border border-[var(--gari)] p-[var(--s3)] text-[0.9rem]">

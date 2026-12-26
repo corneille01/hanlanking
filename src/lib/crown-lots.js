@@ -22,7 +22,7 @@ export function buildLots(entries, { validityMonths = 12, expiryEnabled = true }
   const now = Date.now();
 
   const lots = list
-    .filter((entry) => Number(entry.points) > 0 && entry.kind !== "correction")
+    .filter((entry) => Number(entry.points) > 0)
     .map((entry) => ({
       id: entry.id,
       created_date: entry.created_date,

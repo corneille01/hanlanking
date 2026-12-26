@@ -23,6 +23,7 @@ export const roundPoints = (value) => {
 /** Réglages par défaut du programme, recopiés dans l'entité d'administration. */
 export const DEFAULT_CROWN_SETTINGS = {
   key: "programme",
+  is_active: true,
   validity_months: CROWN_VALIDITY_MONTHS,
   expiry_enabled: true,
   extend_on_order: false,

@@ -44,6 +44,27 @@ export async function balanceOf(service, userId, settings) {
   return { balance: availablePoints(lots), lots };
 }
 
+/** Journal d'audit des opérations d'administration. */
+export async function writeAudit(service, context, entry) {
+  return service.entities.CrownAuditLog.create({
+    actor_id: context.user?.id || "",
+    actor_email: context.user?.email || "",
+    action: entry.action,
+    target_type: entry.target_type || "",
+    target_id: entry.target_id || "",
+    old_value: entry.old_value === undefined ? "" : String(entry.old_value),
+    new_value: entry.new_value === undefined ? "" : String(entry.new_value),
+    reason: entry.reason || "",
+  });
+}
+
+/** Identifiant du compte d'un professionnel, pour l'avertir dans l'application. */
+export async function userIdByEmail(service, email) {
+  if (!email) return "";
+  const page = await service.entities.User.filter({ email }, { limit: 1 }).catch(() => []);
+  return listOf(page)[0]?.id || "";
+}
+
 export async function vendorForUser(context) {
   const service = context.getBase44().asServiceRole;
   const page = await service.entities.Vendor.filter(

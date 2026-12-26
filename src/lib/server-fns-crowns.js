@@ -22,6 +22,7 @@ import {
   listOf,
   loadSettings,
   refuse,
+  userIdByEmail,
   vendorForUser,
 } from "@/lib/crowns.server";
 
@@ -114,6 +115,7 @@ export const getCrownProgram = createServerFn({ method: "GET" })
         remaining: lot.remaining,
         expires_at: lot.expires_at,
       })),
+      active: settings.is_active !== false,
       rules: {
         per_xof: settings.per_xof,
         cap: settings.cap,
@@ -162,6 +164,9 @@ export const claimCrownRewards = createServerFn({ method: "POST" })
     }
 
     const settings = await loadSettings(service);
+    if (settings.is_active === false) {
+      throw refuse("Le programme est momentanément suspendu.", 409);
+    }
     const costs = costsOf(settings);
     const ids = [...new Set(data.items.map((item) => item.offer_id))];
     const offers = listOf(
@@ -302,6 +307,50 @@ export const claimCrownRewards = createServerFn({ method: "POST" })
       dedupe_key: `claim-${data.idempotency_key}`,
     });
 
+    // Le professionnel concerné est averti, et son quota surveillé.
+    for (const line of lines) {
+      const vendor = vendors.find((candidate) => candidate.id === line.offer.vendor_id);
+      const ownerId = await userIdByEmail(service, vendor?.owner_email);
+      if (!ownerId) continue;
+      const claim = claims.find((candidate) => candidate.offer_id === line.offer.id);
+      if (claim) {
+        await notify(service, {
+          user_id: ownerId,
+          user_email: vendor.owner_email,
+          kind: "recompense",
+          title: "Nouvelle réclamation",
+          body: `${claim.quantity} × ${line.offer.product_name} · code ${claim.code} à présenter.`,
+          action_url: "/pro",
+          dedupe_key: `claim-pro-${claim.id}`,
+        });
+      }
+
+      const remainingAfter =
+        Number(line.offer.quantity_total || 0) -
+        (Number(line.offer.quantity_claimed || 0) + line.quantity);
+      if (remainingAfter <= 0) {
+        await notify(service, {
+          user_id: ownerId,
+          user_email: vendor.owner_email,
+          kind: "recompense",
+          title: "Quota de récompenses épuisé",
+          body: `${line.offer.product_name} : plus aucune unité réservée au programme.`,
+          action_url: "/pro",
+          dedupe_key: `offer-empty-${line.offer.id}`,
+        });
+      } else if (remainingAfter <= 2) {
+        await notify(service, {
+          user_id: ownerId,
+          user_email: vendor.owner_email,
+          kind: "recompense",
+          title: "Quota de récompenses presque épuisé",
+          body: `${line.offer.product_name} : ${remainingAfter} unité(s) restante(s).`,
+          action_url: "/pro",
+          dedupe_key: `offer-low-${line.offer.id}`,
+        });
+      }
+    }
+
     const after = await balanceOf(service, context.user.id, settings);
     return {
       balance: after.balance,
@@ -413,10 +462,26 @@ export const setVendorCrownParticipation = createServerFn({ method: "POST" })
     const service = context.getBase44().asServiceRole;
     const vendor = await vendorForUser(context);
     if (!vendor) throw refuse("Aucun profil associé à votre compte.");
-    return service.entities.Vendor.update(vendor.id, {
+    const updated = await service.entities.Vendor.update(vendor.id, {
       crown_earn: data.earn === true,
       crown_redeem: data.redeem === true,
     });
+
+    const { notify } = await import("@/lib/notify.server");
+    await notify(service, {
+      user_id: context.user.id,
+      user_email: context.user.email,
+      kind: "recompense",
+      title: "Participation aux Cochons Couronnés",
+      body:
+        data.earn || data.redeem
+          ? `Votre participation est enregistrée : cumul ${data.earn ? "activé" : "inactif"}, récompenses ${data.redeem ? "acceptées" : "refusées"}.`
+          : "Vous ne participez plus au programme. Vos points déjà gagnés restent acquis aux clients.",
+      action_url: "/pro",
+      dedupe_key: `participation-${vendor.id}-${Date.now()}`,
+    });
+
+    return updated;
   });
 
 export const saveVendorCrownOffer = createServerFn({ method: "POST" })
@@ -649,6 +714,21 @@ export const cancelCrownClaim = createServerFn({ method: "POST" })
           0,
           Number(offer.quantity_claimed || 0) - Number(claim.quantity || 1),
         ),
+      });
+    }
+
+    const vendor = await service.entities.Vendor.get(claim.vendor_id).catch(() => null);
+    const ownerId = await userIdByEmail(service, vendor?.owner_email);
+    if (ownerId) {
+      const { notify } = await import("@/lib/notify.server");
+      await notify(service, {
+        user_id: ownerId,
+        user_email: vendor.owner_email,
+        kind: "recompense",
+        title: "Réclamation annulée",
+        body: `${claim.quantity || 1} × ${claim.product_name} : le client a annulé, le quota est libéré.`,
+        action_url: "/pro",
+        dedupe_key: `claim-cancel-pro-${claim.id}`,
       });
     }
 

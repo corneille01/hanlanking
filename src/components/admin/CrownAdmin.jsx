@@ -2,15 +2,16 @@ import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { getCrownAdmin, saveCrownSettings } from "@/lib/server-fns-crown-admin";
-import { CROWN_KIND, formatCochons } from "@/lib/crowns";
+import { formatCochons } from "@/lib/crowns";
 import { CrownFunding } from "@/components/admin/CrownFunding";
+import { CrownAdminParticipants } from "@/components/admin/CrownAdminParticipants";
+import { CrownAdminClients } from "@/components/admin/CrownAdminClients";
+import { CrownAdminAudit } from "@/components/admin/CrownAdminAudit";
 
 const dateOf = (value) =>
-  value
-    ? new Date(value).toLocaleDateString("fr-FR", { timeZone: "Africa/Porto-Novo" })
-    : "";
+  value ? new Date(value).toLocaleDateString("fr-FR", { timeZone: "Africa/Porto-Novo" }) : "";
 
-/** Administration du programme : durée, expiration, coûts et traçabilité. */
+/** Administration du programme : paramètres, participants, clients, budgets, audit. */
 export function CrownAdmin() {
   const load = useServerFn(getCrownAdmin);
   const save = useServerFn(saveCrownSettings);
@@ -23,6 +24,7 @@ export function CrownAdmin() {
     const result = await load();
     setData(result);
     setForm({
+      is_active: result.settings.is_active !== false,
       validity_months: result.settings.validity_months,
       expiry_enabled: result.settings.expiry_enabled === true,
       extend_on_order: result.settings.extend_on_order === true,
@@ -31,6 +33,7 @@ export function CrownAdmin() {
       cost_boisson: result.settings.cost_boisson,
       cost_akassa: result.settings.cost_akassa,
       cost_piron: result.settings.cost_piron,
+      reason: "",
     });
   }, [load]);
 
@@ -41,10 +44,15 @@ export function CrownAdmin() {
   const submit = async (event) => {
     event.preventDefault();
     setError("");
+    if (form.reason.trim().length < 3) {
+      setError("Indiquez le motif de la modification (il est journalisé).");
+      return;
+    }
     setBusy(true);
     try {
       await save({
         data: {
+          is_active: form.is_active,
           validity_months: Number(form.validity_months),
           expiry_enabled: form.expiry_enabled,
           extend_on_order: form.extend_on_order,
@@ -53,9 +61,10 @@ export function CrownAdmin() {
           cost_boisson: Number(form.cost_boisson),
           cost_akassa: Number(form.cost_akassa),
           cost_piron: Number(form.cost_piron),
+          reason: form.reason.trim(),
         },
       });
-      toast.success("Réglages du programme enregistrés.");
+      toast.success("Paramètres enregistrés et journalisés.");
       await refresh();
     } catch (caught) {
       setError(caught?.message || "Enregistrement impossible.");
@@ -91,11 +100,26 @@ export function CrownAdmin() {
         Les Cochons Couronnés
       </h2>
       <p className="justifie mt-[var(--s2)] text-[0.9rem] text-[var(--gris)]">
-        Durée de validité, expiration, barème et coûts des trois récompenses. Les modifications
-        s'appliquent immédiatement, sans recalcul rétroactif des points déjà acquis.
+        Paramètres centraux, participants, portefeuilles, budgets et journal d'audit. Toute
+        modification exige un motif et laisse une trace.
       </p>
 
-      <form onSubmit={submit} className="mt-[var(--s4)] grid gap-[var(--s3)] text-start sm:grid-cols-2">
+      <form
+        onSubmit={submit}
+        className="mt-[var(--s4)] grid gap-[var(--s3)] text-start sm:grid-cols-2"
+      >
+        <label className="flex min-h-[var(--cible-min)] items-center gap-[var(--s2)] sm:col-span-2">
+          <input
+            type="checkbox"
+            className="h-[20px] w-[20px]"
+            checked={form.is_active}
+            onChange={(event) =>
+              setForm((current) => ({ ...current, is_active: event.target.checked }))
+            }
+          />
+          Programme actif (cumul et réclamations ouverts)
+        </label>
+
         {field("validity_months", "Durée de validité (mois)", 1, 60)}
         {field("per_xof", "FCFA par cochon", 100, 100000)}
         {field("cap", "Plafond du portefeuille", 10, 100000)}
@@ -126,6 +150,17 @@ export function CrownAdmin() {
           Prolonger la validité à chaque commande
         </label>
 
+        <label className="text-[0.85rem] sm:col-span-2">
+          Motif de la modification (obligatoire)
+          <input
+            type="text"
+            className="field mt-[2px]"
+            maxLength={300}
+            value={form.reason}
+            onChange={(event) => setForm((current) => ({ ...current, reason: event.target.value }))}
+          />
+        </label>
+
         {error ? (
           <p className="text-[0.85rem] text-[var(--erreur)] sm:col-span-2" role="alert">
             {error}
@@ -133,7 +168,7 @@ export function CrownAdmin() {
         ) : null}
 
         <button type="submit" className="btn btn-primary sm:col-span-2" disabled={busy}>
-          Enregistrer les réglages
+          Enregistrer les paramètres
         </button>
       </form>
 
@@ -179,39 +214,16 @@ export function CrownAdmin() {
         </div>
       </div>
 
-      <div className="mt-[var(--s5)]">
+      <div className="mt-[var(--s5)] space-y-[var(--s5)]">
+        <CrownAdminParticipants participants={data.participants || []} onChanged={refresh} />
+        <CrownAdminClients clients={data.clients || []} onChanged={refresh} />
         <CrownFunding offers={data.offers || []} onSaved={refresh} />
-      </div>
-
-      <div className="mt-[var(--s5)] text-start">
-        <h3 className="font-titre text-[1rem]">Historique des mouvements</h3>
-        <p className="aide">
-          {data.pendingClaims} récompense(s) en attente de retrait · aujourd'hui {data.date_label}
-        </p>
-        <ul className="mt-[var(--s2)] divide-y divide-[var(--filet)] border-y border-[var(--filet)] text-[0.9rem]">
-          {data.history.map((entry) => {
-            const kind = CROWN_KIND[entry.kind] || CROWN_KIND.acquisition;
-            return (
-              <li key={entry.id} className="flex items-start justify-between gap-[var(--s2)] py-[var(--s2)]">
-                <div className="min-w-0">
-                  <p className="break-words font-semibold">{entry.reason || kind.label}</p>
-                  <p className="text-[0.8rem] text-[var(--gris)]">
-                    {entry.user} · {kind.label} · {dateOf(entry.created_date)}
-                  </p>
-                </div>
-                <span
-                  className="whitespace-nowrap font-bold"
-                  style={{
-                    color: Number(entry.points) >= 0 ? "var(--piment)" : "var(--erreur)",
-                  }}
-                >
-                  {Number(entry.points) >= 0 ? "+" : ""}
-                  {formatCochons(entry.points)}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+        <CrownAdminAudit
+          audit={data.audit || []}
+          history={data.history || []}
+          pendingClaims={data.pendingClaims}
+          dateLabel={data.date_label}
+        />
       </div>
     </section>
   );

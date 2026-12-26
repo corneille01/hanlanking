@@ -7,6 +7,11 @@
       "title": "Cl\u00e9 de configuration",
       "default": "programme"
     },
+    "is_active": {
+      "type": "boolean",
+      "title": "Programme actif",
+      "default": true
+    },
     "validity_months": {
       "type": "number",
       "title": "Dur\u00e9e de validit\u00e9 (mois)",

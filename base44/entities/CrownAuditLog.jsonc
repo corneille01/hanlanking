@@ -1,0 +1,78 @@
+{
+  "name": "CrownAuditLog",
+  "type": "object",
+  "properties": {
+    "actor_id": {
+      "type": "string",
+      "title": "Administrateur"
+    },
+    "actor_email": {
+      "type": "string",
+      "title": "Courriel de l'administrateur"
+    },
+    "action": {
+      "type": "string",
+      "title": "Op\u00e9ration"
+    },
+    "target_type": {
+      "type": "string",
+      "title": "Type de cible",
+      "enum": [
+        "parametre",
+        "professionnel",
+        "offre",
+        "client",
+        "reclamation"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "yellow",
+        "purple",
+        "gray"
+      ]
+    },
+    "target_id": {
+      "type": "string",
+      "title": "Identifiant de la cible"
+    },
+    "old_value": {
+      "type": "string",
+      "title": "Ancienne valeur"
+    },
+    "new_value": {
+      "type": "string",
+      "title": "Nouvelle valeur"
+    },
+    "reason": {
+      "type": "string",
+      "title": "Motif",
+      "maxLength": 500
+    }
+  },
+  "required": [
+    "action"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
