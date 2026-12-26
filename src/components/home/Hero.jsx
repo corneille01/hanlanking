@@ -20,7 +20,7 @@ export function Hero() {
 
 
 <h1 className="equilibre font-titre font-extrabold text-[clamp(2.1rem,5.4vw,3.6rem)] leading-[1.06]">
-  <span style={{ color: "#6B3F25", fontWeight: 800 }}>
+  <span style={{ color: "#6b1624", fontWeight: 800 }}>
     HANLAN, FLÈ GUY
   </span>
   {" "}  LE PORC GRILLÉ QUI RASSEMBLE !
