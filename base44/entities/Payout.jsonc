@@ -1,0 +1,111 @@
+{
+  "name": "Payout",
+  "type": "object",
+  "properties": {
+    "order_id": {
+      "type": "string",
+      "title": "Commande"
+    },
+    "order_reference": {
+      "type": "string",
+      "title": "R\u00e9f\u00e9rence de la commande"
+    },
+    "vendor_id": {
+      "type": "string",
+      "title": "Professionnel"
+    },
+    "vendor_name": {
+      "type": "string",
+      "title": "Nom du professionnel"
+    },
+    "vendor_owner_email": {
+      "type": "string",
+      "title": "Compte du professionnel"
+    },
+    "payout_phone": {
+      "type": "string",
+      "title": "Num\u00e9ro de reversement (Mobile Money)"
+    },
+    "total_xof": {
+      "type": "number",
+      "title": "Montant encaiss\u00e9 (FCFA)"
+    },
+    "commission_xof": {
+      "type": "number",
+      "title": "Commission HANLAN (FCFA)",
+      "default": 0
+    },
+    "amount_xof": {
+      "type": "number",
+      "title": "Montant \u00e0 reverser au professionnel (FCFA)"
+    },
+    "provider": {
+      "type": "string",
+      "title": "Prestataire de paiement"
+    },
+    "reference": {
+      "type": "string",
+      "title": "R\u00e9f\u00e9rence de la transaction"
+    },
+    "status": {
+      "type": "string",
+      "title": "\u00c9tat du reversement",
+      "enum": [
+        "a_reverser",
+        "envoye",
+        "telephone_manquant",
+        "echoue"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red",
+        "red"
+      ],
+      "default": "a_reverser"
+    },
+    "sent_at": {
+      "type": "string",
+      "title": "Envoy\u00e9 le"
+    },
+    "note": {
+      "type": "string",
+      "title": "Note interne"
+    }
+  },
+  "required": [
+    "order_id",
+    "vendor_id",
+    "amount_xof",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.vendor_owner_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

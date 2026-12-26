@@ -1,16 +1,47 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { createCheckoutSession } from "@/lib/server-fns";
+import { getKkiapayPayment } from "@/lib/server-fns-kkiapay";
+import { KkiapayPayButton } from "@/components/order/KkiapayPayButton";
 
 /**
  * Paiement en ligne d'une commande déjà enregistrée.
- * Le montant est fixé côté serveur ; le navigateur ne fait qu'ouvrir la page
- * de paiement du prestataire.
+ * Le montant est fixé côté serveur. Kkiapay (Mobile Money) est proposé en
+ * priorité et s'ouvre dans l'application ; Stripe reste le repli par carte.
  */
 export function PayOnlineButton({ orderId, code, disabled = false }) {
   const start = useServerFn(createCheckoutSession);
+  const prepare = useServerFn(getKkiapayPayment);
+  const [kkiapay, setKkiapay] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    let alive = true;
+    prepare({ data: { order_id: orderId, code } })
+      .then((result) => {
+        if (alive) setKkiapay(result);
+      })
+      .catch(() => {
+        if (alive) setKkiapay({ enabled: false });
+      });
+    return () => {
+      alive = false;
+    };
+  }, [orderId, code]);
+
+  if (kkiapay?.enabled && kkiapay?.public_key && !kkiapay.alreadyPaid && !kkiapay.error) {
+    return (
+      <KkiapayPayButton
+        orderId={orderId}
+        code={code}
+        amount={kkiapay.amount}
+        publicKey={kkiapay.public_key}
+        sandbox={kkiapay.sandbox}
+        disabled={disabled}
+      />
+    );
+  }
 
   const pay = async () => {
     setError("");
@@ -50,9 +81,9 @@ export function PayOnlineButton({ orderId, code, disabled = false }) {
         <i className="fa-solid fa-credit-card" aria-hidden="true" />
         {busy ? "Ouverture du paiement…" : "Payer en ligne par carte"}
       </button>
-      {error ? (
+      {kkiapay?.error || error ? (
         <p className="mt-[var(--s2)] text-[0.9rem] text-[var(--erreur)]" role="alert">
-          {error}
+          {kkiapay?.error || error}
         </p>
       ) : null}
     </div>

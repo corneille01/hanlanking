@@ -140,22 +140,13 @@ export const Route = createFileRoute("/api/public-routes/stripe-webhook")({
           return Response.json({ received: true, duplicate: true });
         }
 
-        await confirmStock(service, order);
-
-        const paid = await service.entities.Order.update(order.id, {
-          payment_status: "regle",
-          payment_provider: "stripe",
-          payment_reference: session.payment_intent || session.id,
-          paid_at: new Date().toISOString(),
-          status: ["en_attente", "en_attente_paiement", "paiement_en_cours"].includes(order.status)
-            ? "payee"
-            : order.status,
-          stock_holds: [],
-          stock_hold_until: "",
+        // Commande réglée, stock validé, reversement du professionnel enregistré
+        // et préparation lancée : même traitement que le paiement Kkiapay.
+        const { markOrderPaid } = await import("@/lib/payment.server");
+        await markOrderPaid(service, order, {
+          provider: "stripe",
+          reference: session.payment_intent || session.id,
         });
-
-        const { afterPaymentConfirmed } = await import("@/lib/order-events.server");
-        await afterPaymentConfirmed(service, paid);
 
         return Response.json({ received: true });
       },
