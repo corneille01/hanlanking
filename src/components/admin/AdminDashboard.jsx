@@ -54,10 +54,6 @@ export function AdminDashboard({ data }) {
           <i className="fa-solid fa-users-gear" aria-hidden="true" />
           Gestion des comptes
         </Link>
-        <Link to="/admin/classement" className="btn btn-outline">
-          <i className="fa-solid fa-trophy" aria-hidden="true" />
-          Classement quotidien
-        </Link>
       </div>
 
       <PaymentAlerts alerts={data.paymentAlerts || []} />

@@ -5,17 +5,17 @@ import { VendorRow } from "@/components/home/VendorRow";
 import { Manifesto } from "@/components/home/Manifesto";
 import { Steps } from "@/components/home/Steps";
 import { StatusLegend } from "@/components/home/StatusLegend";
-import { HonoredVendors } from "@/components/home/HonoredVendors";
+import { HomeHighlights } from "@/components/home/HomeHighlights";
 import { listVendors } from "@/lib/server-fns";
-import { getHonoredVendors } from "@/lib/server-fns-ranking";
+import { getTrends } from "@/lib/server-fns-trends";
 
 export const Route = createFileRoute("/_site/")({
   loader: async () => {
-    const [vendors, honored] = await Promise.all([
+    const [vendors, trends] = await Promise.all([
       listVendors({ data: {} }),
-      getHonoredVendors(),
+      getTrends(),
     ]);
-    return { ...vendors, honored };
+    return { ...vendors, trends: trends.entries || [] };
   },
   head: () => ({
     meta: [
@@ -31,18 +31,17 @@ export const Route = createFileRoute("/_site/")({
 });
 
 function HomePage() {
-  const { vendors, honored } = Route.useLoaderData();
+  const { vendors, trends } = Route.useLoaderData();
 
   return (
     <>
       <Hero />
-      <HonoredVendors data={honored} />
+      <HomeHighlights initialTrends={trends} vendors={vendors} />
       {/* Fonds alternés : une nuance plus blanche (--cendre-3) sépare une
           section sur deux, sans rupture avec la charte. */}
       <div className="bg-[var(--cendre-3)]">
         <ReceptionChoice />
       </div>
-      <VendorRow vendors={vendors} />
       <Manifesto />
       <Steps />
       <div className="bg-[var(--cendre-3)]">
