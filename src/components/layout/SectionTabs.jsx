@@ -11,6 +11,11 @@ export function SectionTabs() {
   const [top, setTop] = useState(0);
 
   useEffect(() => {
+    // L'accueil a déjà sa barre de menu : pas d'onglets de sections.
+    if (pathname === "/") {
+      setTabs([]);
+      return;
+    }
     let frame = 0;
     const scan = () => {
       frame = 0;
@@ -45,7 +50,7 @@ export function SectionTabs() {
     };
   }, [pathname]);
 
-  if (!tabs.length) return null;
+  if (pathname === "/" || !tabs.length) return null;
 
   function goTo(node, event) {
     const bar = event.currentTarget.closest("nav");

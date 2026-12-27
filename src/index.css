@@ -371,6 +371,12 @@
     background: color-mix(in srgb, var(--gari) 86%, var(--charbon));
   }
 
+  /* Variante du bouton gari avec un texte blanc, pour les appels à l'action
+     mis en exergue (enregistrement d'un point de vente). */
+  .btn-gari-blanc {
+    color: var(--blanc);
+  }
+
   .btn-outline {
     background: transparent;
     border-color: var(--trait);
