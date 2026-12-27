@@ -29,12 +29,17 @@ export function Steps() {
         />
         <ol className="mt-[var(--s5)] grid gap-[var(--s5)] md:grid-cols-3">
           {STEPS.map((step) => (
-            <li key={step.n} className="border-t-2 border-[var(--kpete)] pt-[var(--s4)]">
-              <span className="font-titre text-[2rem] font-extrabold leading-none text-[var(--kpete)]">
+            <li
+              key={step.n}
+              className="flex flex-col items-center border-t-2 border-[var(--kpete)] pt-[var(--s4)] text-center"
+            >
+              <span className="forme-ronde flex h-[52px] w-[52px] items-center justify-center bg-[var(--kpete)] font-titre text-[1.35rem] font-extrabold leading-none text-[var(--sur-kpete)]">
                 {step.n}
               </span>
-              <h3 className="mt-[var(--s2)] font-titre text-[1.15rem]">{step.title}</h3>
-              <p className="mt-[var(--s2)] text-[0.98rem] text-[var(--gris)]">{step.text}</p>
+              <h3 className="mt-[var(--s3)] font-titre text-[1.05rem] uppercase">{step.title}</h3>
+              <p className="justifie mt-[var(--s2)] w-full text-[0.98rem] text-[var(--gris)]">
+                {step.text}
+              </p>
             </li>
           ))}
         </ol>

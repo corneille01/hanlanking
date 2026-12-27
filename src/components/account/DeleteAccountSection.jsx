@@ -46,7 +46,7 @@ export default function DeleteAccountSection() {
             Votre nom, votre téléphone et votre adresse sont effacés de vos commandes. Les commandes
             elles-mêmes restent enregistrées, sans lien avec vous, pour la comptabilité.
           </li>
-          <li>Vos Couronnes et vos notifications sont supprimées, ainsi que vos favoris et votre panier sur cet appareil.</li>
+          <li>Votre Roi cochon et vos notifications sont supprimés, ainsi que vos favoris et votre panier sur cet appareil.</li>
           <li>Vos avis restent publiés, signés « Compte supprimé ».</li>
           <li>
             Une commande en cours n'est pas annulée : le professionnel continue de la préparer et
@@ -74,7 +74,7 @@ export default function DeleteAccountSection() {
               Supprimer définitivement votre compte ?
             </AlertDialogTitle>
             <AlertDialogDescription className="text-[0.95rem] text-[var(--gris)]">
-              Vos données personnelles seront effacées et vos Couronnes perdues. Vos commandes
+              Vos données personnelles seront effacées et votre Roi cochon perdu. Vos commandes
               resteront enregistrées sans votre nom. Cette action ne peut pas être annulée.
             </AlertDialogDescription>
           </AlertDialogHeader>

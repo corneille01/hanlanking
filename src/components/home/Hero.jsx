@@ -15,26 +15,23 @@ export function Hero() {
   return (
     <section className="border-b border-[var(--filet)]">
       <div className="u-container grid items-center gap-[var(--s6)] py-[var(--s7)] lg:grid-cols-[1.02fr_1fr] lg:gap-[var(--s7)] lg:py-[var(--s8)]">
-        <div>
-        
+        <div className="text-center">
+          <h1 className="equilibre font-titre font-extrabold text-[clamp(2.1rem,5.4vw,3.6rem)] leading-[1.06]">
+            <span className="hanlan-marque">HANLAN, FLÈ GUY</span>{" "}
+            LE PORC GRILLÉ QUI RASSEMBLE !
+          </h1>
 
-
-<h1 className="equilibre font-titre font-extrabold text-[clamp(2.1rem,5.4vw,3.6rem)] leading-[1.06]">
-  <span style={{ color: "#6b1624", fontWeight: 800 }}>
-    HANLAN, FLÈ GUY
-  </span>
-  {" "}  LE PORC GRILLÉ QUI RASSEMBLE !
-</h1>
-
-<p className="mesure mt-[var(--s4)] text-[1.05rem] text-[var(--gris)]">
-  Découvrez les professionnels du porc grillé, savourez
-  des cuissons maîtrisées et composez votre assiette avec
-  vos accompagnements préférés. Commandez en quelques clics
-  et profitez du retrait sur place ou de la livraison.
-</p>
-
-
-
+          <p className="mesure mx-auto mt-[var(--s4)] text-[1.05rem] text-[var(--gris)]">
+            <strong className="font-bold text-[var(--kpete)]">
+              Découvrez les professionnels du porc grillé
+            </strong>
+            , savourez des cuissons maîtrisées et composez votre assiette avec vos
+            accompagnements préférés. Commandez{" "}
+            <strong className="font-bold text-[var(--braise)]">en quelques clics</strong> et
+            profitez du{" "}
+            <strong className="font-bold text-[var(--lagune)]">retrait sur place ou</strong> de
+            la <strong className="font-bold text-[var(--lagune)]">livraison</strong>.
+          </p>
 
           <form
             onSubmit={search}

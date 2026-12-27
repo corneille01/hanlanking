@@ -23,6 +23,9 @@
 
   /* Surfaces et filets */
   --surface: #ffffff;
+  /* Nuance de fond qui alterne avec --cendre d'une section à l'autre : très
+     proche, juste assez différente pour rendre la transition perceptible. */
+  --cendre-3: #e7eae4;
   --filet: rgba(107, 115, 109, 0.26);
   --voile: rgba(29, 31, 30, 0.58);
   --sur-kpete: #ffffff;
@@ -109,6 +112,7 @@
     --gris: #b7bdb8;
     --erreur: #f2a3a3;
     --surface: #1b1e1c;
+    --cendre-3: #1f2221;
     --filet: rgba(142, 150, 143, 0.3);
     --voile: rgba(0, 0, 0, 0.62);
     --sur-kpete: #161817;
@@ -197,6 +201,15 @@
     -webkit-hyphens: auto;
   }
 
+  /* Les listes de navigation et de pied de page restent centrées. */
+  nav li,
+  footer li,
+  footer p,
+  footer h3 {
+    text-align: center;
+    hyphens: none;
+  }
+
   /* Les champs de saisie gardent un texte aligné à gauche pour la frappe. */
   input,
   textarea,
@@ -217,13 +230,16 @@
   }
 
   /* Hiérarchie des graisses Montserrat : une seule famille, quatre niveaux. */
+  /* Titres de section : majuscules et graisse forte, sur toutes les pages. */
   h2 {
-    font-weight: 700;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
   }
 
   h3,
   h4 {
-    font-weight: 600;
+    font-weight: 700;
   }
 
   /* Texte rédactionnel : justification typographique, coupure des mots pour
@@ -319,6 +335,7 @@
   .btn-primary {
     background: var(--kpete);
     color: var(--sur-kpete);
+    border-color: color-mix(in srgb, var(--kpete) 74%, var(--charbon));
   }
 
   .btn-primary:hover:not(:disabled) {
@@ -328,6 +345,7 @@
   .btn-gari {
     background: var(--gari);
     color: var(--sur-gari);
+    border-color: color-mix(in srgb, var(--gari) 74%, var(--charbon));
   }
 
   .btn-gari:hover:not(:disabled) {
@@ -431,6 +449,12 @@
 
   .note-minimum[data-reached="true"] {
     border-color: var(--piment);
+  }
+
+  /* Le nom de la marque garde partout sa couleur chocolat. */
+  .hanlan-marque {
+    color: var(--kpete);
+    font-weight: 800;
   }
 
   .lien {

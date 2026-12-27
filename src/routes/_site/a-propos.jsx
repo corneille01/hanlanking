@@ -4,11 +4,11 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 export const Route = createFileRoute("/_site/a-propos")({
   head: () => ({
     meta: [
-      { title: "À propos — HANLAN BÉNIN" },
+      { title: "À propos — HANLAN" },
       {
         name: "description",
         content:
-          "HANLAN BÉNIN valorise le hanlan, le porc grillé de Porto-Novo : découvrir les professionnels vérifiés, composer sa commande, suivre sa préparation et faire reconnaître les métiers de la filière.",
+          "HANLAN valorise le hanlan, le porc grillé de Porto-Novo : découvrir les professionnels vérifiés, composer sa commande, suivre sa préparation et faire reconnaître les métiers de la filière.",
       },
     ],
   }),
@@ -20,12 +20,12 @@ function AboutPage() {
     <div className="u-container py-[var(--s6)]">
       <Breadcrumbs items={[{ label: "À propos" }]} />
       <h1 className="mt-[var(--s3)] font-titre text-[clamp(1.8rem,4vw,2.4rem)]">
-        À propos de HANLAN BÉNIN
+        À propos de <span className="hanlan-marque">HANLAN</span>
       </h1>
 
       <div className="justifie mesure mt-[var(--s4)] space-y-[var(--s3)] text-[var(--gris)]">
         <p>
-          HANLAN BÉNIN est une plateforme béninoise consacrée au hanlan, le porc grillé préparé et
+          <span className="hanlan-marque">HANLAN</span> est une plateforme béninoise consacrée au hanlan, le porc grillé préparé et
           vendu à Porto-Novo, et aux métiers qui l'accompagnent : grilleurs, préparatrices de
           garnitures et de sauces, vendeuses d'accompagnements et de boissons, livreurs. Elle
           rassemble en un même endroit des fiches de professionnels dont l'existence et l'activité
@@ -46,10 +46,10 @@ function AboutPage() {
           Elle sert aussi les professionnels de la filière, souvent absents des services de commande
           en ligne : créer une fiche, publier sa carte, gérer son stock et ses horaires, suivre ses
           commandes et construire une réputation par les avis de clients ayant réellement commandé.
-          Un programme de fidélité, les Couronnes, récompense les commandes réglées.
+          Un programme de fidélité, le Roi cochon, récompense les commandes réglées.
         </p>
         <p>
-          La plateforme est conçue et développée par l'équipe du projet HANLAN BÉNIN. Les contenus
+          La plateforme est conçue et développée par l'équipe du projet HANLAN. Les contenus
           patrimoniaux, le vocabulaire culinaire et les définitions sont rédigés avec des personnes
           ressources de la filière et restent à valider par des locuteurs de Porto-Novo. Les fiches
           marquées « Démo » sont des exemples fictifs, sans valeur contractuelle, et le badge
@@ -57,7 +57,7 @@ function AboutPage() {
         </p>
       </div>
 
-      <div className="mt-[var(--s5)] flex flex-wrap gap-[var(--s3)]">
+      <div className="mt-[var(--s5)] flex flex-wrap justify-center gap-[var(--s3)]">
         <Link to="/vendeurs" className="btn btn-primary">
           Découvrir les professionnels
         </Link>

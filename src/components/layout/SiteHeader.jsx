@@ -1,17 +1,23 @@
 import { useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Logo } from "@/components/Logo";
+import { Image } from "@/components/ui/image";
 import { BackButton } from "@/components/layout/BackButton";
 import { useCart } from "@/lib/CartContext";
 import { useAuth } from "@/lib/AuthContext";
 import { useFavorites } from "@/lib/FavoritesContext";
 import { NotificationsBell } from "@/components/layout/NotificationsBell";
+import { CROWN_ART } from "@/lib/crown-assets";
 
+// Chaque entrée du menu porte son icône, la même que dans la barre du bas.
 const NAV = [
-  { to: "/vendeurs", label: "Professionnels" },
-  { to: "/hanlan", label: "Histoire et dictionnaire" },
-  { to: "/pro", label: "Espace pro" },
+  { to: "/vendeurs", label: "Professionnels", icon: "fa-store" },
+  { to: "/hanlan", label: "Histoire et dictionnaire", icon: "fa-book-open" },
+  { to: "/pro", label: "Enregistrer mon point de vente", icon: "fa-shop" },
 ];
+
+// Icône du programme de fidélité : le petit cochon couronné.
+const PIG_ICON = CROWN_ART.wallet;
 
 // Compteur posé dans l'angle supérieur droit de l'icône.
 const Badge = ({ value }) =>
@@ -37,9 +43,9 @@ export function SiteHeader() {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-[var(--filet)] bg-[var(--cendre)] pt-[env(safe-area-inset-top)]">
-        <div className="u-container flex h-[68px] items-center gap-[var(--s3)]">
+        <div className="u-container flex h-[72px] items-center gap-[var(--s2)]">
           {showBack ? <BackButton /> : null}
-          <Link to="/" aria-label="HANLAN BÉNIN GO, retour à l'accueil" className="shrink-0">
+          <Link to="/" aria-label="HANLAN, retour à l'accueil" className="shrink-0">
             <Logo />
           </Link>
 
@@ -49,16 +55,22 @@ export function SiteHeader() {
           >
             {NAV.map((item) => (
               <Link key={item.to} to={item.to} className="btn btn-quiet px-[var(--s3)] text-[0.95rem]">
+                <i className={`fa-solid ${item.icon} text-[0.9em]`} aria-hidden="true" />
                 {item.label}
               </Link>
             ))}
           </nav>
 
           <div className="ml-auto flex items-center gap-[var(--s1)]">
-            {/* Sur téléphone, la barre du bas porte déjà panier, couronne et
-                compte : l'en-tête propose l'espace professionnel. */}
-            <Link to="/pro" className="btn btn-outline px-[var(--s2)] text-[0.85rem] lg:hidden">
-              Espace pro
+            {/* Sur téléphone, la barre du bas porte déjà panier, Roi cochon et
+                compte : l'en-tête propose l'enregistrement du point de vente. */}
+            <Link
+              to="/pro"
+              aria-label="Enregistrer mon point de vente"
+              className="btn btn-outline px-[var(--s2)] text-[0.8rem] lg:hidden"
+            >
+              <i className="fa-solid fa-shop text-[0.9em]" aria-hidden="true" />
+              Point de vente
             </Link>
 
             <Link to="/vendeurs" className="btn btn-commander hidden text-[0.9rem] md:inline-flex">
@@ -69,12 +81,15 @@ export function SiteHeader() {
             <Link
               to="/couronnes"
               className="btn btn-quiet hidden px-[var(--s2)] lg:inline-flex"
-              aria-label="Mes Cochons Couronnés"
+              aria-label="Mon Roi cochon"
             >
-              <span className="relative">
-                <i className="fa-solid fa-crown" aria-hidden="true" />
-              </span>
-              <span className="hidden xl:inline">Couronnes</span>
+              <Image
+                src={PIG_ICON}
+                alt=""
+                fittingType="fit"
+                className="h-[22px] w-[22px] object-contain"
+              />
+              <span className="hidden xl:inline">Roi cochon</span>
             </Link>
 
             <NotificationsBell />
@@ -152,50 +167,60 @@ export function SiteHeader() {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className="flex min-h-[var(--cible-min)] items-center border-b border-[var(--filet)] font-semibold"
+                  className="flex min-h-[var(--cible-min)] items-center justify-center gap-[var(--s2)] border-b border-[var(--filet)] font-semibold"
                   onClick={() => setOpen(false)}
                 >
+                  <i className={`fa-solid ${item.icon} text-[0.95em] text-[var(--kpete)]`} aria-hidden="true" />
                   {item.label}
                 </Link>
               ))}
               <Link
                 to="/couronnes"
-                className="flex min-h-[var(--cible-min)] items-center border-b border-[var(--filet)] font-semibold"
+                className="flex min-h-[var(--cible-min)] items-center justify-center gap-[var(--s2)] border-b border-[var(--filet)] font-semibold"
                 onClick={() => setOpen(false)}
               >
-                <i className="fa-solid fa-crown mr-[var(--s2)]" aria-hidden="true" />
-                Mes Cochons Couronnés
+                <Image
+                  src={PIG_ICON}
+                  alt=""
+                  fittingType="fit"
+                  className="h-[22px] w-[22px] object-contain"
+                />
+                Mon Roi cochon
               </Link>
               <Link
                 to="/favoris"
-                className="flex min-h-[var(--cible-min)] items-center border-b border-[var(--filet)] font-semibold"
+                className="flex min-h-[var(--cible-min)] items-center justify-center gap-[var(--s2)] border-b border-[var(--filet)] font-semibold"
                 onClick={() => setOpen(false)}
               >
+                <i className="fa-regular fa-heart text-[0.95em] text-[var(--kpete)]" aria-hidden="true" />
                 Mes favoris{favorites > 0 ? ` (${favorites})` : ""}
               </Link>
               <Link
                 to="/panier"
-                className="flex min-h-[var(--cible-min)] items-center border-b border-[var(--filet)] font-semibold"
+                className="flex min-h-[var(--cible-min)] items-center justify-center gap-[var(--s2)] border-b border-[var(--filet)] font-semibold"
                 onClick={() => setOpen(false)}
               >
+                <i className="fa-solid fa-basket-shopping text-[0.95em] text-[var(--kpete)]" aria-hidden="true" />
                 Mon panier{count > 0 ? ` (${count})` : ""}
               </Link>
               <Link
                 to={isAuthenticated ? "/compte" : "/login"}
-                className="flex min-h-[var(--cible-min)] items-center border-b border-[var(--filet)] font-semibold"
+                className="flex min-h-[var(--cible-min)] items-center justify-center gap-[var(--s2)] border-b border-[var(--filet)] font-semibold"
                 onClick={() => setOpen(false)}
               >
+                <i className="fa-solid fa-user text-[0.95em] text-[var(--kpete)]" aria-hidden="true" />
                 {isAuthenticated ? "Mon compte et mes commandes" : "Se connecter"}
               </Link>
               {isAuthenticated ? (
                 <button
                   type="button"
-                  className="flex min-h-[var(--cible-min)] items-center font-semibold text-[var(--erreur)]"
+                  className="flex min-h-[var(--cible-min)] items-center justify-center gap-[var(--s2)] font-semibold text-[var(--erreur)]"
                   onClick={() => {
                     setOpen(false);
                     logout();
                   }}
                 >
+                  <i className="fa-solid fa-arrow-right-from-bracket text-[0.95em]" aria-hidden="true" />
                   Se déconnecter
                 </button>
               ) : null}

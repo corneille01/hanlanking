@@ -23,18 +23,20 @@ function AccountPage() {
       <h1 className="mt-[var(--s3)] font-titre text-[clamp(1.7rem,4vw,2.3rem)]">Mon compte</h1>
       <p className="mt-[var(--s2)] text-[var(--gris)]">{user?.email}</p>
 
-      <div className="mt-[var(--s5)] flex flex-wrap gap-[var(--s2)]">
-        <Link to="/" className="btn btn-outline text-[0.9rem]">
+      {/* Deux boutons par ligne sur téléphone, le troisième (ou le dernier)
+          centré sur la ligne suivante ; alignement normal dès la tablette. */}
+      <div className="mt-[var(--s5)] flex flex-wrap justify-center gap-[var(--s2)]">
+        <Link to="/" className="btn btn-outline w-[calc(50%-4px)] text-[0.9rem] sm:w-auto">
           Retour à l'accueil
         </Link>
-        <Link to="/couronnes" className="btn btn-gari text-[0.9rem]">
-          Mes Couronnes
+        <Link to="/couronnes" className="btn btn-gari w-[calc(50%-4px)] text-[0.9rem] sm:w-auto">
+          Mon Roi cochon
         </Link>
-        <Link to="/pro" className="btn btn-primary text-[0.9rem]">
-          Espace professionnel
+        <Link to="/pro" className="btn btn-primary w-[calc(50%-4px)] text-[0.9rem] sm:w-auto">
+          Espace pro
         </Link>
         {user?.role === "admin" ? (
-          <Link to="/admin" className="btn btn-outline text-[0.9rem]">
+          <Link to="/admin" className="btn btn-outline w-[calc(50%-4px)] text-[0.9rem] sm:w-auto">
             Administration
           </Link>
         ) : null}

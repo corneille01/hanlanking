@@ -53,8 +53,8 @@ export function AdminStats({ stats }) {
           Fidélité, notifications et signalements
         </h2>
         <div className="mt-[var(--s2)] grid gap-[var(--s2)] sm:grid-cols-2 lg:grid-cols-4">
-          <Card label="Couronnes attribuées" value={stats.crowns.issued} />
-          <Card label="Couronnes utilisées" value={stats.crowns.used} />
+          <Card label="Cochons attribués" value={stats.crowns.issued} />
+          <Card label="Cochons utilisés" value={stats.crowns.used} />
           <Card label="Notifications non lues" value={stats.notifications.unread} />
           <Card
             label="Signalements ouverts"

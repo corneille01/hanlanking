@@ -1,9 +1,14 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { Image } from "@/components/ui/image";
+import { CROWN_ART } from "@/lib/crown-assets";
 import { useCart } from "@/lib/CartContext";
 import { useAuth } from "@/lib/AuthContext";
 
+// Icône du programme de fidélité : le petit cochon couronné remplace la couronne.
+const PIG_ICON = CROWN_ART.wallet;
+
 const LEFT_TABS = [
-  { to: "/couronnes", label: "Couronnes", full: "Mes Cochons Couronnés", icon: "fa-crown" },
+  { to: "/couronnes", label: "Roi cochon", full: "Mon Roi cochon", pig: true },
   { to: "/vendeurs", label: "Pros", full: "Professionnels", icon: "fa-store" },
 ];
 
@@ -27,10 +32,19 @@ function Tab({ tab, pathname, count, isAuthenticated }) {
         active ? "text-[var(--kpete)]" : "text-[var(--gris)]"
       }`}
     >
-      <span className="relative">
-        <i className={`fa-solid ${tab.icon} text-[1.05rem]`} aria-hidden="true" />
+      <span className="relative flex h-[22px] items-center justify-center">
+        {tab.pig ? (
+          <Image
+            src={PIG_ICON}
+            alt=""
+            fittingType="fit"
+            className="h-[22px] w-[22px] object-contain"
+          />
+        ) : (
+          <i className={`fa-solid ${tab.icon} text-[1.05rem]`} aria-hidden="true" />
+        )}
         {badge ? (
-          <span className="absolute -right-[8px] -top-[7px] inline-flex h-[16px] min-w-[16px] items-center justify-center bg-[var(--kpete)] px-[3px] text-[0.62rem] font-bold text-[var(--sur-kpete)]">
+          <span className="absolute -right-[10px] -top-[7px] inline-flex h-[16px] min-w-[16px] items-center justify-center bg-[var(--kpete)] px-[3px] text-[0.62rem] font-bold text-[var(--sur-kpete)]">
             {badge > 99 ? "99+" : badge}
           </span>
         ) : null}
@@ -45,7 +59,8 @@ function Tab({ tab, pathname, count, isAuthenticated }) {
 
 /**
  * Barre de menu du bas, sur téléphone et tablette : le bouton « Commander »
- * occupe le centre sous forme de boule, comme sur les applications de commande.
+ * occupe le centre, dans un cercle blanc légèrement plus grand que les autres
+ * éléments, cerclé d'un filet visible pour ressortir sans déséquilibrer la barre.
  */
 export function BottomTabs() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
@@ -69,15 +84,15 @@ export function BottomTabs() {
           />
         ))}
 
-        <div className="relative flex w-[68px] shrink-0 justify-center">
+        <div className="relative flex w-[74px] shrink-0 justify-center">
           <Link
             to="/vendeurs"
             aria-label="Commander : choisir un professionnel"
             aria-current={commanderActive ? "page" : undefined}
-            className="forme-ronde absolute -top-[24px] flex h-[58px] w-[58px] flex-col items-center justify-center bg-[var(--braise)] text-[var(--blanc)] shadow-[0_4px_12px_var(--voile)]"
+            className="forme-ronde absolute -top-[27px] flex h-[64px] w-[64px] flex-col items-center justify-center border-2 border-[var(--braise)] bg-[var(--blanc)] text-[var(--braise)] shadow-[0_4px_14px_var(--voile)]"
           >
-            <i className="fa-solid fa-utensils text-[1.05rem]" aria-hidden="true" />
-            <span className="mt-[1px] text-[0.44rem] font-extrabold uppercase tracking-[0.03em]">
+            <i className="fa-solid fa-utensils text-[1.1rem]" aria-hidden="true" />
+            <span className="mt-[2px] text-[0.44rem] font-extrabold uppercase tracking-[0.03em]">
               Commander
             </span>
           </Link>

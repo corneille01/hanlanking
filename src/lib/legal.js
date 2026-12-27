@@ -33,7 +33,7 @@ export const LEGAL_DOCUMENTS = {
       {
         heading: "Compte et accès",
         body: [
-          "La consultation de l'annuaire est libre. La commande peut être passée avec ou sans compte ; un compte est nécessaire pour retrouver ses commandes, sa messagerie et ses Couronnes.",
+          "La consultation de l'annuaire est libre. La commande peut être passée avec ou sans compte ; un compte est nécessaire pour retrouver ses commandes, sa messagerie et son Roi cochon.",
           "Le rôle d'un compte (client, professionnel, administrateur) est attribué par la plateforme. Il n'est jamais accordé automatiquement à une adresse électronique du seul fait de sa connexion.",
         ],
       },

@@ -17,7 +17,7 @@ export const Route = createFileRoute("/_authed/couronnes")({
   loader: () => getCrownProgram(),
   head: () => ({
     meta: [
-      { title: "Mes Cochons Couronnés — HANLAN BÉNIN" },
+      { title: "Mon Roi cochon — HANLAN" },
       {
         name: "description",
         content:
@@ -39,21 +39,21 @@ function CrownsPage() {
   return (
     <div className="mx-auto w-full max-w-[900px] px-[var(--s4)] py-[var(--s6)] text-center">
       <Breadcrumbs
-        items={[{ label: "Mon compte", to: "/compte" }, { label: "Les Cochons Couronnés" }]}
+        items={[{ label: "Mon compte", to: "/compte" }, { label: "Mon Roi cochon" }]}
       />
 
       <Image
         src={PIG_URL}
-        alt="Le Cochon Couronné, mascotte du programme de fidélité HANLAN"
+        alt="Le Roi cochon, mascotte du programme de fidélité HANLAN"
         fittingType="fit"
         className="mx-auto mt-[var(--s3)] h-[170px] w-[170px] object-contain mix-blend-multiply"
       />
 
       <h1 className="equilibre mt-[var(--s2)] font-titre text-[clamp(1.7rem,4vw,2.3rem)]">
-        Mes Cochons Couronnés
+        Mon <span className="hanlan-marque">Roi cochon</span>
       </h1>
       <p className="justifie mesure mx-auto mt-[var(--s2)] text-[var(--gris)]">
-        Le programme de fidélité collectif du hanlan, porté par Le Cochon Couronné. {rules.per_xof}{" "}
+        Le programme de fidélité collectif du hanlan, porté par le Roi cochon. {rules.per_xof}{" "}
         FCFA de produits payés donnent 1 cochon, sans minimum d'achat et sans arrondi à la baisse.
         Tous les professionnels participants alimentent un seul portefeuille, plafonné à{" "}
         {formatCochons(rules.cap)} cochons. Vos cochons restent valables{" "}

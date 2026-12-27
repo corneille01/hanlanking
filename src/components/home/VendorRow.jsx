@@ -15,8 +15,8 @@ export function VendorRow({ vendors }) {
             </a>
           }
         />
-        <div className="mt-[var(--s5)] grid gap-[var(--s4)] sm:grid-cols-2 lg:grid-cols-4">
-          {vendors.map((vendor) => (
+        <div className="mt-[var(--s5)] grid gap-[var(--s4)] sm:grid-cols-2 lg:grid-cols-3">
+          {vendors.slice(0, 3).map((vendor) => (
             <VendorCard key={vendor.slug} vendor={vendor} />
           ))}
         </div>

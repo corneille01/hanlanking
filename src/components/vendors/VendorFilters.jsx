@@ -135,13 +135,17 @@ export function VendorFilters({ communes, cities, quartiers, search, count, onLo
 
       <div className="flex flex-col gap-[var(--s2)] md:col-span-2 lg:col-span-3">
         <div className="flex flex-wrap items-center gap-x-[var(--s4)] gap-y-[var(--s2)]">
-          <button type="submit" className="btn btn-primary">
-            Filtrer
-          </button>
-          <button type="button" className="btn btn-outline" onClick={onLocate}>
-            <i className="fa-solid fa-location-crosshairs" aria-hidden="true" />
-            Autour de moi
-          </button>
+          {/* Sur téléphone, les deux actions principales se partagent la
+              largeur : elles restent alignées et ne se chevauchent jamais. */}
+          <div className="grid w-full grid-cols-2 gap-[var(--s2)] sm:flex sm:w-auto sm:flex-wrap">
+            <button type="submit" className="btn btn-primary">
+              Filtrer
+            </button>
+            <button type="button" className="btn btn-outline" onClick={onLocate}>
+              <i className="fa-solid fa-location-crosshairs" aria-hidden="true" />
+              Autour de moi
+            </button>
+          </div>
           <label className="flex min-h-[var(--cible-min)] items-center gap-[var(--s2)] text-[0.9rem]">
             <input
               type="checkbox"

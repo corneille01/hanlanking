@@ -141,7 +141,7 @@ function OrderPage() {
               {order.crowns_earned > 0 ? (
                 <p className="text-[0.9rem] text-[var(--piment)]">
                   <i className="fa-solid fa-crown mr-[var(--s2)]" aria-hidden="true" />
-                  {order.crowns_earned} Couronnes créditées sur votre compte.
+                  {order.crowns_earned} cochons crédités sur votre compte Roi cochon.
                 </p>
               ) : null}
               <p className="aide">
