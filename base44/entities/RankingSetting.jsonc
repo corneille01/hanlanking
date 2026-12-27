@@ -1,0 +1,42 @@
+{
+  "name": "RankingSetting",
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string",
+      "title": "Cl\u00e9 de configuration",
+      "default": "classement"
+    },
+    "min_reviews": {
+      "type": "number",
+      "title": "Nombre minimal d'avis v\u00e9rifi\u00e9s pour \u00eatre class\u00e9",
+      "default": 3
+    },
+    "is_active": {
+      "type": "boolean",
+      "title": "Classement actif",
+      "default": true
+    }
+  },
+  "required": [
+    "key"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

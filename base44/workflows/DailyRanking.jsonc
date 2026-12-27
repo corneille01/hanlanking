@@ -1,0 +1,46 @@
+{
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "daily_ranking",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "publish_ranking": {
+          "call": "invoke_server_route",
+          "with": {
+            "path": "/api/ranking-daily",
+            "method": "POST",
+            "body": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Publier le classement de la veille",
+            "description": "Avis v\u00e9rifi\u00e9s de la journ\u00e9e pr\u00e9c\u00e9dente"
+          }
+        }
+      }
+    ]
+  },
+  "name": "Classement quotidien des professionnels",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "1 0 * * *",
+      "one_time_date": null,
+      "timezone": "Africa/Porto-Novo",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "description": "Publie chaque jour \u00e0 00 h 00 min 01 s (heure du B\u00e9nin) le classement des trois professionnels les mieux not\u00e9s la veille, \u00e0 partir des avis v\u00e9rifi\u00e9s."
+}
