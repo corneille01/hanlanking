@@ -93,12 +93,10 @@ async function grantCrowns(service, order) {
   if (requested <= 0) return 0;
 
   // Plafond du portefeuille : au-delà, la commande ne crédite plus rien.
-  const aggregate = await service.entities.CrownEntry.aggregate({
-    query: { user_id: order.customer_user_id },
-    sum: ["points"],
-  });
-  const balance = roundPoints(aggregate?.rows?.[0]?.sum_points);
-  const granted = roundPoints(Math.min(requested, Math.max(0, CROWN_CAP - balance)));
+   // Plafond du portefeuille : au-delà, la commande ne crédite plus rien.
+  const balance = await usableBalance(service, order.customer_user_id, settings);
+  const cap = Number(settings.cap || CROWN_CAP);
+  const granted = roundPoints(Math.min(requested, Math.max(0, cap - balance)));
   if (granted <= 0) return 0;
 
   const details = [`${new Intl.NumberFormat("fr-FR").format(eligible)} FCFA`];
