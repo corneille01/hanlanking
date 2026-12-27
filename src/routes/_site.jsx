@@ -22,6 +22,9 @@ function SiteLayout() {
   // le contenu à chaque navigation forçait React à refaire un rendu synchrone
   // complet et effaçait l'état des écrans (recherche, filtres).
   useEffect(() => {
+    // Chaque nouvelle page s'ouvre en haut : la transition ne déroule jamais
+    // le contenu depuis le bas.
+    window.scrollTo(0, 0);
     const node = contentRef.current;
     if (!node) return;
     node.classList.remove("page-enter");

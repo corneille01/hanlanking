@@ -33,10 +33,10 @@ export function Hero() {
             </strong>
             , savourez des cuissons maîtrisées et composez votre assiette avec vos
             accompagnements préférés. Commandez{" "}
-            <strong className="font-bold text-[var(--braise)]">en quelques clics</strong> et
+            <strong className="font-bold text-[var(--kpete)]">en quelques clics</strong> et
             profitez du{" "}
-            <strong className="font-bold text-[var(--lagune)]">retrait sur place ou</strong> de
-            la <strong className="font-bold text-[var(--lagune)]">livraison</strong>.
+            <strong className="font-bold text-[var(--kpete)]">retrait sur place ou</strong> de la{" "}
+            <strong className="font-bold text-[var(--kpete)]">livraison</strong>.
           </p>
 
           <form
@@ -74,7 +74,9 @@ export function Hero() {
           </ul>
         </div>
 
-        <div className="relative">
+        {/* La photo ne s'affiche que sur ordinateur : sur téléphone, le texte et
+            la recherche doivent tenir dans le premier écran. */}
+        <div className="relative hidden lg:block">
           <div className="aspect-[4/3] overflow-hidden bg-[var(--cendre-2)] lg:aspect-[5/4]">
             <Image
               src="https://media.base44.com/images/public/6b1f47313396fd1eadc954e3/e3a64571fcb9bcb4d79b61e55c7f99eb_generated_image.png"

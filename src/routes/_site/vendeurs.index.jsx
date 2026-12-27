@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from "react";
 import { ClientOnly, createFileRoute, Link } from "@tanstack/react-router";
 import { listVendors } from "@/lib/server-fns";
 import { distanceKm, formatDistance } from "@/lib/distance";
+import { CROWN_VALIDITY_DAYS } from "@/lib/crowns";
 import { VendorCard } from "@/components/VendorCard";
 import { VendorFilters } from "@/components/vendors/VendorFilters";
 import { EmptyState } from "@/components/EmptyState";
@@ -176,7 +177,8 @@ function VendorsPage() {
         <p>
           <strong className="text-[var(--charbon)]">Programme Roi cochon :</strong> chez les
           professionnels portant le badge, 1 000 FCFA d'achats réellement payés donnent 1 couronne.
-          Les couronnes sont <strong className="text-[var(--charbon)]">valables 6 mois</strong>, se
+          Les couronnes sont{" "}
+          <strong className="text-[var(--charbon)]">valables {CROWN_VALIDITY_DAYS} jours</strong>, se
           cumulent chez tous les partenaires et s'échangent contre une boisson locale, une portion
           d'akassa ou une boule de piron. Elles n'ont aucune valeur monétaire.{" "}
           <Link to="/couronnes" className="lien">

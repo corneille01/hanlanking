@@ -29,7 +29,7 @@
   --filet: rgba(107, 115, 109, 0.26);
   --voile: rgba(29, 31, 30, 0.58);
   --sur-kpete: #ffffff;
-  --sur-gari: #1d1f1e;
+  --sur-gari: #ffffff;
 
   /* Forme : un seul rayon, sans exception de composant (directive globale).
      Les classes d'arrondi de Tailwind sont mappées sur ce jeton dans
@@ -210,14 +210,15 @@
     text-align: center;
   }
 
+  /* Tout le contenu est centré, sur téléphone comme sur ordinateur. Les blocs
+     rédactionnels longs peuvent demander la justification avec .justifie. */
   p,
   li,
   dd,
   blockquote {
-    text-align: justify;
-    text-justify: inter-word;
-    hyphens: auto;
-    -webkit-hyphens: auto;
+    text-align: center;
+    hyphens: none;
+    -webkit-hyphens: none;
   }
 
   /* Les listes de navigation et de pied de page restent centrées. */
@@ -584,7 +585,7 @@
   /* Barre de panier flottante : elle passe au-dessus du bouton rond
      « Commander » de la barre de menu, sur téléphone comme sur tablette. */
   .barre-panier {
-    bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(120px + env(safe-area-inset-bottom, 0px));
   }
 
   @media (min-width: 1024px) {

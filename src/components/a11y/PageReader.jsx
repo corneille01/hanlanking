@@ -125,7 +125,10 @@ export function PageReader() {
   if (!supported) return null;
 
   return (
-    <div data-no-read className="fixed bottom-[92px] right-[var(--s3)] z-40">
+    <div
+      data-no-read
+      className="fixed bottom-[calc(206px+env(safe-area-inset-bottom,0px))] right-[var(--s3)] z-40 lg:bottom-[92px]"
+    >
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <button

@@ -70,15 +70,21 @@ export function BottomTabs() {
           />
         ))}
 
-        <div className="relative flex w-[74px] shrink-0 justify-center">
+        <div className="relative flex w-[88px] shrink-0 justify-center">
+          {/* La barre remonte en courbe autour du bouton central, qui vient
+              s'asseoir dans cette arche. */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-[40px] left-1/2 h-[40px] w-[112px] -translate-x-1/2 rounded-t-[999px] border border-b-0 border-[var(--filet)] bg-[var(--surface)]"
+          />
           <Link
             to="/vendeurs"
             aria-label="Commander : choisir un professionnel"
             aria-current={commanderActive ? "page" : undefined}
-            className="forme-ronde absolute -top-[27px] flex h-[64px] w-[64px] flex-col items-center justify-center border-2 border-[var(--braise)] bg-[var(--blanc)] text-[var(--braise)] shadow-[0_4px_14px_var(--voile)]"
+            className="forme-ronde absolute -top-[30px] flex h-[66px] w-[66px] flex-col items-center justify-center border-2 border-[var(--braise)] bg-[var(--blanc)] text-[var(--braise)] shadow-[0_6px_18px_var(--voile)] transition-transform active:scale-95"
           >
-            <i className="fa-solid fa-utensils text-[1.1rem]" aria-hidden="true" />
-            <span className="mt-[2px] text-[0.44rem] font-extrabold uppercase tracking-[0.03em]">
+            <i className="fa-solid fa-utensils text-[1.15rem]" aria-hidden="true" />
+            <span className="mt-[1px] text-[0.46rem] font-extrabold uppercase tracking-[0.04em]">
               Commander
             </span>
           </Link>

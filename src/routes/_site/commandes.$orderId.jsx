@@ -38,8 +38,7 @@ function OrderPage() {
           { label: `Commande ${order.reference}` },
         ]}
       />
-      <p className="mt-[var(--s3)] text-[0.9rem] text-[var(--gris)]">Commande {order.reference}</p>
-      <h1 className="mt-[var(--s2)] font-titre text-[clamp(1.8rem,4vw,2.4rem)]">
+      <h1 className="mt-[var(--s3)] font-titre text-[clamp(1.8rem,4vw,2.4rem)]">
         {order.status === "remise" || order.status === "livree"
           ? "Commande remise"
           : "Commande enregistrée"}

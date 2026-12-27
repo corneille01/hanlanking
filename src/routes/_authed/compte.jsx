@@ -27,16 +27,20 @@ function AccountPage() {
           centré sur la ligne suivante ; alignement normal dès la tablette. */}
       <div className="mt-[var(--s5)] flex flex-wrap justify-center gap-[var(--s2)]">
         <Link to="/" className="btn btn-outline w-[calc(50%-4px)] text-[0.9rem] sm:w-auto">
+          <i className="fa-solid fa-house" aria-hidden="true" />
           Retour à l'accueil
         </Link>
         <Link to="/couronnes" className="btn btn-gari w-[calc(50%-4px)] text-[0.9rem] sm:w-auto">
+          <i className="fa-solid fa-crown" aria-hidden="true" />
           Mon Roi cochon
         </Link>
         <Link to="/pro" className="btn btn-primary w-[calc(50%-4px)] text-[0.9rem] sm:w-auto">
+          <i className="fa-solid fa-shop" aria-hidden="true" />
           Espace pro
         </Link>
         {user?.role === "admin" ? (
           <Link to="/admin" className="btn btn-outline w-[calc(50%-4px)] text-[0.9rem] sm:w-auto">
+            <i className="fa-solid fa-users-gear" aria-hidden="true" />
             Administration
           </Link>
         ) : null}
@@ -65,6 +69,7 @@ function AccountPage() {
                     search={{ code: order.access_code }}
                     className="btn btn-outline h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]"
                   >
+                    <i className="fa-solid fa-location-dot" aria-hidden="true" />
                     Suivre
                   </Link>
                 </div>
@@ -79,6 +84,7 @@ function AccountPage() {
             text="Vos commandes passées avec ce compte apparaîtront ici."
             action={
               <Link to="/vendeurs" className="btn btn-primary">
+                <i className="fa-solid fa-store" aria-hidden="true" />
                 Découvrir les professionnels
               </Link>
             }

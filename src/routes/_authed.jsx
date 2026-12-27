@@ -1,4 +1,5 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
 import { AuthGateError, requireSignedIn } from "@/components/auth/AuthGate";
 import { HomeReturn } from "@/components/layout/HomeReturn";
 import { ScrollTopButton } from "@/components/layout/ScrollTopButton";
@@ -12,6 +13,13 @@ export const Route = createFileRoute("/_authed")({
 });
 
 function AuthedLayout() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+
+  // Un nouvel écran s'ouvre toujours en haut de page.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
   return (
     <>
       <SectionTabs />

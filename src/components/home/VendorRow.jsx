@@ -11,11 +11,16 @@ export function VendorRow({ vendors }) {
           title="Professionnels à découvrir"
           intro="Grilladins de quartier, vendeuses d'akassa et de piron, restaurants de hanlan : chaque fiche est vérifiée sur place, avec sa carte, ses prix, ses horaires et ses récompenses. Composez votre portion, recevez votre code de retrait et suivez la commande jusqu'à la remise."
         />
-        {/* Trois cartes sur ordinateur, quatre sur tablette : la quatrième
-            reste réservée aux largeurs intermédiaires. */}
-        <div className="mt-[var(--s5)] grid gap-[var(--s4)] sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-3">
+        {/* Les cartes occupent toute la largeur disponible et restent centrées
+            même lorsqu'il y en a moins que de colonnes. */}
+        <div className="mt-[var(--s5)] flex flex-wrap justify-center gap-[var(--s4)]">
           {vendors.slice(0, 4).map((vendor, index) => (
-            <div key={vendor.slug} className={index === 3 ? "lg:hidden" : undefined}>
+            <div
+              key={vendor.slug}
+              className={`w-full sm:w-[calc(50%-var(--s4))] lg:w-[calc(33.333%-var(--s4))] ${
+                index === 3 ? "lg:hidden" : ""
+              }`}
+            >
               <VendorCard vendor={vendor} />
             </div>
           ))}

@@ -39,7 +39,13 @@ export function SiteHeader() {
     <>
       <header className="sticky top-0 z-40 border-b border-[var(--filet)] bg-[var(--cendre)] pt-[env(safe-area-inset-top)]">
         <div className="u-container flex h-[72px] items-center gap-[var(--s2)]">
-          {showBack ? <BackButton /> : null}
+          {/* Sur téléphone, la barre du bas suffit : pas de flèche de retour
+              à côté du logo. */}
+          {showBack ? (
+            <span className="hidden lg:block">
+              <BackButton />
+            </span>
+          ) : null}
           <Link to="/" aria-label="HANLAN, retour à l'accueil" className="shrink-0">
             <Logo />
           </Link>
