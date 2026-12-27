@@ -160,7 +160,7 @@ export function ProDashboard({ data }) {
                           {order.reference} · {formatXof(order.total_xof)}
                         </p>
                         <p className="text-[0.9rem] text-[var(--gris)]">
-                          {order.mode === "retrait" ? "Retrait" : "Livraison"} · {order.customer_name} ·{" "}
+                          {order.mode === "retrait" ? "Retrait" : "Livraison"} - {order.customer_name} -{" "}
                           {order.customer_phone}
                         </p>
                       </div>

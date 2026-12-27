@@ -24,8 +24,16 @@ export const getVendorReviews = createServerFn({ method: "GET" })
     let canReview = false;
     let orderId = "";
     let mine = null;
+    // Le professionnel concerné et l'administration peuvent gérer les avis de
+    // ce professionnel ; aucun pro ne peut toucher aux avis d'un autre.
+    let canManage = false;
 
     if (user) {
+      const ownerPage = await db.entities.Vendor.filter({ id: data.vendor_id }, { limit: 1 });
+      const owner = listOf(ownerPage)[0];
+      canManage =
+        user.role === "admin" ||
+        Boolean(owner?.owner_email && owner.owner_email === user.email);
       mine = reviews.find((review) => review.user_id === user.id) || null;
       if (!mine) {
         // Un avis n'est possible qu'après une commande réglée chez ce professionnel.
@@ -47,7 +55,16 @@ export const getVendorReviews = createServerFn({ method: "GET" })
       }
     }
 
-    return { reviews, count, avg, mine, canReview, orderId };
+    return {
+      reviews,
+      count,
+      avg,
+      mine,
+      canReview,
+      orderId,
+      canManage,
+      viewerId: user?.id || "",
+    };
   });
 
 export const createReview = createServerFn({ method: "POST" })
@@ -58,6 +75,9 @@ export const createReview = createServerFn({ method: "POST" })
       order_id: z.string().min(1).max(80),
       rating: z.number().int().min(1).max(5),
       comment: z.string().max(600).optional(),
+      media_uri: z.string().max(400).optional(),
+      media_kind: z.enum(["audio", "video"]).optional(),
+      media_seconds: z.number().min(0).max(300).optional(),
     }),
   )
   .handler(async ({ data, context }) => {
@@ -91,6 +111,52 @@ export const createReview = createServerFn({ method: "POST" })
       user_name: context.user.full_name || "Client",
       rating: data.rating,
       comment: data.comment || "",
+      media_uri: data.media_uri || "",
+      media_kind: data.media_uri ? data.media_kind || "audio" : undefined,
+      media_seconds: data.media_seconds || 0,
       published: true,
     });
+  });
+
+/** Auteur de l'avis, professionnel concerné ou administration. */
+async function assertCanManageReview(context, review, service) {
+  if (context.user.role === "admin") return;
+  if (review.user_id === context.user.id) return;
+  const vendor = await service.entities.Vendor.get(review.vendor_id).catch(() => null);
+  if (vendor?.owner_email && vendor.owner_email === context.user.email) return;
+  throw refuse("Vous ne pouvez pas gérer cet avis.");
+}
+
+export const updateReview = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      review_id: z.string().min(1).max(80),
+      rating: z.number().int().min(1).max(5).optional(),
+      comment: z.string().max(600).optional(),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    const service = context.getBase44().asServiceRole;
+    const review = await service.entities.Review.get(data.review_id).catch(() => null);
+    if (!review) throw refuse("Avis introuvable.", 404);
+    await assertCanManageReview(context, review, service);
+
+    return service.entities.Review.update(review.id, {
+      ...(data.rating ? { rating: data.rating } : {}),
+      ...(typeof data.comment === "string" ? { comment: data.comment } : {}),
+      edited_at: new Date().toISOString(),
+    });
+  });
+
+export const deleteReview = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ review_id: z.string().min(1).max(80) }))
+  .handler(async ({ data, context }) => {
+    const service = context.getBase44().asServiceRole;
+    const review = await service.entities.Review.get(data.review_id).catch(() => null);
+    if (!review) throw refuse("Avis introuvable.", 404);
+    await assertCanManageReview(context, review, service);
+    await service.entities.Review.delete(review.id);
+    return { ok: true };
   });

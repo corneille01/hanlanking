@@ -39,8 +39,8 @@ export function VendorCard({ vendor, distance = null }) {
         </div>
         <p className="mt-[var(--s1)] text-[0.9rem] text-[var(--gris)]">
           {vendor.commune}
-          {vendor.quartier ? ` · ${vendor.quartier}` : ""}
-          {distance ? ` · à ${distance}` : ""}
+          {vendor.quartier ? ` - ${vendor.quartier}` : ""}
+          {distance ? ` - à ${distance}` : ""}
         </p>
         <div className="mt-[var(--s3)] flex flex-wrap items-center gap-x-[var(--s4)] gap-y-[var(--s2)]">
           <OpenTag open={vendor.is_open} />

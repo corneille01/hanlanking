@@ -19,7 +19,7 @@ export function Stars({ value = 0, count = 0, size = "0.95rem", showLabel = true
       {showLabel ? (
         <span className="text-[0.85rem] text-[var(--gris)]">
           {count
-            ? `${Number(value).toFixed(1).replace(".", ",")} sur 5 · ${count} avis`
+            ? `${Number(value).toFixed(1).replace(".", ",")} sur 5 - ${count} avis`
             : "Pas encore d'avis"}
         </span>
       ) : null}

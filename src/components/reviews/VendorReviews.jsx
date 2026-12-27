@@ -12,7 +12,16 @@ export function VendorReviews({ vendor, data }) {
         </h2>
         <Stars value={data.avg} count={data.count} />
       </div>
-      <ReviewList reviews={data.reviews} />
+      <ReviewList
+        reviews={data.reviews}
+        canManage={Boolean(data.canManage)}
+        viewerId={data.viewerId || ""}
+      />
+      {data.canManage ? (
+        <p className="aide mt-[var(--s2)]">
+          Vous pouvez modifier ou supprimer les avis de votre établissement, et vous seul.
+        </p>
+      ) : null}
       {data.canReview ? <ReviewForm vendorId={vendor.id} orderId={data.orderId} /> : null}
       {data.mine && !data.canReview ? (
         <p className="aide mt-[var(--s2)]">Vous avez déjà publié un avis pour ce professionnel.</p>

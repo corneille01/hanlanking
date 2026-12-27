@@ -9,7 +9,7 @@ export function FourneePill({ since, onImage = false }) {
     >
       <span className="braise" aria-hidden="true" />
       Fournée en cours
-      {since ? <span className="font-normal opacity-90">· {since}</span> : null}
+      {since ? <span className="font-normal opacity-90">- {since}</span> : null}
     </span>
   );
 }

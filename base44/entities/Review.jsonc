@@ -28,7 +28,32 @@
     },
     "comment": {
       "type": "string",
-      "title": "Commentaire"
+      "title": "Commentaire",
+      "maxLength": 600
+    },
+    "media_kind": {
+      "type": "string",
+      "title": "Type de m\u00e9dia",
+      "enum": [
+        "audio",
+        "video"
+      ],
+      "enumColors": [
+        "purple",
+        "blue"
+      ]
+    },
+    "media_uri": {
+      "type": "string",
+      "title": "M\u00e9dia de l'avis (stockage priv\u00e9)"
+    },
+    "media_seconds": {
+      "type": "number",
+      "title": "Dur\u00e9e du m\u00e9dia (secondes)"
+    },
+    "edited_at": {
+      "type": "string",
+      "title": "Modifi\u00e9 le"
     },
     "published": {
       "type": "boolean",

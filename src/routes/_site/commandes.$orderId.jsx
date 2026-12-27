@@ -56,7 +56,7 @@ function OrderPage() {
       <div className="mt-[var(--s3)] flex flex-wrap items-center gap-[var(--s3)]">
         <StatusBadge label={status.label} color={status.color} />
         <span className="text-[0.9rem] text-[var(--gris)]">
-          {order.mode === "retrait" ? "Retrait sur place" : "Livraison"} · {order.vendor_name}
+          {order.mode === "retrait" ? "Retrait sur place" : "Livraison"} - {order.vendor_name}
         </span>
       </div>
 

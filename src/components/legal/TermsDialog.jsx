@@ -22,7 +22,7 @@ export function TermsDialog({ docKey, onClose }) {
             <DialogHeader>
               <DialogTitle className="font-titre text-[1.2rem]">{doc.title}</DialogTitle>
               <DialogDescription className="text-[0.85rem] text-[var(--gris)]">
-                Version du {LEGAL_VERSION}. Document de travail, non validé par un juriste.
+                Version du {LEGAL_VERSION}.
               </DialogDescription>
             </DialogHeader>
 

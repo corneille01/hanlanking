@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { SectionHeading } from "@/components/SectionHeading";
+import { Image } from "@/components/ui/image";
 
 export const Route = createFileRoute("/_site/a-propos")({
   head: () => ({
@@ -8,65 +10,192 @@ export const Route = createFileRoute("/_site/a-propos")({
       {
         name: "description",
         content:
-          "HANLAN valorise le hanlan, le porc grillé de Porto-Novo : découvrir les professionnels vérifiés, composer sa commande, suivre sa préparation et faire reconnaître les métiers de la filière.",
+          "HANLAN réunit les professionnels du porc grillé de Porto-Novo : découvrir les spécialités, composer sa portion, retirer sur place ou se faire livrer.",
       },
     ],
   }),
   component: AboutPage,
 });
 
+const PILIERS = [
+  {
+    icon: "fa-fire-flame-curved",
+    title: "Les professionnels d'abord",
+    text: "Grilleurs, préparatrices de garnitures et de sauces, vendeuses d'accompagnements et de boissons, livreurs : chaque fiche décrit un savoir-faire réel, une carte et des prix en francs CFA.",
+  },
+  {
+    icon: "fa-basket-shopping",
+    title: "Une commande simple",
+    text: "Vous composez votre portion comme au comptoir, vous choisissez le retrait ou la remise à votre livreur, et vous payez en ligne. Le professionnel n'est prévenu qu'une fois le paiement confirmé.",
+  },
+  {
+    icon: "fa-comments",
+    title: "Une conversation directe",
+    text: "Un code de suivi, une messagerie interne et un suivi de préparation : vous échangez avec le professionnel sans jamais publier son numéro de téléphone.",
+  },
+];
+
+const SPECIALITES = [
+  { name: "Hanlan", detail: "Le porc grillé à la braise, découpé et servi chaud." },
+  { name: "Flè guy", detail: "La cuisson et le tour de main qui donnent le goût du hanlan." },
+  { name: "Kpètè", detail: "La sauce dont chaque vendeur déclare la composition." },
+  { name: "Akassa et piron", detail: "Les accompagnements qui complètent la portion." },
+];
+
 function AboutPage() {
   return (
-    <div className="u-container py-[var(--s6)]">
-      <Breadcrumbs items={[{ label: "À propos" }]} />
-      <h1 className="mt-[var(--s3)] font-titre text-[clamp(1.8rem,4vw,2.4rem)]">
-        À propos de <span className="hanlan-marque">HANLAN</span>
-      </h1>
+    <div>
+      <section className="u-section">
+        <div className="u-container">
+          <Breadcrumbs items={[{ label: "À propos" }]} />
+          <h1 className="mt-[var(--s3)] font-titre text-[clamp(1.8rem,4vw,2.6rem)] font-extrabold uppercase">
+            <span className="hanlan-marque">HANLAN</span>, la braise qui rassemble
+          </h1>
+          <p className="mesure mx-auto mt-[var(--s3)] text-[var(--gris)]">
+            HANLAN est la plateforme qui réunit les professionnels du porc grillé de Porto-Novo et
+            des environs. Notre objectif est simple : rendre visible un savoir-faire quotidien, et
+            permettre à chacun de commander sa portion sans se déplacer au hasard.
+          </p>
+        </div>
+      </section>
 
-      <div className="justifie mesure mt-[var(--s4)] space-y-[var(--s3)] text-[var(--gris)]">
-        <p>
-          <span className="hanlan-marque">HANLAN</span> est une plateforme béninoise consacrée au hanlan, le porc grillé préparé et
-          vendu à Porto-Novo, et aux métiers qui l'accompagnent : grilleurs, préparatrices de
-          garnitures et de sauces, vendeuses d'accompagnements et de boissons, livreurs. Elle
-          rassemble en un même endroit des fiches de professionnels dont l'existence et l'activité
-          ont été vérifiées, la carte de chaque maison, les prix en francs CFA et les informations
-          pratiques pour s'y rendre.
-        </p>
-        <p>
-          La plateforme sert d'abord les clients : trouver un professionnel proche, comparer les
-          cartes, composer précisément une portion de hanlan avec ses garnitures, ses
-          accompagnements et ses boissons, puis commander en indiquant qui viendra retirer la
-          commande. Chaque commande reçoit une référence et un code de suivi, consultables sans
-          compte. Le client suit la préparation, retrouve son code de retrait et échange par
-          messagerie interne avec le professionnel, sans que les numéros de téléphone des uns et des
-          autres soient publiés. La livraison reste celle du livreur choisi par le client : la
-          plateforme ne prélève rien sur ce trajet et ne le facture pas.
-        </p>
-        <p>
-          Elle sert aussi les professionnels de la filière, souvent absents des services de commande
-          en ligne : créer une fiche, publier sa carte, gérer son stock et ses horaires, suivre ses
-          commandes et construire une réputation par les avis de clients ayant réellement commandé.
-          Un programme de fidélité, le Roi cochon, récompense les commandes réglées.
-        </p>
-        <p>
-          La plateforme est conçue et développée par l'équipe du projet HANLAN. Les contenus
-          patrimoniaux, le vocabulaire culinaire et les définitions sont rédigés avec des personnes
-          ressources de la filière et restent à valider par des locuteurs de Porto-Novo. Les fiches
-          marquées « Démo » sont des exemples fictifs, sans valeur contractuelle, et le badge
-          « Profil vérifié » atteste d'un contrôle d'existence, jamais d'un contrôle sanitaire.
-        </p>
+      <div className="border-y border-[var(--filet)] bg-[var(--cendre-3)]">
+        <section className="u-section">
+          <div className="u-container">
+            <SectionHeading
+              title="Ce que nous faisons"
+              intro="Une place de marché locale, pensée pour un téléphone et pour un réseau modeste."
+            />
+            <div className="mt-[var(--s5)] grid gap-[var(--s4)] md:grid-cols-3">
+              {PILIERS.map((piler) => (
+                <article key={piler.title} className="card p-[var(--s4)] text-center">
+                  <span className="forme-ronde mx-auto flex h-[48px] w-[48px] items-center justify-center bg-[var(--kpete)] text-[1.05rem] text-[var(--sur-kpete)]">
+                    <i className={`fa-solid ${piler.icon}`} aria-hidden="true" />
+                  </span>
+                  <h3 className="mt-[var(--s3)] font-titre text-[0.95rem] uppercase">{piler.title}</h3>
+                  <p className="justifie mt-[var(--s2)] text-[0.92rem] text-[var(--gris)]">
+                    {piler.text}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
       </div>
 
-      <div className="mt-[var(--s5)] flex flex-wrap justify-center gap-[var(--s3)]">
-        <Link to="/vendeurs" className="btn btn-primary">
-          Découvrir les professionnels
-        </Link>
-        <Link to="/hanlan" className="btn btn-outline">
-          Comprendre le hanlan
-        </Link>
-        <Link to="/contact" className="btn btn-quiet">
-          Nous écrire
-        </Link>
+      <section className="u-section">
+        <div className="u-container grid items-center gap-[var(--s6)] lg:grid-cols-[1fr_1fr]">
+          <div className="justifie space-y-[var(--s3)] text-[var(--gris)]">
+            <h2 className="font-titre text-[clamp(1.2rem,2.4vw,1.65rem)] uppercase">
+              Deux noms, une même tradition
+            </h2>
+            <p>
+              <strong className="hanlan-marque">HANLAN</strong> désigne le porc grillé et les métiers
+              qui l'accompagnent : la braise, la découpe, les garnitures, les sauces et les
+              accompagnements. <strong className="text-[var(--charbon)]">Flè guy</strong> renvoie à la
+              cuisson elle-même, au tour de main et au feu. Ces deux appellations locales sont notre
+              point de départ : elles sont employées ici comme elles le sont dans la rue, sans les
+              dénaturer.
+            </p>
+            <p>
+              Nous ne revendiquons aucune exclusivité d'origine et nous ne délivrons aucun avis
+              sanitaire. Le badge « Profil vérifié » atteste d'un contrôle d'existence et de
+              coordonnées, jamais d'un contrôle d'hygiène. Les fiches marquées « Démo » sont des
+              exemples de démonstration.
+            </p>
+          </div>
+          <div className="aspect-[4/3] overflow-hidden bg-[var(--cendre-2)]">
+            <Image
+              src="https://media.base44.com/images/public/6b1f47313396fd1eadc954e3/8266831e0117a34d0db508810df2cc01_generated_image.png"
+              alt="Rue de Porto-Novo à l'heure dorée, façades colorées et activité de marché"
+              fittingType="fill"
+              className="h-full w-full object-cover"
+            />
+          </div>
+        </div>
+      </section>
+
+      <div className="border-y border-[var(--filet)] bg-[var(--cendre-3)]">
+        <section className="u-section">
+          <div className="u-container">
+            <SectionHeading
+              title="Les spécialités"
+              intro="Chaque professionnel règle sa propre carte : les prix et les compositions lui appartiennent."
+            />
+            <ul className="mt-[var(--s5)] grid gap-[var(--s3)] sm:grid-cols-2 lg:grid-cols-4">
+              {SPECIALITES.map((item) => (
+                <li key={item.name} className="card p-[var(--s4)] text-center">
+                  <h3 className="font-titre text-[0.95rem] uppercase">{item.name}</h3>
+                  <p className="justifie mt-[var(--s2)] text-[0.9rem] text-[var(--gris)]">
+                    {item.detail}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      </div>
+
+      <section className="u-section">
+        <div className="u-container">
+          <SectionHeading
+            title="Commander, retirer, se faire livrer"
+            intro="Trois étapes, sans compte obligatoire pour consulter l'annuaire."
+          />
+          <ol className="mt-[var(--s5)] grid gap-[var(--s4)] md:grid-cols-3">
+            <li className="card p-[var(--s4)] text-center">
+              <strong className="font-titre text-[0.95rem] uppercase">1. Choisir</strong>
+              <p className="justifie mt-[var(--s2)] text-[0.92rem] text-[var(--gris)]">
+                Filtrez par ville, quartier ou catégorie, comparez les cartes et les prix affichés.
+              </p>
+            </li>
+            <li className="card p-[var(--s4)] text-center">
+              <strong className="font-titre text-[0.95rem] uppercase">2. Composer</strong>
+              <p className="justifie mt-[var(--s2)] text-[0.92rem] text-[var(--gris)]">
+                Portion, garnitures, accompagnements et boissons : le total se met à jour avant de
+                payer.
+              </p>
+            </li>
+            <li className="card p-[var(--s4)] text-center">
+              <strong className="font-titre text-[0.95rem] uppercase">3. Payer et suivre</strong>
+              <p className="justifie mt-[var(--s2)] text-[0.92rem] text-[var(--gris)]">
+                Paiement par carte ou Mobile Money. Après confirmation, la commande part au
+                professionnel et vous suivez sa préparation avec un code de retrait.
+              </p>
+            </li>
+          </ol>
+          <p className="aide mx-auto mt-[var(--s4)] max-w-[640px]">
+            La livraison est assurée par le livreur que vous mandatez : la plateforme ne prélève
+            aucun frais sur ce trajet. Le retrait sur place se fait avec un code unique, partageable
+            avec la personne que vous envoyez.
+          </p>
+        </div>
+      </section>
+
+      <div className="border-y border-[var(--filet)] bg-[var(--cendre-3)]">
+        <section className="u-section">
+          <div className="u-container text-center">
+            <h2 className="font-titre text-[clamp(1.2rem,2.4vw,1.65rem)] uppercase">
+              Vous êtes professionnel ?
+            </h2>
+            <p className="mesure mx-auto mt-[var(--s2)] text-[var(--gris)]">
+              Publiez votre carte, gérez vos stocks et vos horaires, recevez vos commandes et
+              construisez votre réputation avec les avis de vos clients. Le programme de fidélité
+              Roi cochon est facultatif et récompense vos clients fidèles.
+            </p>
+            <div className="mt-[var(--s4)] flex flex-wrap justify-center gap-[var(--s2)]">
+              <Link to="/pro" className="btn btn-primary">
+                Enregistrer mon point de vente
+              </Link>
+              <Link to="/vendeurs" className="btn btn-outline">
+                Découvrir les professionnels
+              </Link>
+              <Link to="/contact" className="btn btn-quiet">
+                Nous écrire
+              </Link>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   );

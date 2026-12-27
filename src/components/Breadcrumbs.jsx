@@ -36,25 +36,33 @@ export function Breadcrumbs({ items, className = "" }) {
 
   return (
     <nav aria-label="Fil d'Ariane" className={className}>
-      <ol className="flex flex-wrap items-center gap-x-[6px] gap-y-[2px] text-[0.82rem] text-[var(--gris)]">
+      <ol className="flex flex-wrap items-center gap-x-[8px] gap-y-[4px] text-[0.9rem] font-semibold text-[var(--charbon)]">
         {trail.map((item, index) => {
           const last = index === trail.length - 1;
           return (
-            <li key={`${item.label}-${index}`} className="flex items-center gap-x-[6px]">
+            <li key={`${item.label}-${index}`} className="flex items-center gap-x-[8px]">
               {item.to && !last ? (
                 <Link
                   to={item.to}
                   params={item.params}
                   search={item.search}
-                  className="hover:underline"
+                  className="underline decoration-[var(--trait)] decoration-1 underline-offset-4 hover:text-[var(--kpete)] hover:decoration-[var(--kpete)]"
                 >
                   {item.label}
                 </Link>
               ) : (
-                <span aria-current={last ? "page" : undefined}>{item.label}</span>
+                <span
+                  aria-current={last ? "page" : undefined}
+                  className={last ? "font-extrabold text-[var(--kpete)]" : undefined}
+                >
+                  {item.label}
+                </span>
               )}
               {last ? null : (
-                <i className="fa-solid fa-chevron-right text-[0.6rem] opacity-60" aria-hidden="true" />
+                <i
+                  className="fa-solid fa-chevron-right text-[0.62rem] text-[var(--trait)]"
+                  aria-hidden="true"
+                />
               )}
             </li>
           );

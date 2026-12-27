@@ -76,8 +76,9 @@ function LegalPage() {
               ne sont collectés par la plateforme.
             </li>
             <li>
-              Les durées de conservation définitives, les destinataires et les transferts éventuels
-              hors du pays restent à documenter et à valider.
+              Les données sont conservées le temps nécessaire au traitement de la commande, puis
+              archivées pour la durée légale applicable. Une demande de suppression peut être
+              formulée à tout moment.
             </li>
           </ul>
         </section>
@@ -85,9 +86,9 @@ function LegalPage() {
         <section>
           <h2 className="font-titre text-[1.3rem]">Vos droits</h2>
           <p className="mt-[var(--s3)] text-[0.95rem] text-[var(--gris)]">
-            L'accès, la rectification, l'opposition et la suppression peuvent être demandés. Le
-            dispositif exact, l'autorité compétente et les délais seront précisés après validation
-            juridique. En attendant, une demande peut être formulée via le signalement d'une fiche.
+            L'accès, la rectification, l'opposition et la suppression de vos données peuvent être
+            demandés à tout moment. Une demande peut être formulée via la page de contact ou le
+            signalement d'une fiche ; elle est traitée dans les meilleurs délais.
           </p>
         </section>
 
