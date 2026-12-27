@@ -6,6 +6,7 @@ import { CrownBalance } from "@/components/crowns/CrownBalance";
 import { CrownRewards } from "@/components/crowns/CrownRewards";
 import { ClaimList } from "@/components/crowns/ClaimList";
 import { CrownHistory } from "@/components/crowns/CrownHistory";
+import { CrownExplainer } from "@/components/crowns/CrownExplainer";
 import { CROWN_ART } from "@/lib/crown-assets";
 import { formatCochons } from "@/lib/crowns";
 import { BRAND } from "@/lib/brand";
@@ -42,14 +43,7 @@ function CrownsPage() {
         items={[{ label: "Mon compte", to: "/compte" }, { label: "Mon Roi cochon" }]}
       />
 
-      <Image
-        src={PIG_URL}
-        alt="Le Roi cochon, mascotte du programme de fidélité HANLAN"
-        fittingType="fit"
-        className="mx-auto mt-[var(--s3)] h-[170px] w-[170px] object-contain mix-blend-multiply"
-      />
-
-      <h1 className="equilibre mt-[var(--s2)] font-titre text-[clamp(1.7rem,4vw,2.3rem)]">
+      <h1 className="equilibre mt-[var(--s3)] font-titre text-[clamp(1.7rem,4vw,2.3rem)]">
         Mon <span className="hanlan-marque">Roi cochon</span>
       </h1>
       <p className="justifie mesure mx-auto mt-[var(--s2)] text-[var(--gris)]">
@@ -60,6 +54,13 @@ function CrownsPage() {
         {rules.validity_months} mois.
       </p>
 
+      {/* Le programme est expliqué avant le solde : le client comprend ce qu'il
+          regarde, et les taux affichés viennent des réglages réels. */}
+      <div className="mt-[var(--s5)] border-y border-[var(--filet)] py-[var(--s5)]">
+        <CrownExplainer />
+      </div>
+
+      <h2 className="mt-[var(--s5)] font-titre text-[1.2rem]">Mon solde</h2>
       <div className="mt-[var(--s4)]">
         <CrownBalance
           balance={balance}
@@ -119,8 +120,8 @@ function CrownsPage() {
         <Link to="/vendeurs" className="btn btn-primary">
           Commander et gagner des couronnes
         </Link>
-        <Link to="/roi-cochon" className="btn btn-outline">
-          Comment marche le programme
+        <Link to="/vendeurs" className="btn btn-outline">
+          Voir les partenaires
         </Link>
         <Link to="/" className="btn btn-outline">
           Retour à l'accueil

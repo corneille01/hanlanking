@@ -6,8 +6,9 @@ import { KkiapayPayButton } from "@/components/order/KkiapayPayButton";
 
 /**
  * Paiement en ligne d'une commande déjà enregistrée.
- * Le montant est fixé côté serveur. Kkiapay (Mobile Money) est proposé en
- * priorité et s'ouvre dans l'application ; Stripe reste le repli par carte.
+ * Deux moyens restent proposés ensemble : Kkiapay (Mobile Money, dans
+ * l'application) et Stripe (carte bancaire, page sécurisée). Le montant est
+ * toujours fixé côté serveur et le succès n'est retenu qu'après vérification.
  */
 export function PayOnlineButton({ orderId, code, disabled = false }) {
   const start = useServerFn(createCheckoutSession);
@@ -29,19 +30,6 @@ export function PayOnlineButton({ orderId, code, disabled = false }) {
       alive = false;
     };
   }, [orderId, code]);
-
-  if (kkiapay?.enabled && kkiapay?.public_key && !kkiapay.alreadyPaid && !kkiapay.error) {
-    return (
-      <KkiapayPayButton
-        orderId={orderId}
-        code={code}
-        amount={kkiapay.amount}
-        publicKey={kkiapay.public_key}
-        sandbox={kkiapay.sandbox}
-        disabled={disabled}
-      />
-    );
-  }
 
   const pay = async () => {
     setError("");
@@ -70,19 +58,42 @@ export function PayOnlineButton({ orderId, code, disabled = false }) {
     }
   };
 
+  const kkiapayReady =
+    kkiapay?.enabled && kkiapay?.public_key && !kkiapay.alreadyPaid && !kkiapay.error;
+
   return (
-    <div>
-      <button
-        type="button"
-        className="btn btn-primary w-full"
-        onClick={pay}
-        disabled={busy || disabled}
-      >
-        <i className="fa-solid fa-credit-card" aria-hidden="true" />
-        {busy ? "Ouverture du paiement…" : "Payer en ligne par carte"}
-      </button>
+    <div className="space-y-[var(--s3)]">
+      {kkiapayReady ? (
+        <KkiapayPayButton
+          orderId={orderId}
+          code={code}
+          amount={kkiapay.amount}
+          publicKey={kkiapay.public_key}
+          sandbox={kkiapay.sandbox}
+          disabled={disabled}
+        />
+      ) : null}
+
+      {/* Stripe reste toujours visible : l'absence de Kkiapay ou une erreur de
+          son widget ne doit jamais supprimer le paiement par carte. */}
+      <div className="border-t border-[var(--filet)] pt-[var(--s3)]">
+        <button
+          type="button"
+          className="btn btn-outline w-full"
+          onClick={pay}
+          disabled={busy || disabled}
+        >
+          <i className="fa-solid fa-credit-card" aria-hidden="true" />
+          {busy ? "Ouverture du paiement…" : "Payer par carte bancaire (Stripe)"}
+        </button>
+        <p className="aide mt-[var(--s2)]">
+          Paiement sécurisé sur la page Stripe. Le professionnel n'est prévenu qu'après confirmation
+          par le prestataire.
+        </p>
+      </div>
+
       {kkiapay?.error || error ? (
-        <p className="mt-[var(--s2)] text-[0.9rem] text-[var(--erreur)]" role="alert">
+        <p className="text-[0.9rem] text-[var(--erreur)]" role="alert">
           {kkiapay?.error || error}
         </p>
       ) : null}

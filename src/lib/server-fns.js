@@ -606,20 +606,23 @@ export const getProSpace = createServerFn({ method: "GET" })
     const orderList = listOf(orders);
     const productList = listOf(products);
     const totals = paidTotals?.rows?.[0] || {};
+    // Règle du processus : le professionnel ne reçoit une commande qu'une fois
+    // le paiement vérifié par le prestataire. Les commandes en attente de
+    // paiement restent visibles du seul client.
+    const confirmed = orderList.filter((order) => order.payment_status === "regle");
 
     return {
       vendor,
       products: productList,
-      orders: orderList,
+      orders: confirmed,
       stats: {
         paid: totals.count || 0,
         revenue_xof: totals.sum_total_xof || 0,
-        toPrepare: orderList.filter((order) =>
-          ["en_attente", "payee", "acceptee", "en_preparation", "paiement_en_cours"].includes(
-            order.status,
-          ),
+        awaitingPayment: orderList.length - confirmed.length,
+        toPrepare: confirmed.filter((order) =>
+          ["en_attente", "payee", "acceptee", "en_preparation"].includes(order.status),
         ).length,
-        ready: orderList.filter((order) => order.status === "prete").length,
+        ready: confirmed.filter((order) => order.status === "prete").length,
         products: productList.length,
         unavailable: productList.filter((item) => item.is_available === false).length,
         outOfStock: productList.filter((item) => Number(item.stock_qty) === 0).length,
@@ -663,6 +666,26 @@ export const applyAsVendor = createServerFn({ method: "POST" })
     const service = context.getBase44().asServiceRole;
     const existing = await vendorForUser(context);
     if (existing) throw refuse("Un profil est déjà associé à votre compte.", 409);
+
+    // Un même établissement ne doit pas être enregistré deux fois : nom
+    // normalisé identique dans la même commune = doublon refusé.
+    const key = (value) =>
+      normalize(value || "")
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+    const sameCommune = await service.entities.Vendor.filter(
+      { commune: data.commune },
+      { limit: 200 },
+    );
+    const duplicate = listOf(sameCommune).find(
+      (vendor) => key(vendor.name) === key(data.name) && key(data.name),
+    );
+    if (duplicate) {
+      throw refuse(
+        `Un établissement nommé « ${duplicate.name} » existe déjà dans cette commune. S'il s'agit du vôtre, écrivez-nous pour en reprendre la fiche.`,
+        409,
+      );
+    }
 
     const slugBase = normalize(data.name)
       .replace(/[^a-z0-9]+/g, "-")

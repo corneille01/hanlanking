@@ -60,7 +60,7 @@ export function ProDashboard({ data }) {
     { key: "commandes", label: "Commandes", icon: "fa-receipt" },
     { key: "carte", label: "Ma carte", icon: "fa-utensils" },
     { key: "fiche", label: "Ma fiche", icon: "fa-store" },
-    { key: "cochons", label: "Cochons couronnés", icon: "fa-crown" },
+    { key: "cochons", label: "Roi cochon", icon: "fa-crown" },
   ];
 
   return (
@@ -141,6 +141,12 @@ export function ProDashboard({ data }) {
           <h2 id="commandes-titre" className="font-titre text-[1.3rem]">
             Commandes
           </h2>
+          <p className="aide justifie mt-[var(--s2)]">
+            Vous ne voyez ici que les commandes dont le paiement a été confirmé par le prestataire.
+            {data.stats?.awaitingPayment
+              ? ` ${data.stats.awaitingPayment} commande(s) attendent encore le paiement du client.`
+              : ""}
+          </p>
           {ordersView.length ? (
             <ul className="mt-[var(--s4)] space-y-[var(--s3)]">
               {ordersView.map((order) => {
@@ -279,11 +285,11 @@ export function ProDashboard({ data }) {
       {tab === "cochons" ? (
         <section aria-labelledby="cochons-pro-titre">
           <h2 id="cochons-pro-titre" className="font-titre text-[1.3rem]">
-            Mes Cochons Couronnés
+            Mon Roi cochon
           </h2>
           <p className="aide justifie mt-[var(--s2)]">
             Vous choisissez les produits de votre carte offerts en récompense et les quantités
-            réservées. La plateforme fixe le coût en cochons.
+            réservées. La plateforme fixe le coût en couronnes.
           </p>
           <div className="mt-[var(--s4)]">
             <ProCrowns />

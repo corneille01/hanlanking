@@ -15,7 +15,7 @@
     "validity_months": {
       "type": "number",
       "title": "Dur\u00e9e de validit\u00e9 (mois)",
-      "default": 12
+      "default": 6
     },
     "expiry_enabled": {
       "type": "boolean",

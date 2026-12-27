@@ -10,7 +10,7 @@ export const CROWNS_PER_XOF = 1000;
 export const CROWN_CAP = 1000;
 
 /** Validité par défaut, pilotée depuis l'administration. */
-export const CROWN_VALIDITY_MONTHS = 12;
+export const CROWN_VALIDITY_MONTHS = 6;
 
 /** Deux décimales, cohérentes entre le calcul, la base et l'affichage. */
 export const CROWN_PRECISION = 2;

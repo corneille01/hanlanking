@@ -18,7 +18,7 @@ export const getCrownPublicInfo = createServerFn({ method: "GET" }).handler(
       isActive: settings.is_active !== false,
       perXof: Number(settings.per_xof || 1000),
       cap: Number(settings.cap || 1000),
-      validityMonths: Number(settings.validity_months || 12),
+      validityMonths: Number(settings.validity_months || 6),
       expiryEnabled: settings.expiry_enabled !== false,
       costs: {
         boisson: Number(settings.cost_boisson || 5),

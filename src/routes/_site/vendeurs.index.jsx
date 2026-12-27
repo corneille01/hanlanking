@@ -172,10 +172,22 @@ function VendorsPage() {
         </div>
       )}
 
-      <p className="mt-[var(--s6)] border-t border-[var(--filet)] pt-[var(--s4)] text-[0.85rem] text-[var(--gris)]">
-        Les fiches portant la mention « Démo » sont des exemples fictifs utilisés pendant la
-        construction de la plateforme. Aucune ne représente un professionnel réel.
-      </p>
+      <div className="mt-[var(--s6)] space-y-[var(--s2)] border-t border-[var(--filet)] pt-[var(--s4)] text-[0.85rem] text-[var(--gris)]">
+        <p>
+          <strong className="text-[var(--charbon)]">Programme Roi cochon :</strong> chez les
+          professionnels portant le badge, 1 000 FCFA d'achats réellement payés donnent 1 couronne.
+          Les couronnes sont <strong className="text-[var(--charbon)]">valables 6 mois</strong>, se
+          cumulent chez tous les partenaires et s'échangent contre une boisson locale, une portion
+          d'akassa ou une boule de piron. Elles n'ont aucune valeur monétaire.{" "}
+          <Link to="/couronnes" className="lien">
+            Comprendre le programme
+          </Link>
+        </p>
+        <p>
+          Les fiches portant la mention « Démo » sont des exemples fictifs utilisés pendant la
+          construction de la plateforme. Aucune ne représente un professionnel réel.
+        </p>
+      </div>
     </div>
   );
 }
