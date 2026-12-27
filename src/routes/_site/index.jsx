@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Hero } from "@/components/home/Hero";
 import { ReceptionChoice } from "@/components/home/ReceptionChoice";
-import { VendorRow } from "@/components/home/VendorRow";
 import { Manifesto } from "@/components/home/Manifesto";
 import { Steps } from "@/components/home/Steps";
 import { StatusLegend } from "@/components/home/StatusLegend";
