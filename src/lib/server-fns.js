@@ -602,23 +602,50 @@ export const listMyOrders = createServerFn({ method: "GET" })
 
 /* ------------------------------------------------------------ espace pro */
 
-async function vendorForUser(context) {
+/** Tous les points de vente du compte connecté. */
+async function myVendors(context) {
   const service = context.getBase44().asServiceRole;
   const page = await service.entities.Vendor.filter(
     { owner_email: context.user.email },
-    { limit: 1 },
+    { sort: "-created_date", limit: 50 },
   );
-  return listOf(page)[0] || null;
+  return listOf(page);
+}
+
+/**
+ * Le point de vente demandé, après vérification qu'il appartient bien au
+ * compte connecté. Sans identifiant, le premier point de vente est renvoyé.
+ */
+async function vendorForUser(context, vendorId) {
+  const vendors = await myVendors(context);
+  if (!vendorId) return vendors[0] || null;
+  const found = vendors.find((vendor) => vendor.id === vendorId);
+  if (!found) throw refuse("Ce point de vente n'est pas rattaché à votre compte.");
+  return found;
 }
 
 export const getProSpace = createServerFn({ method: "GET" })
   .middleware([requireUser])
-  .handler(async ({ context }) => {
+  .validator(z.object({ vendor_id: z.string().max(80).optional() }).optional())
+  .handler(async ({ data, context }) => {
     const service = context.getBase44().asServiceRole;
-    const vendor = await vendorForUser(context);
-    if (!vendor) return { vendor: null, products: [], orders: [], stats: null };
-    const { loadProOrders } = await import("@/lib/pro-orders.server");
-    return loadProOrders(service, vendor);
+    const vendors = await myVendors(context);
+    if (!vendors.length) {
+      return { vendors: [], vendor: null, products: [], orders: [], stats: null, totals: null };
+    }
+    const chosen = data?.vendor_id
+      ? vendors.find((vendor) => vendor.id === data.vendor_id)
+      : null;
+    if (data?.vendor_id && !chosen) {
+      throw refuse("Ce point de vente n'est pas rattaché à votre compte.");
+    }
+    const vendor = chosen || vendors[0];
+    const { loadProOrders, loadProTotals } = await import("@/lib/pro-orders.server");
+    const [space, totals] = await Promise.all([
+      loadProOrders(service, vendor),
+      loadProTotals(service, vendors),
+    ]);
+    return { ...space, vendors, totals };
   });
 
 export const applyAsVendor = createServerFn({ method: "POST" })
@@ -658,8 +685,12 @@ export const applyAsVendor = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const service = context.getBase44().asServiceRole;
-    const existing = await vendorForUser(context);
-    if (existing) throw refuse("Un profil est déjà associé à votre compte.", 409);
+    // Un même compte peut gérer plusieurs points de vente : aucun nouveau
+    // compte n'est nécessaire pour en enregistrer un autre.
+    const owned = await myVendors(context);
+    if (owned.length >= 20) {
+      throw refuse("Vous avez atteint la limite de 20 points de vente par compte.", 409);
+    }
 
     // La position doit être réellement au Bénin : une coordonnée d'un autre pays
     // rendait la carte inutilisable (elle s'ouvrait hors du territoire).
@@ -680,8 +711,13 @@ export const applyAsVendor = createServerFn({ method: "POST" })
       { commune: data.commune },
       { limit: 200 },
     );
+    // Les points de vente du même compte ne se bloquent pas entre eux : c'est
+    // entre comptes différents qu'un doublon doit être refusé.
     const duplicate = listOf(sameCommune).find(
-      (vendor) => key(vendor.name) === key(data.name) && key(data.name),
+      (vendor) =>
+        key(vendor.name) === key(data.name) &&
+        key(data.name) &&
+        vendor.owner_email !== context.user.email,
     );
     if (duplicate) {
       throw refuse(
@@ -691,8 +727,11 @@ export const applyAsVendor = createServerFn({ method: "POST" })
     }
     // Le numéro IFU identifie l'activité : une même activité ne peut pas être
     // référencée deux fois, même sous un autre nom commercial.
-    const sameIfu = await service.entities.Vendor.filter({ ifu: data.ifu }, { limit: 1 });
-    if (listOf(sameIfu).length) {
+    const sameIfu = await service.entities.Vendor.filter({ ifu: data.ifu }, { limit: 5 });
+    const foreignIfu = listOf(sameIfu).find(
+      (vendor) => vendor.owner_email !== context.user.email,
+    );
+    if (foreignIfu) {
       throw refuse(
         "Ce numéro IFU est déjà enregistré sur une fiche. S'il s'agit de la vôtre, écrivez-nous pour la reprendre.",
         409,
@@ -772,6 +811,7 @@ const profileSchema = z.object({
   image_url: z.string().max(600).optional(),
   image_alt: z.string().max(200).optional(),
   cover_image_url: z.string().max(600).optional(),
+  vendor_id: z.string().max(80).optional(),
 });
 
 export const updateVendorProfile = createServerFn({ method: "POST" })
@@ -779,13 +819,14 @@ export const updateVendorProfile = createServerFn({ method: "POST" })
   .validator(profileSchema)
   .handler(async ({ data, context }) => {
     const service = context.getBase44().asServiceRole;
-    const vendor = await vendorForUser(context);
+    const vendor = await vendorForUser(context, data.vendor_id);
     if (!vendor) throw refuse("Aucun profil associé à votre compte.");
     if (context.user.role !== "admin" && vendor.status === "suspendu") {
       throw refuse("Votre fiche est suspendue : contactez la modération.", 409);
     }
 
     const patch = { ...data };
+    delete patch.vendor_id;
     const search = normalize(
       [
         data.name || vendor.name,
@@ -805,10 +846,12 @@ export const updateVendorProfile = createServerFn({ method: "POST" })
 
 export const setVendorOpen = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .validator(z.object({ is_open: z.boolean() }))
+  .validator(
+    z.object({ is_open: z.boolean(), vendor_id: z.string().max(80).optional() }),
+  )
   .handler(async ({ data, context }) => {
     const service = context.getBase44().asServiceRole;
-    const vendor = await vendorForUser(context);
+    const vendor = await vendorForUser(context, data.vendor_id);
     if (!vendor) throw refuse("Aucun profil associé à votre compte.");
     return service.entities.Vendor.update(vendor.id, {
       is_open: data.is_open,
@@ -832,6 +875,7 @@ const menuProductSchema = z.object({
   image_alt: z.string().max(200).optional(),
   is_available: z.boolean().optional(),
   position: z.number().min(0).max(999).optional(),
+  vendor_id: z.string().max(80).optional(),
 });
 
 export const saveMenuProduct = createServerFn({ method: "POST" })
@@ -839,7 +883,7 @@ export const saveMenuProduct = createServerFn({ method: "POST" })
   .validator(menuProductSchema)
   .handler(async ({ data, context }) => {
     const service = context.getBase44().asServiceRole;
-    const vendor = await vendorForUser(context);
+    const vendor = await vendorForUser(context, data.vendor_id);
     if (!vendor) throw refuse("Aucun profil associé à votre compte.");
 
     if (data.id) {
@@ -848,6 +892,7 @@ export const saveMenuProduct = createServerFn({ method: "POST" })
         throw refuse("Cet article n'appartient pas à votre carte.");
       }
       const { id, ...patch } = data;
+      delete patch.vendor_id;
       return service.entities.Product.update(id, patch);
     }
 
@@ -866,7 +911,7 @@ export const deleteMenuProduct = createServerFn({ method: "POST" })
   .validator(z.object({ product_id: z.string().min(1).max(80) }))
   .handler(async ({ data, context }) => {
     const service = context.getBase44().asServiceRole;
-    const vendor = await vendorForUser(context);
+    const vendor = await vendorForUser(context, data.vendor_id);
     if (!vendor) throw refuse("Aucun profil associé à votre compte.");
     const existing = await service.entities.Product.get(data.product_id).catch(() => null);
     if (!existing || existing.vendor_id !== vendor.id) {
@@ -881,7 +926,7 @@ export const setProductAvailability = createServerFn({ method: "POST" })
   .validator(z.object({ product_id: z.string().min(1).max(80), is_available: z.boolean() }))
   .handler(async ({ data, context }) => {
     const service = context.getBase44().asServiceRole;
-    const vendor = await vendorForUser(context);
+    const vendor = await vendorForUser(context, data.vendor_id);
     if (!vendor) throw refuse("Aucun profil associé à votre compte.");
     const product = await service.entities.Product.get(data.product_id).catch(() => null);
     if (!product || product.vendor_id !== vendor.id) {
@@ -922,8 +967,8 @@ export const setOrderStatus = createServerFn({ method: "POST" })
     if (!order) throw refuse("Commande introuvable.", 404);
 
     if (context.user.role !== "admin") {
-      const vendor = await vendorForUser(context);
-      if (!vendor || vendor.id !== order.vendor_id) {
+      const vendors = await myVendors(context);
+      if (!vendors.some((vendor) => vendor.id === order.vendor_id)) {
         throw refuse("Cette commande n'appartient pas à votre boutique.");
       }
     }

@@ -11,7 +11,7 @@ import { NotificationsBell } from "@/components/layout/NotificationsBell";
 const NAV = [
   { to: "/vendeurs", label: "Professionnels", icon: "fa-store" },
   { to: "/hanlan", label: "Histoire et dictionnaire", icon: "fa-book-open" },
-  { to: "/pro", label: "Enregistrer mon point de vente", icon: "fa-shop" },
+  { to: "/pro/nouveau", label: "Enregistrer mon point de vente", icon: "fa-shop" },
 ];
 
 // Compteur posé dans l'angle supérieur droit de l'icône.

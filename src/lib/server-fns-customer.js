@@ -1,0 +1,199 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireUser } from "@/lib/auth-middleware";
+
+const listOf = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
+const rowsOf = (result) => result?.rows || [];
+
+const MONTHS = [
+  "janv.",
+  "févr.",
+  "mars",
+  "avr.",
+  "mai",
+  "juin",
+  "juil.",
+  "août",
+  "sept.",
+  "oct.",
+  "nov.",
+  "déc.",
+];
+
+const PENDING_STATUSES = [
+  "en_attente_paiement",
+  "paiement_en_cours",
+  "payee",
+  "en_preparation",
+  "prete",
+  "livreur_recherche",
+  "livreur_attribue",
+  "en_recuperation",
+  "en_livraison",
+  "en_attente",
+  "acceptee",
+];
+const DONE_STATUSES = ["livree", "remise"];
+const CANCELLED_STATUSES = ["annulee", "remboursee"];
+
+const netOf = (totals) =>
+  Number(totals?.sum_total_xof || 0) - Number(totals?.sum_payment_refunded_amount || 0);
+
+/**
+ * Tableau de bord du client : tous les chiffres sont calculés à partir des
+ * commandes réellement enregistrées pour son compte. Les filtres de dates
+ * portent sur la date de création de la commande.
+ */
+export const getCustomerDashboard = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      from: z.string().max(40).optional(),
+      to: z.string().max(40).optional(),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    const service = context.getBase44().asServiceRole;
+    const mine = { customer_user_id: context.user.id };
+    const bounds = {};
+    if (data.from) bounds.$gte = data.from;
+    if (data.to) bounds.$lte = data.to;
+    const periodQuery = Object.keys(bounds).length ? { ...mine, created_date: bounds } : mine;
+
+    const [
+      allTotals,
+      periodTotals,
+      statusPage,
+      vendorPage,
+      monthPage,
+      crownKinds,
+      rewardsPage,
+      ordersPage,
+    ] = await Promise.all([
+      service.entities.Order.aggregate({
+        query: mine,
+        sum: ["total_xof", "payment_refunded_amount"],
+      }),
+      service.entities.Order.aggregate({
+        query: periodQuery,
+        sum: ["total_xof", "payment_refunded_amount"],
+      }),
+      service.entities.Order.aggregate({ query: periodQuery, groupBy: "status" }),
+      service.entities.Order.aggregate({
+        query: periodQuery,
+        groupBy: "vendor_name",
+        sum: ["total_xof"],
+      }),
+      service.entities.Order.aggregate({
+        query: periodQuery,
+        dateBucket: { field: "created_date", unit: "month" },
+        sum: ["total_xof"],
+      }),
+      service.entities.CrownEntry.aggregate({
+        query: { user_id: context.user.id },
+        groupBy: "kind",
+        sum: ["points"],
+      }),
+      service.entities.CrownReward.filter({ is_active: true }, { sort: "position", limit: 20 }),
+      service.entities.Order.filter(periodQuery, { sort: "-created_date", limit: 60 }),
+    ]);
+
+    const statusRows = rowsOf(statusPage);
+    const countOf = (statuses) =>
+      statusRows.reduce((sum, row) => sum + (statuses.includes(row.status) ? row.count : 0), 0);
+
+    const crownRows = rowsOf(crownKinds);
+    const crownTotal = crownRows.reduce((sum, row) => sum + Number(row.sum_points || 0), 0);
+    const crowns = {
+      balance: Math.max(0, Math.round(crownTotal)),
+      earned: Math.round(
+        crownRows
+          .filter((row) => row.kind === "acquisition")
+          .reduce((sum, row) => sum + Number(row.sum_points || 0), 0),
+      ),
+      used: Math.round(
+        Math.abs(
+          crownRows
+            .filter((row) => row.kind === "utilisation")
+            .reduce((sum, row) => sum + Number(row.sum_points || 0), 0),
+        ),
+      ),
+      expired: Math.round(
+        Math.abs(
+          crownRows
+            .filter((row) => row.kind === "expiration")
+            .reduce((sum, row) => sum + Number(row.sum_points || 0), 0),
+        ),
+      ),
+    };
+
+    const orders = listOf(ordersPage);
+
+    return {
+      period: { from: data.from || "", to: data.to || "" },
+      counts: {
+        total: periodTotals?.rows?.[0]?.count || 0,
+        pending: countOf(PENDING_STATUSES),
+        done: countOf(DONE_STATUSES),
+        cancelled: countOf(CANCELLED_STATUSES),
+      },
+      allTime: {
+        orders: allTotals?.rows?.[0]?.count || 0,
+        spent_xof: netOf(allTotals?.rows?.[0]),
+      },
+      range: {
+        orders: periodTotals?.rows?.[0]?.count || 0,
+        spent_xof: netOf(periodTotals?.rows?.[0]),
+        refunded_xof: Number(periodTotals?.rows?.[0]?.sum_payment_refunded_amount || 0),
+      },
+      byVendor: rowsOf(vendorPage)
+        .map((row) => ({
+          name: row.vendor_name || "Professionnel",
+          orders: row.count || 0,
+          spent_xof: Number(row.sum_total_xof || 0),
+        }))
+        .sort((a, b) => b.spent_xof - a.spent_xof)
+        .slice(0, 8),
+      monthly: rowsOf(monthPage)
+        .map((row) => {
+          const iso = String(row.created_date || "");
+          const month = Number(iso.slice(5, 7));
+          return {
+            key: iso.slice(0, 7),
+            label: `${MONTHS[month - 1] || ""} ${iso.slice(2, 4)}`,
+            orders: row.count || 0,
+            spent_xof: Number(row.sum_total_xof || 0),
+          };
+        })
+        .filter((row) => row.key)
+        .sort((a, b) => a.key.localeCompare(b.key)),
+      crowns: {
+        ...crowns,
+        next: listOf(rewardsPage)
+          .map((reward) => ({
+            id: reward.id,
+            name: reward.name,
+            cost: Math.round(Number(reward.cost_points) || 0),
+            missing: Math.max(0, Math.round(Number(reward.cost_points) || 0) - crowns.balance),
+          }))
+          .filter((reward) => reward.missing > 0)
+          .slice(0, 3),
+      },
+      orders: orders.map((order) => ({
+        id: order.id,
+        reference: order.reference,
+        access_code: order.access_code || "",
+        created_date: order.created_date,
+        paid_at: order.paid_at || "",
+        refunded_at: order.refunded_at || "",
+        vendor_name: order.vendor_name || "",
+        status: order.status,
+        payment_status: order.payment_status,
+        payment_provider: order.payment_provider || "",
+        total_xof: Number(order.total_xof || 0),
+        refunded_xof: Number(order.payment_refunded_amount || 0),
+        mode: order.mode,
+        crowns_earned: Number(order.crowns_earned || 0),
+      })),
+    };
+  });

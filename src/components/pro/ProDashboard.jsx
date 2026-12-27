@@ -67,6 +67,29 @@ export function ProDashboard({ data }) {
 
   return (
     <div className="mt-[var(--s5)] space-y-[var(--s5)]">
+      {data.vendors?.length > 1 ? (
+        <section className="card p-[var(--s4)]" aria-label="Mes points de vente">
+          <p className="font-bold">Mes points de vente ({data.vendors.length})</p>
+          <div className="mt-[var(--s3)] flex flex-wrap justify-center gap-[var(--s2)]">
+            {data.vendors.map((item) => (
+              <Link
+                key={item.id}
+                to="/pro"
+                search={{ pdv: item.id }}
+                className={
+                  item.id === vendor.id
+                    ? "btn btn-primary text-[0.9rem]"
+                    : "btn btn-outline text-[0.9rem]"
+                }
+              >
+                <i className="fa-solid fa-store" aria-hidden="true" />
+                {item.name}
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       <section className="card flex flex-wrap items-center justify-between gap-[var(--s4)] p-[var(--s5)]">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-[var(--s3)]">
@@ -80,7 +103,11 @@ export function ProDashboard({ data }) {
             {pendingCount > 1 ? "s" : ""} à traiter
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-[var(--s2)]">
+        <div className="flex flex-wrap items-center justify-center gap-[var(--s2)]">
+          <Link to="/pro/nouveau" className="btn btn-gari text-[0.9rem]">
+            <i className="fa-solid fa-plus" aria-hidden="true" />
+            Enregistrer un PDV
+          </Link>
           <button
             type="button"
             className={isOpen ? "btn btn-gari" : "btn btn-outline"}
@@ -121,6 +148,34 @@ export function ProDashboard({ data }) {
       ) : null}
 
       <ProStats stats={data.stats} />
+
+      {data.totals ? (
+        <section className="card p-[var(--s4)]" aria-label="Résultats cumulés">
+          <h2 className="font-titre text-[1.1rem]">Tous mes établissements</h2>
+          <p className="aide mt-[var(--s2)]">
+            Résultats cumulés de vos {data.totals.vendors} points de vente, sur les commandes dont le
+            paiement est confirmé.
+          </p>
+          <div className="mt-[var(--s3)] grid grid-cols-2 gap-[var(--s3)] sm:grid-cols-4">
+            <div>
+              <p className="text-[0.8rem] text-[var(--gris)]">Chiffre d'affaires</p>
+              <p className="font-titre font-bold">{formatXof(data.totals.revenue_xof)}</p>
+            </div>
+            <div>
+              <p className="text-[0.8rem] text-[var(--gris)]">Commandes payées</p>
+              <p className="font-titre font-bold">{data.totals.paid}</p>
+            </div>
+            <div>
+              <p className="text-[0.8rem] text-[var(--gris)]">À préparer</p>
+              <p className="font-titre font-bold">{data.totals.toPrepare}</p>
+            </div>
+            <div>
+              <p className="text-[0.8rem] text-[var(--gris)]">Prêtes</p>
+              <p className="font-titre font-bold">{data.totals.ready}</p>
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <div className="flex flex-wrap gap-[var(--s2)]" role="tablist" aria-label="Espace professionnel">
         {TABS.map((item) => (

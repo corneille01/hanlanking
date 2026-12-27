@@ -21,7 +21,7 @@ const CATEGORIES = [
  * référentiel béninois, contacts (dont le numéro du propriétaire, jamais
  * publié), horaires, médias et justificatifs.
  */
-export function VendorApplicationForm() {
+export function VendorApplicationForm({ onCreated }) {
   const send = useServerFn(applyAsVendor);
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -105,6 +105,7 @@ export function VendorApplicationForm() {
       });
       toast.success("Demande envoyée. Un modérateur va l'examiner.");
       await router.invalidate();
+      onCreated?.();
     } catch (caught) {
       setError(caught?.message || "La demande n'a pas pu être envoyée.");
     } finally {

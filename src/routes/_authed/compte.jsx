@@ -30,13 +30,27 @@ function AccountPage() {
           <i className="fa-solid fa-house" aria-hidden="true" />
           Retour à l'accueil
         </Link>
+        <Link
+          to="/tableau-de-bord"
+          className="btn btn-primary w-[calc(50%-4px)] text-[0.9rem] sm:w-auto"
+        >
+          <i className="fa-solid fa-chart-line" aria-hidden="true" />
+          Mon tableau de bord
+        </Link>
         <Link to="/couronnes" className="btn btn-gari w-[calc(50%-4px)] text-[0.9rem] sm:w-auto">
           <i className="fa-solid fa-crown" aria-hidden="true" />
           Mon Roi cochon
         </Link>
-        <Link to="/pro" className="btn btn-primary w-[calc(50%-4px)] text-[0.9rem] sm:w-auto">
+        <Link to="/pro" className="btn btn-outline w-[calc(50%-4px)] text-[0.9rem] sm:w-auto">
           <i className="fa-solid fa-shop" aria-hidden="true" />
           Espace pro
+        </Link>
+        <Link
+          to="/pro/nouveau"
+          className="btn btn-gari w-[calc(50%-4px)] text-[0.9rem] sm:w-auto"
+        >
+          <i className="fa-solid fa-plus" aria-hidden="true" />
+          Enregistrer un PDV
         </Link>
         {user?.role === "admin" ? (
           <Link to="/admin" className="btn btn-outline w-[calc(50%-4px)] text-[0.9rem] sm:w-auto">
