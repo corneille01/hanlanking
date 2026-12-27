@@ -9,7 +9,7 @@ import {
   roundPoints,
 } from "@/lib/crowns";
 import { notify } from "@/lib/notify.server";
-import { addDays } from "@/lib/crown-lots";
+import { addDays, allocateLots, availablePoints, buildLots } from "@/lib/crown-lots";
 import { costsOf, loadSettings } from "@/lib/crowns.server";
 
 const orderLink = (order) => `/commandes/${order.id}?code=${order.access_code || ""}`;
@@ -47,6 +47,19 @@ async function bonusesFor(service, order, settings) {
   }
 
   return list;
+}
+/** Solde réellement utilisable : les lots expirés ne comptent pas, même non purgés. */
+async function usableBalance(service, userId, settings) {
+  const page = await service.entities.CrownEntry.filter(
+    { user_id: userId },
+    { sort: "-created_date", limit: 300 },
+  );
+  const entries = Array.isArray(page) ? page : (page?.items ?? []);
+  const lots = buildLots(entries, {
+    validityDays: Number(settings.validity_days || CROWN_VALIDITY_DAYS),
+    expiryEnabled: settings.expiry_enabled !== false,
+  });
+  return availablePoints(lots);
 }
 
 async function grantCrowns(service, order) {
@@ -151,39 +164,50 @@ async function grantCrowns(service, order) {
 async function revokeCrowns(service, order) {
   if (!order.customer_user_id) return 0;
 
-  const acquisition = await service.entities.CrownEntry.filter(
-    { idempotency_key: `order-${order.id}` },
-    { limit: 1 },
+  const settings = await loadSettings(service);
+  const page = await service.entities.CrownEntry.filter(
+    { user_id: order.customer_user_id },
+    { sort: "-created_date", limit: 300 },
   );
-  const entry = (Array.isArray(acquisition) ? acquisition : (acquisition?.items ?? []))[0];
-  if (!entry) return 0;
+  const entries = Array.isArray(page) ? page : (page?.items ?? []);
+  const source = entries.find((entry) => entry.idempotency_key === `order-${order.id}`);
+  if (!source) return 0;
 
-  const correctionKey = `correction-${order.id}`;
-  const previous = await service.entities.CrownEntry.filter(
-    { idempotency_key: correctionKey },
-    { limit: 1 },
+  const lots = buildLots(entries, {
+    validityDays: Number(settings.validity_days || CROWN_VALIDITY_DAYS),
+    expiryEnabled: settings.expiry_enabled !== false,
+  });
+  const sourceLot = lots.find((lot) => lot.id === source.id);
+
+  const sum = (list) => list.reduce((total, entry) => total - Number(entry.points), 0);
+  const corrections = entries.filter(
+    (entry) => entry.kind === "correction" && entry.order_id === order.id,
   );
-  const already = Array.isArray(previous) ? previous : (previous?.items ?? []);
-  if (already.length) return 0;
+  // Des cochons déjà expirés sont déjà perdus : on ne les retire pas deux fois.
+  const written = sum(
+    entries.filter((entry) => entry.kind === "expiration" && entry.lot_id === source.id),
+  );
+  const pending = sourceLot?.expired ? sourceLot.remaining : 0;
+  const due = roundPoints(Number(source.points) - sum(corrections) - written - pending);
+  const amount = Math.max(0, Math.min(due, availablePoints(lots)));
+  if (!amount) return 0;
 
-  const aggregate = await service.entities.CrownEntry.aggregate({
-    query: { user_id: order.customer_user_id },
-    sum: ["points"],
-  });
-  const balance = roundPoints(aggregate?.rows?.[0]?.sum_points);
-  const amount = roundPoints(Math.min(Number(entry.points) || 0, Math.max(0, balance)));
-  if (amount <= 0) return 0;
+  // D'abord le lot de la commande, puis ceux qui expirent le plus tôt.
+  const ordered = [...lots].sort((a, b) => (b.id === source.id) - (a.id === source.id));
+  const parts = allocateLots(ordered, amount);
 
-  await service.entities.CrownEntry.create({
-    user_id: order.customer_user_id,
-    user_email: order.customer_email || "",
-    points: -amount,
-    kind: "correction",
-    reason: `Commande ${order.reference} annulée ou remboursée`,
-    order_id: order.id,
-    lot_id: entry.id,
-    idempotency_key: correctionKey,
-  });
+  for (let index = 0; index < parts.length; index += 1) {
+    await service.entities.CrownEntry.create({
+      user_id: order.customer_user_id,
+      user_email: order.customer_email || "",
+      points: -parts[index].points,
+      kind: "correction",
+      reason: `Commande ${order.reference} annulée ou remboursée`,
+      order_id: order.id,
+      lot_id: parts[index].lot_id,
+      idempotency_key: `correction-${order.id}-${corrections.length + index}`,
+    });
+  }
 
   return amount;
 }
