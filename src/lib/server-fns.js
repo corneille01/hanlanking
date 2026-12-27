@@ -283,6 +283,7 @@ const orderSchema = z.object({
   recipient_phone: z.string().max(30).optional(),
   gift_message: z.string().max(300).optional(),
   draft: draftSchema,
+  coupon_code: z.string().max(20).optional(),
 });
 
 const STOCK_HOLD_MINUTES = 10;
@@ -440,6 +441,9 @@ export const createOrder = createServerFn({ method: "POST" })
         ? crypto.randomUUID()
         : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
+    const { applyCoupon } = await import("@/lib/coupon.server");
+    const promo = await applyCoupon(service, data.coupon_code, menu.subtotal_xof);
+
     const holds = await reserveStock(service, menu);
     let order;
     try {
@@ -508,7 +512,8 @@ export const createOrder = createServerFn({ method: "POST" })
       },
       subtotal_xof: menu.subtotal_xof,
       delivery_fee_xof: 0,
-      total_xof: menu.subtotal_xof,
+      ...promo,
+      total_xof: menu.subtotal_xof - promo.discount_xof,
       pickup_code: await uniquePickupCode(service),
       });
     } catch (error) {
@@ -1495,7 +1500,7 @@ export const setDeliveryQuote = createServerFn({ method: "POST" })
       delivery_commission_xof: split.commission,
       delivery_partner_due_xof: split.partnerDue,
       delivery_fee_xof: split.client,
-      ...(paid ? {} : { total_xof: Number(order.subtotal_xof || 0) + split.client }),
+      ...(paid ? {} : { total_xof: Number(order.subtotal_xof || 0) - Number(order.discount_xof || 0) + split.client }),
       delivery_status: "attribue",
       courier_assigned_at: new Date().toISOString(),
     });

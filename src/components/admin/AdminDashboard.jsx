@@ -56,6 +56,9 @@ export function AdminDashboard({ data }) {
         <Link to="/affiches" className="btn btn-outline">
           QR codes de retrait
         </Link>
+        <Link to="/admin/catalogue" className="btn btn-outline">
+          Catalogue et coupons
+        </Link>
         <Link to="/admin/comptes" className="btn btn-outline">
           <i className="fa-solid fa-users-gear" aria-hidden="true" />
           Gestion des comptes
