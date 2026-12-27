@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { Image } from "@/components/ui/image";
 import { FourneePill } from "@/components/FourneePill";
 
@@ -89,15 +89,6 @@ export function Hero() {
             <FourneePill since="mise à jour il y a 12 min" onImage />
           </div>
         </div>
-      </div>
-      <div className="u-container pb-[var(--s5)] text-center">
-        <Link
-          to="/vendeurs"
-          className="inline-flex items-center gap-[var(--s2)] text-[0.95rem] font-bold text-[var(--lagune)] underline underline-offset-4"
-        >
-          Voir tous les professionnels
-          <i className="fa-solid fa-arrow-right text-[0.75em]" aria-hidden="true" />
-        </Link>
       </div>
     </section>
   );

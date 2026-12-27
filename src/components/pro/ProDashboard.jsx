@@ -12,6 +12,7 @@ import { ProMenuEditor } from "@/components/pro/ProMenuEditor";
 import { ProProfilePanel } from "@/components/pro/ProProfilePanel";
 import { ProStats } from "@/components/pro/ProStats";
 import { ProCrowns } from "@/components/pro/ProCrowns";
+import { InfoHint } from "@/components/InfoHint";
 
 export function ProDashboard({ data }) {
   const { vendor, products, orders } = data;
@@ -104,10 +105,16 @@ export function ProDashboard({ data }) {
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-[var(--s2)]">
-          <Link to="/pro/nouveau" className="btn btn-gari text-[0.9rem]">
-            <i className="fa-solid fa-plus" aria-hidden="true" />
-            Enregistrer un PDV
-          </Link>
+          <span className="inline-flex items-center gap-[var(--s1)]">
+            <Link to="/pro/nouveau" className="btn btn-gari text-[0.9rem]">
+              <i className="fa-solid fa-plus" aria-hidden="true" />
+              Enregistrer un PDV
+            </Link>
+            <InfoHint label="Qu'est-ce qu'un PDV ?">
+              Un PDV est un point de vente : un établissement précis, avec sa propre adresse, sa
+              carte, ses commandes et ses statistiques.
+            </InfoHint>
+          </span>
           <Link
             to="/pro/statistiques"
             search={{ pdv: vendor.id }}

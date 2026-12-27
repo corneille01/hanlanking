@@ -75,7 +75,7 @@ export function BottomTabs() {
               s'asseoir dans cette arche. */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -top-[40px] left-1/2 h-[40px] w-[112px] -translate-x-1/2 rounded-t-[999px] border border-b-0 border-[var(--filet)] bg-[var(--surface)]"
+            className="pointer-events-none absolute -top-[32px] left-1/2 h-[32px] w-[86px] -translate-x-1/2 rounded-t-[999px] border border-b-0 border-[var(--filet)] bg-[var(--surface)]"
           />
           <Link
             to="/vendeurs"

@@ -210,15 +210,18 @@
     text-align: center;
   }
 
-  /* Tout le contenu est centré, sur téléphone comme sur ordinateur. Les blocs
-     rédactionnels longs peuvent demander la justification avec .justifie. */
+  /* Les textes courants sont justifiés sur tout le site. Aucun mot n'est coupé
+     au milieu : un mot trop long passe à la ligne entier. */
   p,
   li,
   dd,
   blockquote {
-    text-align: center;
+    text-align: justify;
+    text-justify: inter-word;
     hyphens: none;
     -webkit-hyphens: none;
+    word-break: normal;
+    overflow-wrap: break-word;
   }
 
   /* Les listes de navigation et de pied de page restent centrées. */
@@ -268,15 +271,15 @@
   .justifie {
     text-align: justify;
     text-justify: inter-word;
-    hyphens: auto;
-    -webkit-hyphens: auto;
+    hyphens: none;
+    -webkit-hyphens: none;
     overflow-wrap: break-word;
   }
 
   .justifie p,
   .justifie li {
-    hyphens: auto;
-    -webkit-hyphens: auto;
+    hyphens: none;
+    -webkit-hyphens: none;
   }
 
   .justifie label,

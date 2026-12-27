@@ -28,7 +28,7 @@ function HanlanPage() {
       <Breadcrumbs items={[{ label: "Hanlan : histoire et dictionnaire" }]} />
 
       <h1 className="equilibre mt-[var(--s3)] font-titre text-[clamp(1.9rem,4.6vw,3rem)]">
-        Hanlan : histoire et dictionnaire
+        HANLAN : histoire et dictionnaire
       </h1>
       <p className="justifie mesure mt-[var(--s3)] text-[1.05rem] text-[var(--gris)]">
         Une seule page pour comprendre le plat, son vocabulaire et les statuts affichés sur les

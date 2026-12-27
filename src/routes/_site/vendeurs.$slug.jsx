@@ -133,7 +133,7 @@ function VendorPage() {
               <ShareButton
                 path={`/vendeurs/${vendor.slug}`}
                 title={vendor.name}
-                text={vendor.tagline || `Hanlan à ${vendor.commune}`}
+                text={vendor.tagline || `HANLAN à ${vendor.commune}`}
               />
             </div>
           </div>

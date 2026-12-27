@@ -36,7 +36,7 @@ const PILIERS = [
 ];
 
 const SPECIALITES = [
-  { name: "Hanlan", detail: "Le porc grillé à la braise, découpé et servi chaud." },
+  { name: "HANLAN", detail: "Le porc grillé à la braise, découpé et servi chaud." },
   { name: "Flè guy", detail: "La cuisson et le tour de main qui donnent le goût du hanlan." },
   { name: "Kpètè", detail: "La sauce dont chaque vendeur déclare la composition." },
   { name: "Akassa et piron", detail: "Les accompagnements qui complètent la portion." },

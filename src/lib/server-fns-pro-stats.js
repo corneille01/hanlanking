@@ -144,7 +144,7 @@ export const getProStats = createServerFn({ method: "GET" })
     };
     for (const order of paid) {
       const menu = order.menu || {};
-      if (Number(menu.hanlan_xof) > 0) bump(products, "Hanlan", 1, menu.hanlan_xof);
+      if (Number(menu.hanlan_xof) > 0) bump(products, "HANLAN", 1, menu.hanlan_xof);
       if (Number(menu.kpete_xof) > 0) bump(products, "Kpèté", 1, menu.kpete_xof);
       if (Number(menu.kpetessin_xof) > 0) bump(products, "Kpètessin", 1, menu.kpetessin_xof);
       for (const item of menu.accompagnements || []) {
@@ -335,7 +335,7 @@ export const exportProData = createServerFn({ method: "POST" })
       };
       for (const order of paid) {
         const menu = order.menu || {};
-        if (Number(menu.hanlan_xof) > 0) bump("Hanlan", 1, menu.hanlan_xof);
+        if (Number(menu.hanlan_xof) > 0) bump("HANLAN", 1, menu.hanlan_xof);
         if (Number(menu.kpete_xof) > 0) bump("Kpèté", 1, menu.kpete_xof);
         if (Number(menu.kpetessin_xof) > 0) bump("Kpètessin", 1, menu.kpetessin_xof);
         for (const item of menu.accompagnements || []) bump(item.name, item.qty, item.line_xof);

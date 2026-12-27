@@ -17,7 +17,7 @@ export const PART = {
 export const PLAT_PARTS = [PART.HANLAN, PART.KPETE, PART.KPETESSIN];
 
 export const PART_LABELS = {
-  hanlan: "Hanlan grillée",
+  hanlan: "HANLAN grillée",
   kpete: "Kpètè",
   kpetessin: "Sauce de kpètè (kpètèssin)",
   garniture: "Garnitures",

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Hero } from "@/components/home/Hero";
-import { ReceptionChoice } from "@/components/home/ReceptionChoice";
+import { LoyaltyProgram } from "@/components/home/LoyaltyProgram";
+import { GiftIdea } from "@/components/home/GiftIdea";
 import { Manifesto } from "@/components/home/Manifesto";
 import { Steps } from "@/components/home/Steps";
 import { StatusLegend } from "@/components/home/StatusLegend";
@@ -18,7 +19,7 @@ export const Route = createFileRoute("/_site/")({
   },
   head: () => ({
     meta: [
-      { title: "HANLAN BÉNIN — Commander le hanlan de Porto-Novo" },
+      { title: "HANLAN BÉNIN — Commander le HANLAN de Porto-Novo" },
       {
         name: "description",
         content:
@@ -39,9 +40,12 @@ function HomePage() {
       {/* Fonds alternés : une nuance plus blanche (--cendre-3) sépare une
           section sur deux, sans rupture avec la charte. */}
       <div className="bg-[var(--cendre-3)]">
-        <ReceptionChoice />
+        <LoyaltyProgram />
       </div>
       <Manifesto />
+      <div className="bg-[var(--cendre-3)]">
+        <GiftIdea />
+      </div>
       <Steps />
       <div className="bg-[var(--cendre-3)]">
         <StatusLegend />

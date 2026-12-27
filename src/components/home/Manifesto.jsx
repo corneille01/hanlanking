@@ -2,7 +2,7 @@ import { Image } from "@/components/ui/image";
 
 export function Manifesto() {
   return (
-    <section className="border-y border-[var(--filet)] bg-[var(--cendre-3)]">
+    <section className="border-y border-[var(--filet)] bg-[var(--cendre)]">
       <div className="u-container grid gap-[var(--s6)] py-[var(--s7)] lg:grid-cols-[1fr_1.05fr] lg:items-center lg:py-[var(--s8)]">
         <div className="order-2 lg:order-1">
           <h2 className="equilibre font-titre text-[clamp(1.2rem,2.4vw,1.65rem)] font-extrabold uppercase leading-[1.2]">
@@ -24,8 +24,8 @@ export function Manifesto() {
         </div>
         <div className="order-1 aspect-[3/2] overflow-hidden bg-[var(--surface)] lg:order-2">
           <Image
-            src="https://media.base44.com/images/public/6b1f47313396fd1eadc954e3/8266831e0117a34d0db508810df2cc01_generated_image.png"
-            alt="Rue de Porto-Novo à l'heure dorée, façades colorées et activité de marché"
+            src="https://base44.app/api/apps/6b1f47313396fd1eadc954e3/files/mp/public/6b1f47313396fd1eadc954e3/e3ce2213d0a1f7f77f9c6ef0ca52fd08_statue-porto-novo.png"
+            alt="Statue monumentale de Porto-Novo sous un ciel doré au coucher du soleil"
             fittingType="fill"
             className="h-full w-full object-cover"
           />

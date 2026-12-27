@@ -6,6 +6,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { EmptyState } from "@/components/EmptyState";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import DeleteAccountSection from "@/components/account/DeleteAccountSection";
+import { InfoHint } from "@/components/InfoHint";
 
 export const Route = createFileRoute("/_authed/compte")({
   loader: () => listMyOrders(),
@@ -45,13 +46,19 @@ function AccountPage() {
           <i className="fa-solid fa-shop" aria-hidden="true" />
           Espace pro
         </Link>
-        <Link
-          to="/pro/nouveau"
-          className="btn btn-gari w-[calc(50%-4px)] text-[0.9rem] sm:w-auto"
-        >
-          <i className="fa-solid fa-plus" aria-hidden="true" />
-          Enregistrer un PDV
-        </Link>
+        <span className="flex w-full items-center justify-center gap-[var(--s1)] sm:w-auto">
+          <Link
+            to="/pro/nouveau"
+            className="btn btn-gari text-[0.9rem] sm:w-auto"
+          >
+            <i className="fa-solid fa-plus" aria-hidden="true" />
+            Enregistrer un PDV
+          </Link>
+          <InfoHint label="Qu'est-ce qu'un PDV ?">
+            Un PDV est un point de vente : un établissement précis, avec sa propre adresse, sa
+            carte, ses commandes et ses statistiques.
+          </InfoHint>
+        </span>
         {user?.role === "admin" ? (
           <Link to="/admin" className="btn btn-outline w-[calc(50%-4px)] text-[0.9rem] sm:w-auto">
             <i className="fa-solid fa-users-gear" aria-hidden="true" />
