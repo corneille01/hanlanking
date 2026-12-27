@@ -161,6 +161,25 @@ export const getCrownProgram = createServerFn({ method: "GET" })
     };
   });
 
+  /**
+ * Relit le grand livre après écriture : aucun lot touché ne doit avoir été
+ * débité au-delà de ce qu'il contenait. En cas de concurrence, on refuse.
+ */
+async function assertLotsNotOverdrawn(service, parts) {
+  for (const { lot_id } of parts) {
+    const [lot, page] = await Promise.all([
+      service.entities.CrownEntry.get(lot_id),
+      service.entities.CrownEntry.filter({ lot_id }, { limit: 300 }),
+    ]);
+    const spent = listOf(page)
+      .filter((entry) => Number(entry.points) < 0)
+      .reduce((sum, entry) => sum - Number(entry.points), 0);
+    if (spent > Number(lot.points)) {
+      throw refuse("Votre solde de cochons a changé. Réessayez.", 409);
+    }
+  }
+}
+
 export const claimCrownRewards = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .validator(
