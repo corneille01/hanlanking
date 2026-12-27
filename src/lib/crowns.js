@@ -32,7 +32,30 @@ export const DEFAULT_CROWN_SETTINGS = {
   cost_boisson: 5,
   cost_akassa: 8,
   cost_piron: 10,
+  // Incitations : bonus de première commande, bonus de fréquence mensuelle et
+  // journée bonus (multiplicateur appliqué aux cochons gagnés ce jour-là).
+  bonus_first_order: 5,
+  bonus_frequency_count: 5,
+  bonus_frequency_points: 5,
+  bonus_day: -1,
+  bonus_multiplier: 2,
 };
+
+/**
+ * Multiplicateur de la journée bonus : 1 quand aucune journée n'est choisie.
+ * `date` est la date de référence du gain (paiement), jamais l'heure d'affichage.
+ */
+export const bonusDayMultiplier = (settings, date) => {
+  const day = Number(settings?.bonus_day);
+  const multiplier = Number(settings?.bonus_multiplier || 1);
+  if (!Number.isInteger(day) || day < 0 || day > 6 || multiplier <= 1) return 1;
+  const at = new Date(date || Date.now());
+  if (Number.isNaN(at.getTime())) return 1;
+  return at.getDay() === day ? multiplier : 1;
+};
+
+/** Rappels d'expiration, en jours avant l'échéance du lot. */
+export const REMINDER_DAYS = [30, 15, 7, 3, 1];
 
 /**
  * Montant éligible : les produits réellement payés. Les frais de livraison,

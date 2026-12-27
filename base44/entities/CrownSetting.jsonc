@@ -56,6 +56,31 @@
       "type": "number",
       "title": "Co\u00fbt boule de piron (cochons)",
       "default": 10
+    },
+    "bonus_first_order": {
+      "type": "number",
+      "title": "Bonus de la premi\u00e8re commande (cochons)",
+      "default": 5
+    },
+    "bonus_frequency_count": {
+      "type": "number",
+      "title": "Nombre de commandes du mois d\u00e9clenchant le bonus de fr\u00e9quence",
+      "default": 5
+    },
+    "bonus_frequency_points": {
+      "type": "number",
+      "title": "Bonus de fr\u00e9quence (cochons)",
+      "default": 5
+    },
+    "bonus_day": {
+      "type": "number",
+      "title": "Journ\u00e9e bonus (0 = dimanche \u2026 6 = samedi, -1 = aucune)",
+      "default": -1
+    },
+    "bonus_multiplier": {
+      "type": "number",
+      "title": "Multiplicateur de la journ\u00e9e bonus",
+      "default": 2
     }
   },
   "required": [

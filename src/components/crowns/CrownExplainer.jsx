@@ -142,6 +142,29 @@ export function CrownExplainer() {
           Portefeuille plafonné à <strong className="text-[var(--charbon)]">{rules.cap} cochons</strong>{" "}
           et sans valeur monétaire : jamais convertis en francs CFA.
         </li>
+        {rules.bonuses?.first > 0 ? (
+          <li>
+            <i
+              className="fa-solid fa-gift mr-[var(--s2)] text-[var(--piment)]"
+              aria-hidden="true"
+            />
+            Bonus :{" "}
+            <strong className="text-[var(--charbon)]">
+              {rules.bonuses.first} cochons à la première commande
+            </strong>
+            {rules.bonuses.frequencyPoints > 0
+              ? `, ${rules.bonuses.frequencyPoints} cochons à la ${rules.bonuses.frequencyCount}e commande du mois`
+              : ""}
+            {rules.bonuses.day >= 0 && rules.bonuses.multiplier > 1
+              ? `, et cochons multipliés par ${rules.bonuses.multiplier} le ${
+                  ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"][
+                    rules.bonuses.day
+                  ] || ""
+                }`
+              : ""}
+            .
+          </li>
+        ) : null}
       </ul>
 
       <p className="aide">

@@ -1,0 +1,46 @@
+{
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 3 * * *",
+      "one_time_date": null,
+      "timezone": "Africa/Lagos",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "description": "Chaque nuit : enregistre les cochons expir\u00e9s au grand livre et envoie les rappels \u00e0 30, 15, 7, 3 puis 1 jour de l'\u00e9ch\u00e9ance.",
+  "name": "Entretien du programme Roi cochon",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "crown_maintenance",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "crown_maintenance": {
+          "call": "invoke_server_route",
+          "with": {
+            "path": "/api/crown-maintenance",
+            "method": "POST",
+            "body": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Expirations et rappels",
+            "description": "Cochons expir\u00e9s et rappels progressifs"
+          }
+        }
+      }
+    ]
+  }
+}

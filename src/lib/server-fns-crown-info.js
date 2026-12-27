@@ -25,6 +25,13 @@ export const getCrownPublicInfo = createServerFn({ method: "GET" }).handler(
         akassa: Number(settings.cost_akassa || 8),
         piron: Number(settings.cost_piron || 10),
       },
+      bonuses: {
+        first: Number(settings.bonus_first_order ?? 5),
+        frequencyCount: Number(settings.bonus_frequency_count ?? 5),
+        frequencyPoints: Number(settings.bonus_frequency_points ?? 5),
+        day: Number(settings.bonus_day ?? -1),
+        multiplier: Number(settings.bonus_multiplier ?? 2),
+      },
     };
   },
 );

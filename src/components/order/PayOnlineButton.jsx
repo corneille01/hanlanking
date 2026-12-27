@@ -3,12 +3,14 @@ import { useServerFn } from "@tanstack/react-start";
 import { createCheckoutSession } from "@/lib/server-fns";
 import { getKkiapayPayment } from "@/lib/server-fns-kkiapay";
 import { KkiapayPayButton } from "@/components/order/KkiapayPayButton";
+import { StripeEmbeddedCheckout } from "@/components/order/StripeEmbeddedCheckout";
 
 /**
  * Paiement en ligne d'une commande déjà enregistrée.
  * Deux moyens restent proposés ensemble : Kkiapay (Mobile Money, dans
- * l'application) et Stripe (carte bancaire, page sécurisée). Le montant est
- * toujours fixé côté serveur et le succès n'est retenu qu'après vérification.
+ * l'application) et Stripe (carte bancaire, formulaire intégré à la page).
+ * Le montant est toujours fixé côté serveur et le succès n'est retenu qu'après
+ * vérification par le prestataire.
  */
 export function PayOnlineButton({ orderId, code, disabled = false }) {
   const start = useServerFn(createCheckoutSession);
@@ -16,6 +18,7 @@ export function PayOnlineButton({ orderId, code, disabled = false }) {
   const [kkiapay, setKkiapay] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [checkout, setCheckout] = useState(null);
 
   useEffect(() => {
     let alive = true;
@@ -33,14 +36,6 @@ export function PayOnlineButton({ orderId, code, disabled = false }) {
 
   const pay = async () => {
     setError("");
-    const framed = typeof window !== "undefined" && window.self !== window.top;
-    const tab = framed ? window.open("", "_blank") : null;
-    if (framed && !tab) {
-      setError("Autorisez les fenêtres surgissantes pour continuer vers le paiement.");
-      return;
-    }
-    if (tab) tab.opener = null;
-
     setBusy(true);
     try {
       const result = await start({ data: { order_id: orderId, code } });
@@ -48,11 +43,10 @@ export function PayOnlineButton({ orderId, code, disabled = false }) {
         window.location.reload();
         return;
       }
-      if (tab) tab.location.replace(result.url);
-      else window.location.assign(result.url);
+      if (!result?.clientSecret) throw new Error("Le paiement n'a pas pu être préparé.");
+      setCheckout(result);
     } catch (caught) {
-      if (tab) tab.close();
-      setError(caught?.message || "Le paiement n'a pas pu être ouvert.");
+      setError(caught?.message || "Le paiement n'a pas pu être préparé.");
     } finally {
       setBusy(false);
     }
@@ -84,11 +78,11 @@ export function PayOnlineButton({ orderId, code, disabled = false }) {
           disabled={busy || disabled}
         >
           <i className="fa-solid fa-credit-card" aria-hidden="true" />
-          {busy ? "Ouverture du paiement…" : "Payer par carte bancaire (Stripe)"}
+          {busy ? "Préparation du paiement…" : "Payer par carte bancaire (Stripe)"}
         </button>
         <p className="aide mt-[var(--s2)]">
-          Paiement sécurisé sur la page Stripe. Le professionnel n'est prévenu qu'après confirmation
-          par le prestataire.
+          Le formulaire bancaire s'ouvre dans cette page : vous ne quittez pas HANLAN. Le
+          professionnel n'est prévenu qu'après confirmation par le prestataire.
         </p>
       </div>
 
@@ -97,6 +91,16 @@ export function PayOnlineButton({ orderId, code, disabled = false }) {
           {kkiapay?.error || error}
         </p>
       ) : null}
+
+      <StripeEmbeddedCheckout
+        open={Boolean(checkout)}
+        onOpenChange={(next) => {
+          if (!next) setCheckout(null);
+        }}
+        clientSecret={checkout?.clientSecret}
+        publishableKey={checkout?.publishableKey}
+        onCompleted={() => window.location.reload()}
+      />
     </div>
   );
 }

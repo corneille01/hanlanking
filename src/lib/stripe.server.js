@@ -12,14 +12,20 @@ const appId = () =>
   "";
 
 /**
- * Ouvre une session de paiement Stripe pour une commande existante.
- * Le montant vient de la commande enregistrée côté serveur, jamais du client.
- * Les URLs de retour utilisent l'origine publique fournie par la plateforme.
+ * Prépare un paiement Stripe intégré à la page : la session est créée en mode
+ * `embedded`, le client reste donc dans l'application (aucune redirection).
+ * Le montant vient de la commande enregistrée côté serveur, jamais du client,
+ * et le paiement n'est retenu qu'après confirmation par le prestataire.
  */
 export async function startCheckout({ data, context, currentUser }) {
   const secretKey = secrets.get("STRIPE_SECRET_KEY");
   if (!secretKey) throw fail("Le paiement en ligne n'est pas encore configuré.", 503);
 
+  const publishableKey = secrets.get("STRIPE_PUBLISHABLE_KEY") || "";
+  if (!publishableKey) throw fail("Le paiement en ligne n'est pas encore configuré.", 503);
+
+  // L'origine publique de l'application est fournie par la plateforme ; elle
+  // n'est jamais déduite de la requête du navigateur.
   const origin = (getRequest()?.headers?.get("Base44-Api-Url") || "").replace(/\/+$/, "");
   if (!origin) throw fail("Origine publique de l'application indisponible.", 500);
 
@@ -42,15 +48,10 @@ export async function startCheckout({ data, context, currentUser }) {
 
   const params = new URLSearchParams();
   params.set("mode", "payment");
+  params.set("ui_mode", "embedded");
+  // Le paiement terminé reste dans l'application : c'est la page qui confirme.
+  params.set("redirect_on_completion", "never");
   params.set("client_reference_id", order.id);
-  params.set(
-    "success_url",
-    `${origin}/commandes/${order.id}?code=${encodeURIComponent(order.access_code || "")}&paiement=succes&session_id={CHECKOUT_SESSION_ID}`,
-  );
-  params.set(
-    "cancel_url",
-    `${origin}/commandes/${order.id}?code=${encodeURIComponent(order.access_code || "")}&paiement=annule`,
-  );
   params.set("metadata[order_id]", order.id);
   params.set("metadata[base44_app_id]", appId());
   params.set("line_items[0][quantity]", "1");
@@ -77,7 +78,7 @@ export async function startCheckout({ data, context, currentUser }) {
   });
 
   const session = await response.json().catch(() => null);
-  if (!response.ok || !session?.url) {
+  if (!response.ok || !session?.client_secret) {
     console.error("Stripe checkout error", order.id, session?.error?.message);
     throw fail(session?.error?.message || "Le paiement n'a pas pu être préparé.", 502);
   }
@@ -93,5 +94,5 @@ export async function startCheckout({ data, context, currentUser }) {
         : order.status,
   });
 
-  return { url: session.url, sessionId: session.id };
+  return { clientSecret: session.client_secret, publishableKey, sessionId: session.id };
 }

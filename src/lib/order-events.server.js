@@ -2,6 +2,7 @@ import { courierSearchMoment } from "@/lib/delivery";
 import {
   CROWN_CAP,
   CROWN_VALIDITY_DAYS,
+  bonusDayMultiplier,
   crownsForOrder,
   eligibleAmountXof,
   formatCochons,
@@ -13,6 +14,41 @@ import { costsOf, loadSettings } from "@/lib/crowns.server";
 
 const orderLink = (order) => `/commandes/${order.id}?code=${order.access_code || ""}`;
 
+/**
+ * Bonus d'incitation, calculés sur les commandes réellement réglées du client :
+ * première commande, fréquence mensuelle. Ils s'ajoutent aux cochons d'achat,
+ * dans la limite du plafond du portefeuille.
+ */
+async function bonusesFor(service, order, settings) {
+  const list = [];
+
+  const first = roundPoints(settings.bonus_first_order);
+  if (first > 0) {
+    const previous = await service.entities.Order.count({
+      customer_user_id: order.customer_user_id,
+      payment_status: "regle",
+      id: { $ne: order.id },
+    }).catch(() => 1);
+    if (!previous) list.push({ points: first, reason: "bonus première commande" });
+  }
+
+  const frequency = roundPoints(settings.bonus_frequency_count);
+  const frequencyPoints = roundPoints(settings.bonus_frequency_points);
+  if (frequency > 0 && frequencyPoints > 0) {
+    const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+    const recent = await service.entities.Order.count({
+      customer_user_id: order.customer_user_id,
+      payment_status: "regle",
+      created_date: { $gte: since },
+    }).catch(() => 0);
+    if (recent === frequency) {
+      list.push({ points: frequencyPoints, reason: `bonus ${frequency}e commande du mois` });
+    }
+  }
+
+  return list;
+}
+
 async function grantCrowns(service, order) {
   if (!order.customer_user_id) return 0;
 
@@ -20,12 +56,12 @@ async function grantCrowns(service, order) {
   const vendor = await service.entities.Vendor.get(order.vendor_id).catch(() => null);
   if (!vendor || vendor.crown_earn !== true) return 0;
 
-  const eligible = eligibleAmountXof(order);
-  const points = crownsForOrder(eligible);
-  if (points <= 0) return 0;
-
   const settings = await loadSettings(service);
   if (settings.is_active === false) return 0;
+
+  const eligible = eligibleAmountXof(order);
+  const base = crownsForOrder(eligible);
+  if (base <= 0) return 0;
 
   const key = `order-${order.id}`;
   const existing = await service.entities.CrownEntry.filter(
@@ -35,23 +71,35 @@ async function grantCrowns(service, order) {
   const items = Array.isArray(existing) ? existing : (existing?.items ?? []);
   if (items.length) return 0;
 
+  const validityDays = Number(settings.validity_days || CROWN_VALIDITY_DAYS);
+  const multiplier = bonusDayMultiplier(settings, order.paid_at || order.created_date);
+  const bonuses = await bonusesFor(service, order, settings);
+  const requested = roundPoints(
+    base * multiplier + bonuses.reduce((total, bonus) => total + bonus.points, 0),
+  );
+  if (requested <= 0) return 0;
+
   // Plafond du portefeuille : au-delà, la commande ne crédite plus rien.
   const aggregate = await service.entities.CrownEntry.aggregate({
     query: { user_id: order.customer_user_id },
     sum: ["points"],
   });
   const balance = roundPoints(aggregate?.rows?.[0]?.sum_points);
-  const granted = roundPoints(Math.min(points, Math.max(0, CROWN_CAP - balance)));
+  const granted = roundPoints(Math.min(requested, Math.max(0, CROWN_CAP - balance)));
   if (granted <= 0) return 0;
+
+  const details = [`${new Intl.NumberFormat("fr-FR").format(eligible)} FCFA`];
+  if (multiplier > 1) details.push(`journée bonus ×${multiplier}`);
+  for (const bonus of bonuses) details.push(bonus.reason);
 
   await service.entities.CrownEntry.create({
     user_id: order.customer_user_id,
     user_email: order.customer_email || "",
     points: granted,
     kind: "acquisition",
-    reason: `Commande ${order.reference} — ${order.vendor_name} · ${new Intl.NumberFormat("fr-FR").format(eligible)} FCFA`,
+    reason: `Commande ${order.reference} — ${order.vendor_name} · ${details.join(" · ")}`,
     order_id: order.id,
-    expires_at: addDays(new Date(), Number(settings.validity_days || CROWN_VALIDITY_DAYS)),
+    expires_at: addDays(new Date(), validityDays),
     idempotency_key: key,
   });
 
@@ -63,7 +111,7 @@ async function grantCrowns(service, order) {
         kind: "acquisition",
         expires_at: { $gt: new Date().toISOString() },
       },
-      { $set: { expires_at: addDays(new Date(), Number(settings.validity_days || CROWN_VALIDITY_DAYS)) } },
+      { $set: { expires_at: addDays(new Date(), validityDays) } },
     );
   }
 
@@ -74,7 +122,7 @@ async function grantCrowns(service, order) {
     user_email: order.customer_email,
     kind: "recompense",
     title: `+${formatCochons(granted)} cochon${granted === 1 ? "" : "s"}`,
-    body: `Merci pour la commande ${order.reference}. Vos cochons du programme Roi cochon sont crédités et valables 45 jours.`,
+    body: `Merci pour la commande ${order.reference}. Vos cochons du programme Roi cochon sont crédités et valables ${validityDays} jours.`,
     action_url: "/couronnes",
     dedupe_key: `crowns-${order.id}`,
   });
