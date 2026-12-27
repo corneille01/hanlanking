@@ -725,6 +725,61 @@ export const setCrownClaimStatus = createServerFn({ method: "POST" })
     return updated;
   });
 
+/**
+ * Retrouve les lots débités pour cette réclamation. Une même validation peut
+ * créer plusieurs réclamations : chacune reprend sa propre tranche des débits.
+ */
+async function refundSlices(service, claim) {
+  const [siblingsPage, debitsPage] = await Promise.all([
+    service.entities.CrownClaim.filter(
+      { idempotency_key: claim.idempotency_key, user_id: claim.user_id },
+      { limit: 20 },
+    ),
+    service.entities.CrownEntry.filter(
+      { user_id: claim.user_id, kind: "utilisation" },
+      { sort: "-created_date", limit: 500 },
+    ),
+  ]);
+
+  const prefix = `claim-${claim.idempotency_key}-`;
+  const indexOf = (entry) => Number(entry.idempotency_key.slice(prefix.length));
+  const debits = listOf(debitsPage)
+    .filter((entry) => {
+      const key = String(entry.idempotency_key || "");
+      return key.startsWith(prefix) && /^\d+$/.test(key.slice(prefix.length));
+    })
+    .sort((a, b) => indexOf(a) - indexOf(b));
+
+  const pointsOf = (item) => Number(item.total_points || item.cost_points || 0);
+  const siblings = listOf(siblingsPage).sort((a, b) => String(a.id).localeCompare(String(b.id)));
+
+  let skip = 0;
+  for (const sibling of siblings) {
+    if (sibling.id === claim.id) break;
+    skip += pointsOf(sibling);
+  }
+
+  let left = pointsOf(claim);
+  const slices = [];
+  for (const debit of debits) {
+    let available = Math.abs(Number(debit.points));
+    const skipped = Math.min(skip, available);
+    skip -= skipped;
+    available -= skipped;
+    const take = Math.min(left, available);
+    if (take > 0) {
+      slices.push({ lot_id: debit.lot_id, points: take });
+      left -= take;
+    }
+    if (left <= 0) break;
+  }
+
+  if (left > 0) {
+    throw refuse("Annulation impossible automatiquement. Contactez l'administration.", 409);
+  }
+  return slices;
+}
+
 /** Annulation par le client, avant remise : points restitués et quota libéré. */
 export const cancelCrownClaim = createServerFn({ method: "POST" })
   .middleware([requireUser])
@@ -739,23 +794,27 @@ export const cancelCrownClaim = createServerFn({ method: "POST" })
       throw refuse("Cette récompense a déjà été traitée.", 409);
     }
 
-    const settings = await loadSettings(service);
-    const refundKey = `claim-refund-${claim.id}`;
-    const previous = await service.entities.CrownEntry.filter(
-      { idempotency_key: refundKey },
-      { limit: 1 },
-    );
+    const slices = await refundSlices(service, claim);
+    for (let index = 0; index < slices.length; index += 1) {
+      const slice = slices[index];
+      const key = `claim-refund-${claim.id}-${index}`;
+      const previous = await service.entities.CrownEntry.filter(
+        { idempotency_key: key },
+        { limit: 1 },
+      );
+      if (listOf(previous).length) continue;
 
-    if (!listOf(previous).length) {
+      const lot = await service.entities.CrownEntry.get(slice.lot_id);
       await service.entities.CrownEntry.create({
         user_id: claim.user_id,
         user_email: claim.user_email || "",
-        points: Number(claim.total_points || claim.cost_points || 0),
+        points: slice.points,
         kind: "acquisition",
         reason: `Annulation de la récompense ${claim.product_name}`,
         code: claim.code,
-        expires_at: addDays(new Date(), Number(settings.validity_days || CROWN_VALIDITY_DAYS)),
-        idempotency_key: refundKey,
+        // L'échéance d'origine est conservée.
+        expires_at: lot.expires_at,
+        idempotency_key: key,
       });
     }
 
