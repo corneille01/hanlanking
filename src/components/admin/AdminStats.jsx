@@ -1,6 +1,7 @@
 import { formatXof } from "@/lib/format";
 import { DELIVERY_STATUS } from "@/lib/delivery";
 import { REPORT_STATUS } from "@/lib/order-status";
+import { AdminCharts } from "@/components/admin/AdminCharts";
 
 const Card = ({ label, value, hint }) => (
   <div className="card p-[var(--s3)]">
@@ -64,6 +65,8 @@ export function AdminStats({ stats }) {
           />
         </div>
       </section>
+
+      <AdminCharts stats={stats} />
 
       <div className="grid gap-[var(--s3)] lg:grid-cols-2">
         <section className="card p-[var(--s4)]">

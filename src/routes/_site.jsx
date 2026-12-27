@@ -6,6 +6,7 @@ import { BottomTabs } from "@/components/layout/BottomTabs";
 import { NativeChrome } from "@/components/native/NativeChrome";
 import { HomeReturn } from "@/components/layout/HomeReturn";
 import { ScrollTopButton } from "@/components/layout/ScrollTopButton";
+import { SectionTabs } from "@/components/layout/SectionTabs";
 import { CartProvider } from "@/lib/CartContext";
 import { FavoritesProvider } from "@/lib/FavoritesContext";
 
@@ -41,6 +42,7 @@ function SiteLayout() {
           <SiteHeader />
           <main id="contenu" className="site-main flex-1">
             <div ref={contentRef} className="page-enter">
+              <SectionTabs />
               <Outlet />
             </div>
             <HomeReturn />

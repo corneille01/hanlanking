@@ -1053,6 +1053,11 @@ export const getAdminOverview = createServerFn({ method: "GET" })
           cancelled: countOf(orderStatus, "status", "annulee"),
           revenue_xof: Number(totals.sum_total_xof || 0) - Number(totals.sum_payment_refunded_amount || 0),
           commission_xof: totals.sum_delivery_commission_xof || 0,
+          // Répartition par statut : alimente le graphique du tableau de bord.
+          statuses: rowsOf(orderStatus).map((row) => ({
+            status: row.status || "en_attente_paiement",
+            count: row.count,
+          })),
         },
         deliveries: rowsOf(deliveryStatus).map((row) => ({
           status: row.delivery_status || "non_demande",
