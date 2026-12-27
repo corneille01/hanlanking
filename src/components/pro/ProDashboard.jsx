@@ -180,6 +180,30 @@ export function ProDashboard({ data }) {
                         </li>
                       ))}
                     </ul>
+                    {/* Récapitulatif façon reçu : le professionnel voit ce qui a
+                        été payé, ligne par ligne, avant de préparer. */}
+                    <div className="mt-[var(--s2)] space-y-[var(--s1)] border-t border-[var(--filet)] pt-[var(--s2)] text-[0.9rem]">
+                      <div className="flex justify-between gap-[var(--s3)]">
+                        <span className="text-[var(--gris)]">Sous-total</span>
+                        <span>{formatXof(order.subtotal_xof)}</span>
+                      </div>
+                      {Number(order.delivery_client_fee_xof) > 0 ? (
+                        <div className="flex justify-between gap-[var(--s3)]">
+                          <span className="text-[var(--gris)]">Livraison</span>
+                          <span>{formatXof(order.delivery_client_fee_xof)}</span>
+                        </div>
+                      ) : null}
+                      <div className="flex justify-between gap-[var(--s3)] font-bold">
+                        <span>Total payé</span>
+                        <span>{formatXof(order.total_xof)}</span>
+                      </div>
+                      <p className="aide">
+                        {order.payment_provider
+                          ? `Réglé par ${order.payment_provider}`
+                          : "Paiement confirmé"}
+                        {order.is_gift ? ` - cadeau pour ${order.recipient_name}` : ""}
+                      </p>
+                    </div>
                     {order.customer_note ? (
                       <p className="mt-[var(--s2)] text-[0.9rem]">
                         <strong>Précision :</strong> {order.customer_note}
@@ -217,12 +241,23 @@ export function ProDashboard({ data }) {
                           className="btn btn-primary h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]"
                           disabled={busy === order.id}
                           onClick={() => {
+                            // Clôturer une commande exige le code présenté par le client.
+                            let code = "";
+                            if (following === "remise" || following === "livree") {
+                              code =
+                                window.prompt(
+                                  `Code de retrait présenté par le client pour ${order.reference} :`,
+                                ) || "";
+                              if (!code.trim()) return;
+                            }
                             const previous = order.status;
                             setOrderStatusLocally(order.id, following);
                             run(
                               order.id,
                               () =>
-                                changeStatus({ data: { order_id: order.id, status: following } }),
+                                changeStatus({
+                                  data: { order_id: order.id, status: following, pickup_code: code },
+                                }),
                               "Statut de la commande mis à jour.",
                               () => setOrderStatusLocally(order.id, previous),
                             );

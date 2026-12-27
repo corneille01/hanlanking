@@ -76,6 +76,19 @@ function OrderPage() {
             {order.recipient_phone ? ` (${order.recipient_phone})` : ""} : c'est cette personne qui
             se présente chez le professionnel.
           </p>
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(
+              `Cadeau HANLAN pour ${order.recipient_name} : ${order.reference} chez ${order.vendor_name}. Code de retrait : ${order.pickup_code}.${
+                order.gift_message ? ` Message : ${order.gift_message}` : ""
+              }`,
+            )}`}
+            target="_blank"
+            rel="noreferrer"
+            className="btn btn-outline mt-[var(--s3)]"
+          >
+            <i className="fa-brands fa-whatsapp" aria-hidden="true" />
+            Envoyer le cadeau par WhatsApp
+          </a>
         </section>
       ) : null}
 

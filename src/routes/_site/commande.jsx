@@ -149,7 +149,8 @@ function CheckoutPage() {
       </h1>
       <p className="mt-[var(--s2)] text-[var(--gris)]">
         Commande chez <strong className="text-[var(--charbon)]">{vendor?.name || cart.vendor.name}</strong>.
-        Aucun paiement en ligne : vous réglez au retrait ou à la remise.
+        Le montant total est vérifié par la plateforme, puis vous réglez en ligne par carte ou
+        Mobile Money. Le professionnel ne reçoit la commande qu'une fois le paiement confirmé.
       </p>
 
       <div className="mt-[var(--s5)] grid gap-[var(--s5)] lg:grid-cols-[1.6fr_1fr] lg:items-start">

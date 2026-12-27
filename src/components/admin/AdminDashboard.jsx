@@ -59,10 +59,10 @@ export function AdminDashboard({ data }) {
             {pendingVendors.map((vendor) => (
               <li key={vendor.id} className="card p-[var(--s4)]">
                 <p className="font-bold">
-                  {vendor.name} · {vendor.commune}
+                  {vendor.name} - {vendor.commune}
                 </p>
                 <p className="mt-[var(--s1)] text-[0.9rem] text-[var(--gris)]">
-                  {vendor.phone} · {vendor.owner_email}
+                  {vendor.phone} - {vendor.owner_email}
                 </p>
                 <p className="mt-[var(--s2)] text-[0.9rem] text-[var(--gris)]">{vendor.description}</p>
                 <div className="mt-[var(--s3)] flex flex-wrap gap-[var(--s2)]">
@@ -134,7 +134,7 @@ export function AdminDashboard({ data }) {
                 <li key={report.id} className="card p-[var(--s4)]">
                   <div className="flex flex-wrap items-center justify-between gap-[var(--s3)]">
                     <p className="font-bold">
-                      {report.vendor_name} · {REPORT_CATEGORY[report.category]}
+                      {report.vendor_name} - {REPORT_CATEGORY[report.category]}
                     </p>
                     <StatusBadge label={status.label} color={status.color} />
                   </div>
@@ -183,10 +183,10 @@ export function AdminDashboard({ data }) {
                 <li key={order.id} className="flex flex-wrap items-center justify-between gap-[var(--s3)] py-[var(--s3)]">
                   <div>
                     <p className="font-bold">
-                      {order.reference} · {order.vendor_name}
+                      {order.reference} - {order.vendor_name}
                     </p>
                     <p className="text-[0.9rem] text-[var(--gris)]">
-                      {order.mode === "retrait" ? "Retrait" : "Livraison"} · {formatXof(order.total_xof)} ·{" "}
+                      {order.mode === "retrait" ? "Retrait" : "Livraison"} - {formatXof(order.total_xof)} -{" "}
                       {order.customer_name}
                     </p>
                   </div>
@@ -237,7 +237,7 @@ export function AdminDashboard({ data }) {
                 <div>
                   <p className="font-bold">{vendor.name}</p>
                   <p className="text-[0.85rem] text-[var(--gris)]">
-                    {vendor.commune} · {vendor.is_demo ? "démonstration" : "réel"}
+                    {vendor.commune} - {vendor.is_demo ? "démonstration" : "réel"}
                   </p>
                 </div>
                 <div className="flex items-center gap-[var(--s2)]">

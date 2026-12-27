@@ -78,6 +78,10 @@
       "type": "string",
       "title": "T\u00e9l\u00e9phone personnel du propri\u00e9taire (priv\u00e9)"
     },
+    "ifu": {
+      "type": "string",
+      "title": "Num\u00e9ro IFU (identifiant fiscal)"
+    },
     "proof_uri": {
       "type": "string",
       "title": "Justificatifs (stockage priv\u00e9)"

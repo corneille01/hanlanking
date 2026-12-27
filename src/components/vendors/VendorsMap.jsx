@@ -14,12 +14,16 @@ const hasPosition = (vendor) =>
 function Resize() {
   const map = useMap();
   useEffect(() => {
-    const timer = setTimeout(() => map.invalidateSize(), 150);
-    const onResize = () => map.invalidateSize();
-    window.addEventListener("resize", onResize);
+    const invalidate = () => map.invalidateSize();
+    const timer = setTimeout(invalidate, 120);
+    const observer = new ResizeObserver(invalidate);
+    const parent = map.getContainer()?.parentElement;
+    if (parent) observer.observe(parent);
+    window.addEventListener("resize", invalidate);
     return () => {
       clearTimeout(timer);
-      window.removeEventListener("resize", onResize);
+      observer.disconnect();
+      window.removeEventListener("resize", invalidate);
     };
   }, [map]);
   return null;
@@ -69,7 +73,7 @@ export default function VendorsMap({ vendors, selectedId, onSelect }) {
 
   return (
     <div>
-      <div className="h-[320px] w-full overflow-hidden border border-[var(--filet)]">
+      <div className="relative z-0 h-[320px] w-full overflow-hidden border border-[var(--filet)] bg-[var(--cendre-2)]">
         <MapContainer
           center={center}
           zoom={12}
@@ -92,10 +96,10 @@ export default function VendorsMap({ vendors, selectedId, onSelect }) {
                 center={[Number(vendor.latitude), Number(vendor.longitude)]}
                 radius={isActive ? 13 : 9}
                 pathOptions={{
-                  color: isActive ? "#e2501f" : "#6b1624",
-                  fillColor: isActive ? "#e2501f" : "#6b1624",
+                  color: "#ffffff",
+                  fillColor: isActive ? "#e2501f" : "#d21f1f",
                   fillOpacity: 1,
-                  weight: 2,
+                  weight: 3,
                 }}
                 eventHandlers={{
                   click: () => {
@@ -113,7 +117,7 @@ export default function VendorsMap({ vendors, selectedId, onSelect }) {
         <div className="card mt-[var(--s2)] p-[var(--s3)]">
           <p className="break-words font-titre text-[1.05rem] font-bold">{active.name}</p>
           <p className="text-[0.9rem] text-[var(--gris)]">
-            {[active.commune, active.quartier].filter(Boolean).join(" · ")}
+            {[active.commune, active.quartier].filter(Boolean).join(" - ")}
           </p>
           {active.price_from_xof ? (
             <p className="mt-[var(--s1)] text-[0.9rem]">

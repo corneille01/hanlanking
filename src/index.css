@@ -164,6 +164,25 @@
     height: auto;
   }
 
+  /* Les tuiles Leaflet sont dimensionnées par la bibliothèque : la règle
+     générale sur les images les casserait et la carte resterait vide. */
+  .leaflet-container {
+    background: var(--cendre-2);
+    font-family: var(--font-texte);
+  }
+
+  .leaflet-container img,
+  .leaflet-container .leaflet-tile {
+    max-width: none !important;
+    max-height: none !important;
+    height: auto;
+  }
+
+  .leaflet-container .leaflet-tile {
+    height: 256px;
+    width: 256px;
+  }
+
   /* Les textes longs (adresses, références, courriels) se coupent au lieu
      d'élargir la page. */
   p,

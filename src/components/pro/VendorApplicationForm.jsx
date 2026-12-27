@@ -59,12 +59,24 @@ export function VendorApplicationForm() {
   const submit = async (event) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    // La localisation complète est obligatoire : elle place le point de vente
+    // et permet de refuser un doublon dans la même commune.
+    const place = ["department", "commune", "arrondissement"].map((key) =>
+      String(form.get(key) || "").trim(),
+    );
+    if (place.some((value) => !value)) {
+      setError(
+        "Choisissez le département, la commune et l'arrondissement : sans eux, votre point de vente ne peut pas être placé ni contrôlé.",
+      );
+      return;
+    }
     setPending(true);
     setError("");
     try {
       await send({
         data: {
           name: String(form.get("name")),
+          ifu: String(form.get("ifu") || "").trim(),
           category: String(form.get("category") || "Grillard"),
           contact_name: String(form.get("contact_name") || ""),
           description: String(form.get("description")),
@@ -119,6 +131,20 @@ export function VendorApplicationForm() {
               <input name="name" className="field mt-[2px]" required maxLength={80} />
             </label>
             <label className="text-[0.85rem]">
+              <span className="font-bold">Numéro IFU</span>
+              <input
+                name="ifu"
+                className="field mt-[2px]"
+                required
+                minLength={8}
+                maxLength={20}
+                placeholder="Ex. 3202400000000"
+              />
+              <span className="aide">
+                Identifiant fiscal de l'activité : il empêche qu'elle soit référencée deux fois.
+              </span>
+            </label>
+            <label className="text-[0.85rem]">
               <span className="font-bold">Catégorie</span>
               <select name="category" className="field mt-[2px]" defaultValue="Grillard">
                 {CATEGORIES.map((item) => (
@@ -146,6 +172,10 @@ export function VendorApplicationForm() {
           <h3 className="font-titre text-[1.05rem] uppercase tracking-[0.02em]">
             2. Localisation
           </h3>
+          <p className="text-[0.85rem] text-[var(--gris)]">
+            Département, commune et arrondissement sont obligatoires. Ils placent votre point de
+            vente sur la carte et évitent les fiches en double.
+          </p>
           <GeoPicker initial={{}} />
           <label className="text-[0.85rem]">
             <span className="font-bold">Repère d'accès</span>

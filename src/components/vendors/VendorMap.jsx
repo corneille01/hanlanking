@@ -69,7 +69,7 @@ export default function VendorMap({ vendor }) {
 
   return (
     <div>
-      <div className="h-[300px] w-full overflow-hidden border border-[var(--filet)]">
+      <div className="relative z-0 h-[300px] w-full overflow-hidden border border-[var(--filet)] bg-[var(--cendre-2)]">
         <MapContainer
           center={[lat, lng]}
           zoom={15}
@@ -81,12 +81,12 @@ export default function VendorMap({ vendor }) {
           <Resize />
           <CircleMarker
             center={[lat, lng]}
-            radius={11}
+            radius={12}
             pathOptions={{
-              color: "#6b1624",
-              fillColor: "#6b1624",
+              color: "#ffffff",
+              fillColor: "#d21f1f",
               fillOpacity: 1,
-              weight: 2,
+              weight: 3,
             }}
           />
           {position ? (

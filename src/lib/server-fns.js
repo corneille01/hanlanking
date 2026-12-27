@@ -637,9 +637,12 @@ export const applyAsVendor = createServerFn({ method: "POST" })
       name: z.string().min(2).max(80),
       contact_name: z.string().max(80).optional(),
       category: z.string().max(60).optional(),
+      // La localisation est obligatoire : elle place le point de vente sur la
+      // carte et sert au contrôle des doublons.
       commune: z.string().min(2).max(60),
-      department: z.string().max(60).optional(),
-      arrondissement: z.string().max(80).optional(),
+      department: z.string().min(2).max(60),
+      arrondissement: z.string().min(2).max(80),
+      ifu: z.string().trim().min(8).max(20),
       city: z.string().max(80).optional(),
       quartier: z.string().max(80).optional(),
       address: z.string().max(160).optional(),
@@ -683,6 +686,15 @@ export const applyAsVendor = createServerFn({ method: "POST" })
     if (duplicate) {
       throw refuse(
         `Un établissement nommé « ${duplicate.name} » existe déjà dans cette commune. S'il s'agit du vôtre, écrivez-nous pour en reprendre la fiche.`,
+        409,
+      );
+    }
+    // Le numéro IFU identifie l'activité : une même activité ne peut pas être
+    // référencée deux fois, même sous un autre nom commercial.
+    const sameIfu = await service.entities.Vendor.filter({ ifu: data.ifu }, { limit: 1 });
+    if (listOf(sameIfu).length) {
+      throw refuse(
+        "Ce numéro IFU est déjà enregistré sur une fiche. S'il s'agit de la vôtre, écrivez-nous pour la reprendre.",
         409,
       );
     }
@@ -883,6 +895,8 @@ export const setOrderStatus = createServerFn({ method: "POST" })
   .validator(
     z.object({
       order_id: z.string().min(1).max(80),
+      // Code de retrait présenté par le client : exigé pour clôturer.
+      pickup_code: z.string().max(40).optional(),
       status: z.enum([
         "en_attente_paiement",
         "paiement_en_cours",
@@ -911,6 +925,22 @@ export const setOrderStatus = createServerFn({ method: "POST" })
       const vendor = await vendorForUser(context);
       if (!vendor || vendor.id !== order.vendor_id) {
         throw refuse("Cette commande n'appartient pas à votre boutique.");
+      }
+    }
+
+    // La remise n'est valable qu'avec le code du client : sans lui, la commande
+    // resterait ouverte et ne pourrait pas être remise deux fois.
+    if (
+      (data.status === "remise" || data.status === "livree") &&
+      context.user.role !== "admin"
+    ) {
+      const expected = String(order.pickup_code || "").trim().toUpperCase();
+      const given = String(data.pickup_code || "").trim().toUpperCase();
+      if (!expected || given !== expected) {
+        throw refuse(
+          "Code de retrait incorrect : vérifiez le code présenté par le client avant de clôturer la commande.",
+          409,
+        );
       }
     }
 

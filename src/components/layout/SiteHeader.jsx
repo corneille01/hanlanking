@@ -49,7 +49,11 @@ export function SiteHeader() {
             aria-label="Navigation principale"
           >
             {NAV.map((item) => (
-              <Link key={item.to} to={item.to} className="btn btn-quiet px-[var(--s3)] text-[0.95rem]">
+              <Link
+                key={item.to}
+                to={item.to}
+                className="btn btn-quiet justify-start px-[var(--s3)] text-[0.95rem]"
+              >
                 <i className={`fa-solid ${item.icon} text-[0.9em]`} aria-hidden="true" />
                 {item.label}
               </Link>
@@ -65,7 +69,7 @@ export function SiteHeader() {
               className="btn btn-outline px-[var(--s2)] text-[0.8rem] lg:hidden"
             >
               <i className="fa-solid fa-shop text-[0.9em]" aria-hidden="true" />
-              Point de vente
+              Enregistrer un PDV
             </Link>
 
             {/* Bureau : le bouton d'enregistrement d'un point de vente, avant
@@ -167,7 +171,7 @@ export function SiteHeader() {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className="flex min-h-[var(--cible-min)] items-center justify-center gap-[var(--s2)] border-b border-[var(--filet)] font-semibold"
+                  className="flex min-h-[var(--cible-min)] items-center justify-start gap-[var(--s2)] border-b border-[var(--filet)] text-left font-semibold"
                   onClick={() => setOpen(false)}
                 >
                   <i className={`fa-solid ${item.icon} text-[0.95em] text-[var(--kpete)]`} aria-hidden="true" />
@@ -176,7 +180,7 @@ export function SiteHeader() {
               ))}
               <Link
                 to="/couronnes"
-                className="flex min-h-[var(--cible-min)] items-center justify-center gap-[var(--s2)] border-b border-[var(--filet)] font-semibold"
+                className="flex min-h-[var(--cible-min)] items-center justify-start gap-[var(--s2)] border-b border-[var(--filet)] text-left font-semibold"
                 onClick={() => setOpen(false)}
               >
                 <i className="fa-solid fa-crown text-[0.95em] text-[var(--kpete)]" aria-hidden="true" />
@@ -184,7 +188,7 @@ export function SiteHeader() {
               </Link>
               <Link
                 to="/favoris"
-                className="flex min-h-[var(--cible-min)] items-center justify-center gap-[var(--s2)] border-b border-[var(--filet)] font-semibold"
+                className="flex min-h-[var(--cible-min)] items-center justify-start gap-[var(--s2)] border-b border-[var(--filet)] text-left font-semibold"
                 onClick={() => setOpen(false)}
               >
                 <i className="fa-regular fa-heart text-[0.95em] text-[var(--kpete)]" aria-hidden="true" />
@@ -192,7 +196,7 @@ export function SiteHeader() {
               </Link>
               <Link
                 to="/panier"
-                className="flex min-h-[var(--cible-min)] items-center justify-center gap-[var(--s2)] border-b border-[var(--filet)] font-semibold"
+                className="flex min-h-[var(--cible-min)] items-center justify-start gap-[var(--s2)] border-b border-[var(--filet)] text-left font-semibold"
                 onClick={() => setOpen(false)}
               >
                 <i className="fa-solid fa-basket-shopping text-[0.95em] text-[var(--kpete)]" aria-hidden="true" />
@@ -200,7 +204,7 @@ export function SiteHeader() {
               </Link>
               <Link
                 to={isAuthenticated ? "/compte" : "/login"}
-                className="flex min-h-[var(--cible-min)] items-center justify-center gap-[var(--s2)] border-b border-[var(--filet)] font-semibold"
+                className="flex min-h-[var(--cible-min)] items-center justify-start gap-[var(--s2)] border-b border-[var(--filet)] text-left font-semibold"
                 onClick={() => setOpen(false)}
               >
                 <i className="fa-solid fa-user text-[0.95em] text-[var(--kpete)]" aria-hidden="true" />
