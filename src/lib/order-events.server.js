@@ -73,7 +73,7 @@ async function grantCrowns(service, order) {
   if (settings.is_active === false) return 0;
 
   const eligible = eligibleAmountXof(order);
-  const base = crownsForOrder(eligible);
+  const base = crownsForOrder(eligible, settings.per_xof);
   if (base <= 0) return 0;
 
   const key = `order-${order.id}`;
