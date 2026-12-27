@@ -1,0 +1,42 @@
+<mjml>
+  <mj-head>
+    <mj-title>Paiement confirmé - {{reference}}</mj-title>
+    <mj-preview>{{amount}} encaissés pour la commande {{reference}}</mj-preview>
+    <mj-attributes>
+      <mj-all font-family="Montserrat, Arial, sans-serif" />
+      <mj-text color="#1d1f1e" font-size="15px" line-height="1.6" padding="0" />
+      <mj-button background-color="#eaa9b3" color="#1c211f" border-radius="2px" font-weight="700" inner-padding="14px 28px" align="left" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body background-color="#edefea">
+    <mj-section background-color="#eaa9b3" padding="20px 32px">
+      <mj-column>
+        <mj-image src="https://media.base44.com/images/public/6b1f47313396fd1eadc954e3/439d448c180a2675625f7117bf131725_logo.png" alt="HANLAN" width="56px" align="left" />
+        <mj-text color="#1c211f" font-size="18px" font-weight="800" align="left" padding="8px 0 0">HANLAN BÉNIN</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section background-color="#dfe3dc" padding="36px 32px 16px">
+      <mj-column>
+        <mj-text font-size="28px" font-weight="800" line-height="1.2">Paiement confirmé</mj-text>
+        <mj-text color="#1a6f37" font-size="16px" font-weight="700" padding="8px 0 0">Commande {{reference}} - {{amount}}</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section background-color="#ffffff" padding="28px 32px">
+      <mj-column>
+        <mj-text padding="0 0 12px"><strong>Professionnel :</strong> {{vendor}}</mj-text>
+        <mj-text padding="0 0 12px"><strong>Client :</strong> {{customer}}</mj-text>
+        <mj-text padding="0 0 12px"><strong>Réception :</strong> {{mode}}</mj-text>
+        <mj-text padding="0 0 20px"><strong>Référence Stripe :</strong> {{payment_reference}}</mj-text>
+        <mj-button href="{{order_url}}">Ouvrir la commande</mj-button>
+      </mj-column>
+    </mj-section>
+
+    <mj-section background-color="#edefea" padding="20px 32px 32px">
+      <mj-column>
+        <mj-text color="#1a6f37" font-size="12px">Alerte automatique HANLAN. Aucun paiement n'est confirmé sans vérification du prestataire.</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

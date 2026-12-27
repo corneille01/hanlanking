@@ -57,8 +57,8 @@ export async function applyVerifiedPayment(service, order, verified) {
     await recordVendorPayout(service, paid);
     await afterPaymentConfirmed(service, paid);
     await service.entities.Order.update(paid.id, { payment_effects_done: true, stock_holds: [], stock_hold_until: "" });
-    const { notifySlackPayment } = await import("@/lib/slack.server");
-    await notifySlackPayment(service, paid);
+    const { notifyPaymentConfirmed } = await import("@/lib/payment-notify.server");
+    await notifyPaymentConfirmed(service, paid);
   }
   if (["refunded", "partially_refunded", "disputed"].includes(state)) {
     await service.entities.Payout.updateMany({ order_id: order.id, status: { $ne: "envoye" } }, {
