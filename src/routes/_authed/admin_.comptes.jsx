@@ -1,6 +1,25 @@
 import { useState } from "react";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { listAccounts, updateAccount } from "@/lib/server-fns-accounts";
+import ReasonDialog from "@/components/admin/ReasonDialog";
+
+// Une erreur de validation du serveur arrive sous forme de tableau JSON : on la
+// traduit en une phrase compréhensible.
+function friendlyError(error) {
+  const raw = String(error?.message || "").trim();
+  try {
+    const issues = JSON.parse(raw);
+    if (Array.isArray(issues)) {
+      if (issues.some((issue) => String(issue?.path?.join(".")).includes("reason"))) {
+        return "Le motif doit contenir au moins 3 caractères.";
+      }
+      return "Les informations envoyées ne sont pas valides. Réessayez.";
+    }
+  } catch {
+    // Le message est déjà une phrase lisible.
+  }
+  return raw || "La modification n'a pas pu être enregistrée.";
+}
 
 export const Route = createFileRoute("/_authed/admin_/comptes")({
   loader: () => listAccounts(),
@@ -17,20 +36,28 @@ function AccountsPage() {
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [pending, setPending] = useState(null);
   const shown = accounts.filter((a) =>
     `${a.email} ${a.full_name ?? ""}`.toLowerCase().includes(search.toLowerCase()),
   );
 
-  async function change(account, patch) {
-    const reason = window.prompt(`Motif (${account.email}) :`)?.trim();
-    if (!reason) return;
+  function ask(account, patch) {
+    setError("");
+    setPending({ account, patch });
+  }
+
+  async function confirm(reason) {
+    if (!pending) return;
     setBusy(true);
     setError("");
     try {
-      await updateAccount({ data: { user_id: account.id, reason, ...patch } });
+      await updateAccount({
+        data: { user_id: pending.account.id, reason, ...pending.patch },
+      });
+      setPending(null);
       await router.invalidate();
     } catch (caught) {
-      setError(caught.message || "Échec de la modification.");
+      setError(friendlyError(caught));
     } finally {
       setBusy(false);
     }
@@ -50,11 +77,6 @@ function AccountsPage() {
         onChange={(event) => setSearch(event.target.value)}
         className="field mt-[var(--s3)]"
       />
-      {error ? (
-        <p role="alert" className="mt-[var(--s2)] text-[var(--erreur)]">
-          {error}
-        </p>
-      ) : null}
       <ul className="mt-[var(--s4)] divide-y divide-[var(--filet)] border-y border-[var(--filet)]">
         {shown.map((account) => (
           <li
@@ -72,7 +94,7 @@ function AccountsPage() {
                   className="btn btn-outline h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]"
                   disabled={busy}
                   onClick={() =>
-                    change(account, { role: account.role === "admin" ? "user" : "admin" })
+                    ask(account, { role: account.role === "admin" ? "user" : "admin" })
                   }
                 >
                   {account.role === "admin" ? "Retirer admin" : "Nommer admin"}
@@ -81,7 +103,7 @@ function AccountsPage() {
                   type="button"
                   className="btn btn-danger h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]"
                   disabled={busy}
-                  onClick={() => change(account, { suspended: !account.suspended })}
+                  onClick={() => ask(account, { suspended: !account.suspended })}
                 >
                   {account.suspended ? "Réactiver" : "Suspendre"}
                 </button>
@@ -108,6 +130,19 @@ function AccountsPage() {
           Aucune action enregistrée.
         </p>
       )}
+
+      <ReasonDialog
+        open={Boolean(pending)}
+        account={pending?.account}
+        patch={pending?.patch}
+        busy={busy}
+        error={error}
+        onCancel={() => {
+          setPending(null);
+          setError("");
+        }}
+        onConfirm={confirm}
+      />
     </div>
   );
 }
