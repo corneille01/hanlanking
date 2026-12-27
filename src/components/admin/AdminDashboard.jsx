@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useRouter } from "@tanstack/react-router";
+import { Link, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { setOrderStatus, setReportStatus, setVendorStatus } from "@/lib/server-fns";
@@ -40,6 +40,11 @@ export function AdminDashboard({ data }) {
   return (
     <div className="mt-[var(--s5)] space-y-[var(--s6)]">
       <AdminStats stats={data.stats} />
+
+      <Link to="/admin/paiements" className="btn btn-primary w-full sm:w-auto">
+        <i className="fa-solid fa-satellite-dish" aria-hidden="true" />
+        Surveillance des paiements en temps réel
+      </Link>
 
       <PaymentAlerts alerts={data.paymentAlerts || []} />
 
