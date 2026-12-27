@@ -1,0 +1,37 @@
+{
+  "name": "AdminAuditLog",
+  "type": "object",
+  "properties": {
+    "actor_id": {
+      "type": "string",
+      "title": "Administrateur"
+    },
+    "actor_email": {
+      "type": "string",
+      "title": "Courriel de l'administrateur"
+    },
+    "action": {
+      "type": "string",
+      "title": "Op\u00e9ration"
+    },
+    "target_id": {
+      "type": "string",
+      "title": "Compte concern\u00e9"
+    },
+    "detail": {
+      "type": "string",
+      "title": "D\u00e9tail",
+      "maxLength": 500
+    }
+  },
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": false,
+    "update": false,
+    "delete": false
+  }
+}

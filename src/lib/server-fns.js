@@ -365,6 +365,9 @@ export const createOrder = createServerFn({ method: "POST" })
   .validator(orderSchema)
   .handler(async ({ data, context }) => {
     const service = context.getBase44().asServiceRole;
+    // Un compte suspendu ne peut plus commander.
+    const { assertNotSuspended } = await import("@/lib/account-status.server");
+    await assertNotSuspended(service, (await currentUser(context))?.id);
     const vendors = await service.entities.Vendor.filter(
       { id: data.vendor_id, status: "publie" },
       { limit: 1 },

@@ -241,26 +241,34 @@ export async function runPaymentReconciliation(service) {
 
   for (const order of orders) {
     summary.checked += 1;
-    const attempts = paymentItems(
-      await service.entities.PaymentAttempt.filter({ order_id: order.id }, { limit: 20 }),
-    );
+    // Une commande en échec ne doit pas interrompre le rapprochement des autres.
+    try {
+      const attempts = paymentItems(
+        await service.entities.PaymentAttempt.filter({ order_id: order.id }, { limit: 20 }),
+      );
 
-    const succeeded = attempts.filter((attempt) => attempt.state === "succeeded");
-    const distinct = new Set(succeeded.map((attempt) => attempt.payment_intent_id || attempt.provider_reference));
-    if (distinct.size > 1) {
-      await raise(service, admins, {
-        kind: "double_charge",
-        severity: "critical",
-        order_id: order.id,
-        reference: order.reference,
-        provider: order.payment_provider,
-        message: `Commande ${order.reference} : plusieurs encaissements distincts détectés. Remboursement à examiner.`,
-      });
-      summary.alerts += 1;
+      const succeeded = attempts.filter((attempt) => attempt.state === "succeeded");
+      const distinct = new Set(
+        succeeded.map((attempt) => attempt.payment_intent_id || attempt.provider_reference),
+      );
+      if (distinct.size > 1) {
+        await raise(service, admins, {
+          kind: "double_charge",
+          severity: "critical",
+          order_id: order.id,
+          reference: order.reference,
+          provider: order.payment_provider,
+          message: `Commande ${order.reference} : plusieurs encaissements distincts détectés. Remboursement à examiner.`,
+        });
+        summary.alerts += 1;
+      }
+
+      if (order.payment_provider === "stripe") await reconcileStripe(service, admins, order, summary);
+      else await reconcileKkiapay(service, admins, order, attempts, summary);
+    } catch (error) {
+      console.error("reconcile_order_failed", order.id, error.message);
+      summary.skipped += 1;
     }
-
-    if (order.payment_provider === "stripe") await reconcileStripe(service, admins, order, summary);
-    else await reconcileKkiapay(service, admins, order, attempts, summary);
   }
 
   // Événements reçus mais jamais traités : le webhook a échoué en cours de route.

@@ -41,10 +41,16 @@ export function AdminDashboard({ data }) {
     <div className="mt-[var(--s5)] space-y-[var(--s6)]">
       <AdminStats stats={data.stats} />
 
-      <Link to="/admin/paiements" className="btn btn-primary w-full sm:w-auto">
-        <i className="fa-solid fa-satellite-dish" aria-hidden="true" />
-        Surveillance des paiements en temps réel
-      </Link>
+      <div className="flex flex-wrap gap-[var(--s2)]">
+        <Link to="/admin/paiements" className="btn btn-primary">
+          <i className="fa-solid fa-satellite-dish" aria-hidden="true" />
+          Surveillance des paiements en temps réel
+        </Link>
+        <Link to="/admin/comptes" className="btn btn-outline">
+          <i className="fa-solid fa-users-gear" aria-hidden="true" />
+          Gestion des comptes
+        </Link>
+      </div>
 
       <PaymentAlerts alerts={data.paymentAlerts || []} />
 
