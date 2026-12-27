@@ -308,10 +308,7 @@ export const claimCrownRewards = createServerFn({ method: "POST" })
         }
       }
 
-      const check = await balanceOf(service, context.user.id, settings);
-      if (check.balance < 0) {
-        throw refuse("Votre solde de cochons ne suffit pas pour cette réclamation.", 409);
-      }
+           await assertLotsNotOverdrawn(service, parts);
     } catch (error) {
       for (const offer of touched) {
         await service.entities.CrownOffer.update(offer.id, {
