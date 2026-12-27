@@ -714,10 +714,12 @@ export const setCrownClaimStatus = createServerFn({ method: "POST" })
       throw refuse("Ce code a expiré : la récompense ne peut plus être remise.", 409);
     }
 
-    const updated = await service.entities.CrownClaim.update(claim.id, {
-      status: "remise",
-      redeemed_at: new Date().toISOString(),
-    });
+    const taken = await service.entities.CrownClaim.updateMany(
+      { id: claim.id, status: "a_recuperer" },
+      { $set: { status: "remise", redeemed_at: new Date().toISOString() } },
+    );
+    if (taken.updated !== 1) throw refuse("Cette récompense a déjà été traitée.", 409);
+    const updated = await service.entities.CrownClaim.get(claim.id);
 
     const { notify } = await import("@/lib/notify.server");
     await notify(service, {
@@ -803,30 +805,43 @@ export const cancelCrownClaim = createServerFn({ method: "POST" })
     }
 
     const slices = await refundSlices(service, claim);
-    for (let index = 0; index < slices.length; index += 1) {
-      const slice = slices[index];
-      const key = `claim-refund-${claim.id}-${index}`;
-      const previous = await service.entities.CrownEntry.filter(
-        { idempotency_key: key },
-        { limit: 1 },
-      );
-      if (listOf(previous).length) continue;
+    // Un seul appel peut passer de « à récupérer » à « annulée ».
+    const taken = await service.entities.CrownClaim.updateMany(
+      { id: claim.id, status: "a_recuperer" },
+      { $set: { status: "annulee", redeemed_at: new Date().toISOString() } },
+    );
+    if (taken.updated !== 1) throw refuse("Cette récompense a déjà été traitée.", 409);
 
-      const lot = await service.entities.CrownEntry.get(slice.lot_id);
-      await service.entities.CrownEntry.create({
-        user_id: claim.user_id,
-        user_email: claim.user_email || "",
-        points: slice.points,
-        kind: "acquisition",
-        reason: `Annulation de la récompense ${claim.product_name}`,
-        code: claim.code,
-        // L'échéance d'origine est conservée.
-        expires_at: lot.expires_at,
-        idempotency_key: key,
-      });
+    try {
+      for (let index = 0; index < slices.length; index += 1) {
+        const slice = slices[index];
+        const key = `claim-refund-${claim.id}-${index}`;
+        const previous = await service.entities.CrownEntry.filter(
+          { idempotency_key: key },
+          { limit: 1 },
+        );
+        if (listOf(previous).length) continue;
+
+        const lot = await service.entities.CrownEntry.get(slice.lot_id);
+        await service.entities.CrownEntry.create({
+          user_id: claim.user_id,
+          user_email: claim.user_email || "",
+          points: slice.points,
+          kind: "acquisition",
+          reason: `Annulation de la récompense ${claim.product_name}`,
+          code: claim.code,
+          // L'échéance d'origine est conservée.
+          expires_at: lot.expires_at,
+          idempotency_key: key,
+        });
+      }
+    } catch (error) {
+      // Remboursement incomplet : la réclamation redevient annulable (clés idempotentes).
+      await service.entities.CrownClaim.update(claim.id, { status: "a_recuperer", redeemed_at: "" });
+      throw error;
     }
 
-        await adjustQuota(service, claim.offer_id, -Number(claim.quantity || 1)).catch((error) => {
+    await adjustQuota(service, claim.offer_id, -Number(claim.quantity || 1)).catch((error) => {
       console.error("crown_quota_release_failed", claim.id, error.message);
     });
 
@@ -845,8 +860,5 @@ export const cancelCrownClaim = createServerFn({ method: "POST" })
       });
     }
 
-    return service.entities.CrownClaim.update(claim.id, {
-      status: "annulee",
-      redeemed_at: new Date().toISOString(),
-    });
+    return service.entities.CrownClaim.get(claim.id);
   });
