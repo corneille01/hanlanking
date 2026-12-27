@@ -179,6 +179,23 @@ async function assertLotsNotOverdrawn(service, parts) {
     }
   }
 }
+/** Modifie le quota sans écraser une écriture concurrente. */
+async function adjustQuota(service, offerId, delta) {
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const offer = await service.entities.CrownOffer.get(offerId);
+    const current = offer.quantity_claimed;
+    const next = Math.max(0, Number(current || 0) + delta);
+    if (delta > 0 && next > Number(offer.quantity_total || 0)) {
+      throw refuse(`Il ne reste pas assez de ${offer.product_name}.`, 409);
+    }
+    const result = await service.entities.CrownOffer.updateMany(
+      { id: offerId, quantity_claimed: current ?? { $exists: false } },
+      { $set: { quantity_claimed: next } },
+    );
+    if (result.updated === 1) return next;
+  }
+  throw refuse("Cette offre est très demandée. Réessayez.", 409);
+}
 
 export const claimCrownRewards = createServerFn({ method: "POST" })
   .middleware([requireUser])
@@ -295,25 +312,16 @@ export const claimCrownRewards = createServerFn({ method: "POST" })
     }
 
     // Quotas des offres, avec relecture pour éviter deux réclamations croisées.
-    const touched = [];
+       const touched = [];
     try {
       for (const line of lines) {
-        await service.entities.CrownOffer.update(line.offer.id, {
-          quantity_claimed: Number(line.offer.quantity_claimed || 0) + line.quantity,
-        });
-        touched.push(line.offer);
-        const after = await service.entities.CrownOffer.get(line.offer.id).catch(() => null);
-        if (!after || Number(after.quantity_claimed || 0) > Number(after.quantity_total || 0)) {
-          throw refuse(`Il ne reste pas assez de ${line.offer.product_name}.`, 409);
-        }
+        await adjustQuota(service, line.offer.id, line.quantity);
+        touched.push(line);
       }
-
-           await assertLotsNotOverdrawn(service, parts);
+      await assertLotsNotOverdrawn(service, parts);
     } catch (error) {
-      for (const offer of touched) {
-        await service.entities.CrownOffer.update(offer.id, {
-          quantity_claimed: Number(offer.quantity_claimed || 0),
-        });
+      for (const line of touched) {
+        await adjustQuota(service, line.offer.id, -line.quantity);
       }
       for (const debit of debits) {
         await service.entities.CrownEntry.delete(debit.id);
@@ -818,15 +826,9 @@ export const cancelCrownClaim = createServerFn({ method: "POST" })
       });
     }
 
-    const offer = await service.entities.CrownOffer.get(claim.offer_id).catch(() => null);
-    if (offer) {
-      await service.entities.CrownOffer.update(offer.id, {
-        quantity_claimed: Math.max(
-          0,
-          Number(offer.quantity_claimed || 0) - Number(claim.quantity || 1),
-        ),
-      });
-    }
+        await adjustQuota(service, claim.offer_id, -Number(claim.quantity || 1)).catch((error) => {
+      console.error("crown_quota_release_failed", claim.id, error.message);
+    });
 
     const vendor = await service.entities.Vendor.get(claim.vendor_id).catch(() => null);
     const ownerId = await userIdByEmail(service, vendor?.owner_email);
