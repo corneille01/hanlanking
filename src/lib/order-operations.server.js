@@ -25,8 +25,25 @@ export async function changeOperationalStatus({ service, order, data, context })
     if (data.status === "annulee" && isPaymentConfirmed(fresh)) {
       if (fresh.payment_provider === "stripe" && !fresh.stripe_session_id) throw paymentError("Réconciliez le paiement Stripe avant de rembourser.");
       const result = await refundPayment(fresh);
-      if (!result.refunded && !result.pending) throw paymentError("Remboursement non confirmé : la commande n'a pas été annulée.");
-      refundPending = Boolean(result.pending);
+      if (fresh.payment_provider === "kkiapay") {
+        // Kkiapay n'expose pas de remboursement vérifiable ici : alerte, jamais un remboursement supposé.
+        refundPending = true;
+        await service.entities.PaymentAlert.create({
+          kind: "refund_not_reflected",
+          severity: "high",
+          order_id: fresh.id,
+          reference: fresh.reference,
+          provider: "kkiapay",
+          status: "open",
+          detected_at: new Date().toISOString(),
+          dedupe_key: `reconcile-refund_not_reflected-${fresh.id}`,
+          message: `Commande ${fresh.reference} annulée alors que la transaction Kkiapay reste encaissée. Remboursement à effectuer.`,
+        });
+      } else if (!result.refunded && !result.pending) {
+        throw paymentError("Remboursement non confirmé : la commande n'a pas été annulée.");
+      } else {
+        refundPending = Boolean(result.pending);
+      }
       if (fresh.payment_provider === "stripe" && !refundPending) {
         const sessionId = fresh.stripe_session_id;
         if (!sessionId) throw paymentError("Réconciliez le paiement Stripe avant de rembourser.");

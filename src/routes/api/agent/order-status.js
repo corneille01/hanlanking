@@ -15,10 +15,14 @@ const DELIVERY_LABEL = {
 };
 
 const PAYMENT_LABEL = {
-  a_regler: "à régler",
-  en_cours: "en cours de vérification",
-  regle: "réglé",
+  a_regler: "en attente de votre paiement",
+  en_cours: "en cours de traitement par le prestataire",
+  regle: "paiement confirmé",
+  echoue: "paiement échoué",
+  annule: "paiement annulé",
   rembourse: "remboursé",
+  partiellement_rembourse: "partiellement remboursé",
+  conteste: "contestation bancaire en cours",
 };
 
 const NEXT_STEP = {

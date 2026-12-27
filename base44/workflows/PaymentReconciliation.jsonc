@@ -1,0 +1,46 @@
+{
+  "name": "Rapprochement des paiements",
+  "description": "Toutes les 30 minutes : compare les commandes aux transactions Stripe et Kkiapay, corrige uniquement les incoh\u00e9rences confirm\u00e9es par le prestataire et alerte l'administration.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/30 * * * *",
+      "one_time_date": null,
+      "timezone": "Africa/Lagos",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "payment_reconciliation",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "payment_reconciliation": {
+          "call": "invoke_server_route",
+          "with": {
+            "path": "/api/payment-reconciliation",
+            "method": "POST",
+            "body": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Rapprochement des paiements",
+            "description": "Contr\u00f4le Stripe et Kkiapay"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "name": "PaymentAlert",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "title": "Incoh\u00e9rence",
+      "enum": [
+        "paid_not_recorded",
+        "order_paid_unverified",
+        "pending_too_long",
+        "webhook_unprocessed",
+        "double_charge",
+        "refund_not_reflected",
+        "provider_mismatch"
+      ],
+      "enumColors": [
+        "green",
+        "red",
+        "yellow",
+        "red",
+        "red",
+        "yellow",
+        "red"
+      ]
+    },
+    "severity": {
+      "type": "string",
+      "title": "Gravit\u00e9",
+      "enum": [
+        "critical",
+        "high",
+        "medium"
+      ],
+      "enumColors": [
+        "red",
+        "red",
+        "yellow"
+      ],
+      "default": "high"
+    },
+    "order_id": {
+      "type": "string",
+      "title": "Commande"
+    },
+    "reference": {
+      "type": "string",
+      "title": "R\u00e9f\u00e9rence"
+    },
+    "provider": {
+      "type": "string",
+      "title": "Prestataire"
+    },
+    "message": {
+      "type": "string",
+      "title": "Constat",
+      "maxLength": 500
+    },
+    "status": {
+      "type": "string",
+      "title": "Traitement",
+      "enum": [
+        "open",
+        "resolved",
+        "ignored"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "gray"
+      ],
+      "default": "open"
+    },
+    "detected_at": {
+      "type": "string",
+      "title": "D\u00e9tect\u00e9 le"
+    },
+    "resolved_at": {
+      "type": "string",
+      "title": "R\u00e9solu le"
+    },
+    "dedupe_key": {
+      "type": "string",
+      "title": "Cl\u00e9 anti-doublon"
+    }
+  },
+  "required": [
+    "kind",
+    "severity",
+    "message",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

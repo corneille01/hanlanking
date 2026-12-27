@@ -574,7 +574,16 @@ export const getOrder = createServerFn({ method: "POST" })
     // non payée. Le contrôle est refait côté serveur à chaque ouverture.
     const { maybeDispatchCourier } = await import("@/lib/delivery.server");
     const refreshed = await maybeDispatchCourier(service, order, vendor);
-    return { ...refreshed, viewer_role: role };
+    // « Le professionnel est prévenu » ne s'affiche que si l'avis a été enregistré.
+    const notice = await service.entities.Notification.filter(
+      { dedupe_key: `paid-pro-${order.id}` },
+      { limit: 1 },
+    );
+    return {
+      ...refreshed,
+      viewer_role: role,
+      professional_notified: listOf(notice).length > 0,
+    };
   });
 
 export const listMyOrders = createServerFn({ method: "GET" })
@@ -981,6 +990,7 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       crownsOut,
       unreadNotifications,
       reportStatus,
+      paymentAlerts,
     ] = await Promise.all([
       service.entities.Vendor.filter({}, { sort: "-created_date", limit: 100 }),
       service.entities.Order.filter({}, { sort: "-created_date", limit: 40 }),
@@ -1002,6 +1012,7 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       service.entities.CrownEntry.aggregate({ query: { kind: "utilisation" }, sum: ["points"] }),
       service.entities.Notification.count({ read: false }),
       service.entities.Report.aggregate({ query: {}, groupBy: "status" }),
+      service.entities.PaymentAlert.filter({ status: "open" }, { sort: "-detected_at", limit: 20 }),
     ]);
 
     const rowsOf = (result) => result?.rows || [];
@@ -1013,6 +1024,7 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       vendors: listOf(vendors),
       orders: listOf(orders),
       reports: listOf(reports),
+      paymentAlerts: listOf(paymentAlerts),
       lexicon: listOf(lexicon),
       stats: {
         users: {

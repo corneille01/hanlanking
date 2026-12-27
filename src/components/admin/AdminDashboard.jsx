@@ -9,6 +9,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { LexiconAdmin } from "@/components/admin/LexiconAdmin";
 import { CrownAdmin } from "@/components/admin/CrownAdmin";
 import { AdminStats } from "@/components/admin/AdminStats";
+import { PaymentAlerts } from "@/components/admin/PaymentAlerts";
 import PaymentSummary from "@/components/order/PaymentSummary";
 import ReconcilePaymentButton from "@/components/order/ReconcilePaymentButton";
 import { isPaymentConfirmed } from "@/lib/payment-status";
@@ -39,6 +40,8 @@ export function AdminDashboard({ data }) {
   return (
     <div className="mt-[var(--s5)] space-y-[var(--s6)]">
       <AdminStats stats={data.stats} />
+
+      <PaymentAlerts alerts={data.paymentAlerts || []} />
 
       <dl className="grid gap-[var(--s3)] sm:grid-cols-3">
         {[

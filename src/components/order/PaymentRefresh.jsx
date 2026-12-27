@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useRouter } from "@tanstack/react-router";
+import { PAYMENT_MESSAGES } from "@/lib/payment-messages";
 
 export default function PaymentRefresh({ processing }) {
   const router = useRouter();
@@ -14,7 +15,9 @@ export default function PaymentRefresh({ processing }) {
     return () => clearInterval(timer);
   }, [processing, router]);
   return processing ? <div className="space-y-2">
-    <p className="aide" role="status">Vérification auprès du prestataire. Si vous avez déjà été débité, ne payez pas une seconde fois.</p>
+    <p className="aide" role="status">
+      {PAYMENT_MESSAGES.verifying} Si vous avez déjà été débité, ne payez pas une seconde fois.
+    </p>
     <button type="button" className="btn btn-quiet text-sm" onClick={() => router.invalidate()}>Actualiser le suivi</button>
   </div> : null;
 }
