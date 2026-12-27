@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { createCheckoutSession } from "@/lib/server-fns";
+import { createCheckoutSession, createHostedCheckout } from "@/lib/server-fns";
 import { getKkiapayPayment } from "@/lib/server-fns-kkiapay";
 import { KkiapayPayButton } from "@/components/order/KkiapayPayButton";
 import { StripeEmbeddedCheckout } from "@/components/order/StripeEmbeddedCheckout";
@@ -14,6 +14,7 @@ import { StripeEmbeddedCheckout } from "@/components/order/StripeEmbeddedCheckou
  */
 export function PayOnlineButton({ orderId, code, disabled = false }) {
   const start = useServerFn(createCheckoutSession);
+  const hosted = useServerFn(createHostedCheckout);
   const prepare = useServerFn(getKkiapayPayment);
   const [kkiapay, setKkiapay] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -100,6 +101,17 @@ export function PayOnlineButton({ orderId, code, disabled = false }) {
         clientSecret={checkout?.clientSecret}
         publishableKey={checkout?.publishableKey}
         onCompleted={() => window.location.reload()}
+        onFallback={async () => {
+          // Dernier recours seulement : page de paiement Stripe, même commande.
+          try {
+            const result = await hosted({ data: { order_id: orderId, code } });
+            if (result?.alreadyPaid) window.location.reload();
+            else if (result?.url) window.location.assign(result.url);
+            else setError("Le paiement n'a pas pu être préparé.");
+          } catch (caught) {
+            setError(caught?.message || "Le paiement n'a pas pu être préparé.");
+          }
+        }}
       />
     </div>
   );

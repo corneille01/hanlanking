@@ -119,11 +119,11 @@ function OrderPage() {
               <h2 className="font-titre text-[1.15rem]">Paiement</h2>
               <p className="mt-[var(--s2)] text-[0.95rem]">
                 {awaitingPayment
-                  ? "Paiement en cours de vérification par le prestataire. Cette page se met à jour automatiquement."
+                  ? "Paiement en cours de vérification par le prestataire. Cette page se met à jour automatiquement. Vous pouvez relancer le paiement si le formulaire ne s'est pas ouvert."
                   : "Vous pouvez régler cette commande par carte bancaire, en toute sécurité."}
               </p>
               <div className="mt-[var(--s3)]">
-                <PayOnlineButton orderId={order.id} code={code} disabled={awaitingPayment} />
+                <PayOnlineButton orderId={order.id} code={code} />
               </div>
               <p className="aide mt-[var(--s2)]">
                 Le paiement n'est confirmé que par le prestataire, jamais par le navigateur. Le

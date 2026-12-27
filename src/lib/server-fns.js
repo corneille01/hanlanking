@@ -534,6 +534,19 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
     return startCheckout({ data, context, currentUser });
   });
 
+/** Repli : page de paiement Stripe, si le formulaire intégré ne s'affiche pas. */
+export const createHostedCheckout = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      order_id: z.string().min(1).max(80),
+      code: z.string().max(80).optional(),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    const { startHostedCheckout } = await import("@/lib/stripe.server");
+    return startHostedCheckout({ data, context, currentUser });
+  });
+
 export const getOrder = createServerFn({ method: "POST" })
   .validator(z.object({ id: z.string().min(1).max(80), code: z.string().max(80).optional() }))
   .handler(async ({ data, context }) => {

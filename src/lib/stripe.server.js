@@ -11,21 +11,11 @@ const appId = () =>
   (typeof process !== "undefined" ? process.env.BASE44_APP_ID : "") ||
   "";
 
-/**
- * Prépare un paiement Stripe intégré à la page : la session est créée en mode
- * `embedded`, le client reste donc dans l'application (aucune redirection).
- * Le montant vient de la commande enregistrée côté serveur, jamais du client,
- * et le paiement n'est retenu qu'après confirmation par le prestataire.
- */
-export async function startCheckout({ data, context, currentUser }) {
+/** Vérifie l'accès à la commande et le montant, jamais fournis par le client. */
+async function prepare({ data, context, currentUser }) {
   const secretKey = secrets.get("STRIPE_SECRET_KEY");
   if (!secretKey) throw fail("Le paiement en ligne n'est pas encore configuré.", 503);
 
-  const publishableKey = secrets.get("STRIPE_PUBLISHABLE_KEY") || "";
-  if (!publishableKey) throw fail("Le paiement en ligne n'est pas encore configuré.", 503);
-
-  // L'origine publique de l'application est fournie par la plateforme ; elle
-  // n'est jamais déduite de la requête du navigateur.
   const origin = (getRequest()?.headers?.get("Base44-Api-Url") || "").replace(/\/+$/, "");
   if (!origin) throw fail("Origine publique de l'application indisponible.", 500);
 
@@ -46,11 +36,24 @@ export async function startCheckout({ data, context, currentUser }) {
   const amount = Math.round(Number(order.total_xof) || 0);
   if (amount <= 0) throw fail("Le montant de la commande est invalide.", 409);
 
+  return { service, order, secretKey, origin, amount };
+}
+
+/**
+ * Crée la session de paiement. En mode `embedded`, le formulaire s'affiche dans
+ * la page (aucune redirection) ; sinon Stripe sert sa propre page sécurisée.
+ */
+async function createSession({ order, secretKey, origin, amount, embedded }) {
   const params = new URLSearchParams();
   params.set("mode", "payment");
-  params.set("ui_mode", "embedded");
-  // Le paiement terminé reste dans l'application : c'est la page qui confirme.
-  params.set("redirect_on_completion", "never");
+  if (embedded) {
+    params.set("ui_mode", "embedded");
+    params.set("redirect_on_completion", "never");
+  } else {
+    const back = `${origin}/commandes/${order.id}?code=${encodeURIComponent(order.access_code || "")}`;
+    params.set("success_url", `${back}&paiement=succes&session_id={CHECKOUT_SESSION_ID}`);
+    params.set("cancel_url", `${back}&paiement=annule`);
+  }
   params.set("client_reference_id", order.id);
   params.set("metadata[order_id]", order.id);
   params.set("metadata[base44_app_id]", appId());
@@ -78,21 +81,53 @@ export async function startCheckout({ data, context, currentUser }) {
   });
 
   const session = await response.json().catch(() => null);
-  if (!response.ok || !session?.client_secret) {
+  const wanted = embedded ? session?.client_secret : session?.url;
+  if (!response.ok || !wanted) {
     console.error("Stripe checkout error", order.id, session?.error?.message);
     throw fail(session?.error?.message || "Le paiement n'a pas pu être préparé.", 502);
   }
+  return session;
+}
 
+async function markPending(service, order, sessionId) {
   await service.entities.Order.update(order.id, {
     payment_method: "en_ligne",
     payment_provider: "stripe",
-    payment_reference: session.id,
+    payment_reference: sessionId,
     payment_status: "en_cours",
     status:
       order.status === "en_attente" || order.status === "en_attente_paiement"
         ? "paiement_en_cours"
         : order.status,
   });
+}
+
+/** Paiement intégré à la page : le client ne quitte pas l'application. */
+export async function startCheckout({ data, context, currentUser }) {
+  const prepared = await prepare({ data, context, currentUser });
+  if (prepared.alreadyPaid) return { alreadyPaid: true };
+
+  const publishableKey = secrets.get("STRIPE_PUBLISHABLE_KEY") || "";
+  if (!publishableKey) throw fail("Le paiement en ligne n'est pas encore configuré.", 503);
+
+  const { service, order, secretKey, origin, amount } = prepared;
+  const session = await createSession({ order, secretKey, origin, amount, embedded: true });
+  await markPending(service, order, session.id);
 
   return { clientSecret: session.client_secret, publishableKey, sessionId: session.id };
+}
+
+/**
+ * Repli : page de paiement Stripe, utilisée seulement si le formulaire intégré
+ * ne peut pas s'afficher (navigateur ancien, script bloqué).
+ */
+export async function startHostedCheckout({ data, context, currentUser }) {
+  const prepared = await prepare({ data, context, currentUser });
+  if (prepared.alreadyPaid) return { alreadyPaid: true };
+
+  const { service, order, secretKey, origin, amount } = prepared;
+  const session = await createSession({ order, secretKey, origin, amount, embedded: false });
+  await markPending(service, order, session.id);
+
+  return { url: session.url, sessionId: session.id };
 }
