@@ -108,6 +108,14 @@ export function ProDashboard({ data }) {
             <i className="fa-solid fa-plus" aria-hidden="true" />
             Enregistrer un PDV
           </Link>
+          <Link
+            to="/pro/statistiques"
+            search={{ pdv: vendor.id }}
+            className="btn btn-outline text-[0.9rem]"
+          >
+            <i className="fa-solid fa-chart-line" aria-hidden="true" />
+            Mes statistiques
+          </Link>
           <button
             type="button"
             className={isOpen ? "btn btn-gari" : "btn btn-outline"}

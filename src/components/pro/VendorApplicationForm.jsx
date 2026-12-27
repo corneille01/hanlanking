@@ -27,6 +27,19 @@ export function VendorApplicationForm({ onCreated }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [position, setPosition] = useState(null);
+
+  // Coordonnées saisies à la main : un professionnel peut référencer un point
+  // de vente sans être sur place au moment de l'enregistrement.
+  const applyCoords = (lat, lng) => {
+    const rawLat = String(lat ?? "").trim();
+    const rawLng = String(lng ?? "").trim();
+    if (!rawLat || !rawLng) return;
+    const la = Number(rawLat.replace(",", "."));
+    const ln = Number(rawLng.replace(",", "."));
+    if (!Number.isFinite(la) || !Number.isFinite(ln)) return;
+    if (Math.abs(la) > 90 || Math.abs(ln) > 180) return;
+    setPosition({ lat: la, lng: ln });
+  };
   const [geoMessage, setGeoMessage] = useState("");
   const [closedDays, setClosedDays] = useState([]);
   const [photo, setPhoto] = useState("");
@@ -200,6 +213,41 @@ export function VendorApplicationForm({ onCreated }) {
                   : "Aucune position enregistrée"}
               </span>
             </div>
+            <div className="mt-[var(--s3)] grid gap-[var(--s2)] sm:grid-cols-2">
+              <label className="text-[0.85rem]">
+                <span className="font-bold">Latitude</span>
+                <input
+                  name="latitude"
+                  type="number"
+                  step="0.00001"
+                  inputMode="decimal"
+                  className="field mt-[2px]"
+                  placeholder="6.49686"
+                  onChange={(event) =>
+                    applyCoords(event.target.value, event.target.form?.longitude?.value)
+                  }
+                />
+              </label>
+              <label className="text-[0.85rem]">
+                <span className="font-bold">Longitude</span>
+                <input
+                  name="longitude"
+                  type="number"
+                  step="0.00001"
+                  inputMode="decimal"
+                  className="field mt-[2px]"
+                  placeholder="2.62885"
+                  onChange={(event) =>
+                    applyCoords(event.target.form?.latitude?.value, event.target.value)
+                  }
+                />
+              </label>
+            </div>
+            <p className="aide mt-[var(--s2)]">
+              Si vous n'êtes pas sur place, saisissez les coordonnées du point de vente à la main.
+              Une même enseigne peut avoir plusieurs points de vente : ils doivent se trouver à des
+              endroits différents.
+            </p>
             <p className="aide mt-[var(--s2)]">
               {geoMessage || "Carte OpenStreetMap, sans service payant."}
             </p>

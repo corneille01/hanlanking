@@ -1,33 +1,85 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { PERIODS } from "@/lib/period";
 
-const PERIODS = [
-  { key: "30d", label: "30 jours" },
-  { key: "90d", label: "90 jours" },
-  { key: "12m", label: "12 mois" },
-  { key: "all", label: "Tout" },
-];
+/**
+ * Filtre de période commun aux tableaux de bord : périodes usuelles plus une
+ * période personnalisée avec dates de début et de fin. L'état reste dans l'URL.
+ */
+export function PeriodFilter({ periode, du, au, path }) {
+  const navigate = useNavigate();
 
-/** Choix de la période analysée. Le paramètre reste dans l'URL. */
-export function PeriodFilter({ periode }) {
+  const setCustom = (key, value) => {
+    navigate({
+      to: path,
+      replace: true,
+      search: (previous) => ({ ...previous, periode: "custom", [key]: value || undefined }),
+    });
+  };
+
   return (
-    <div
-      className="mt-[var(--s4)] flex flex-wrap justify-center gap-[var(--s2)]"
-      role="group"
-      aria-label="Période analysée"
-    >
-      {PERIODS.map((item) => (
+    <div className="mt-[var(--s4)]">
+      <div
+        className="flex flex-wrap justify-center gap-[var(--s2)]"
+        role="group"
+        aria-label="Période analysée"
+      >
+        {PERIODS.map((item) => (
+          <Link
+            key={item.key}
+            to={path}
+            search={(previous) => ({
+              ...previous,
+              periode: item.key,
+              du: undefined,
+              au: undefined,
+            })}
+            aria-current={periode === item.key ? "true" : undefined}
+            className={
+              periode === item.key
+                ? "btn btn-primary text-[0.85rem]"
+                : "btn btn-outline text-[0.85rem]"
+            }
+          >
+            {item.label}
+          </Link>
+        ))}
         <Link
-          key={item.key}
-          to="/tableau-de-bord"
-          search={{ periode: item.key }}
-          aria-current={periode === item.key ? "true" : undefined}
+          to={path}
+          search={(previous) => ({ ...previous, periode: "custom" })}
+          aria-current={periode === "custom" ? "true" : undefined}
           className={
-            periode === item.key ? "btn btn-primary text-[0.9rem]" : "btn btn-outline text-[0.9rem]"
+            periode === "custom"
+              ? "btn btn-primary text-[0.85rem]"
+              : "btn btn-outline text-[0.85rem]"
           }
         >
-          {item.label}
+          <i className="fa-solid fa-calendar-days" aria-hidden="true" />
+          Personnalisée
         </Link>
-      ))}
+      </div>
+
+      {periode === "custom" ? (
+        <div className="mx-auto mt-[var(--s3)] flex max-w-[520px] flex-wrap items-end justify-center gap-[var(--s2)]">
+          <label className="text-[0.85rem]">
+            <span className="font-bold">Du</span>
+            <input
+              type="date"
+              value={du || ""}
+              className="field mt-[2px]"
+              onChange={(event) => setCustom("du", event.target.value)}
+            />
+          </label>
+          <label className="text-[0.85rem]">
+            <span className="font-bold">Au</span>
+            <input
+              type="date"
+              value={au || ""}
+              className="field mt-[2px]"
+              onChange={(event) => setCustom("au", event.target.value)}
+            />
+          </label>
+        </div>
+      ) : null}
     </div>
   );
 }

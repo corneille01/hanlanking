@@ -711,17 +711,24 @@ export const applyAsVendor = createServerFn({ method: "POST" })
       { commune: data.commune },
       { limit: 200 },
     );
-    // Les points de vente du même compte ne se bloquent pas entre eux : c'est
-    // entre comptes différents qu'un doublon doit être refusé.
-    const duplicate = listOf(sameCommune).find(
-      (vendor) =>
-        key(vendor.name) === key(data.name) &&
-        key(data.name) &&
-        vendor.owner_email !== context.user.email,
+    // Une même enseigne peut avoir plusieurs points de vente : un nom déjà
+    // utilisé n'est refusé que si la position est identique (moins de ~100 m).
+    // Sans coordonnées, deux fiches du même nom ne peuvent pas être
+    // distinguées, le doublon est donc refusé.
+    const sameName = listOf(sameCommune).filter(
+      (vendor) => key(vendor.name) === key(data.name) && key(data.name),
     );
-    if (duplicate) {
+    const tooClose = sameName.find((vendor) => {
+      if (data.latitude === undefined || data.longitude === undefined) return true;
+      if (vendor.latitude === undefined || vendor.longitude === undefined) return true;
+      return (
+        Math.abs(Number(vendor.latitude) - Number(data.latitude)) < 0.001 &&
+        Math.abs(Number(vendor.longitude) - Number(data.longitude)) < 0.001
+      );
+    });
+    if (tooClose) {
       throw refuse(
-        `Un établissement nommé « ${duplicate.name} » existe déjà dans cette commune. S'il s'agit du vôtre, écrivez-nous pour en reprendre la fiche.`,
+        `Un établissement nommé « ${tooClose.name} » est déjà enregistré à cet endroit. Indiquez les coordonnées exactes de ce point de vente, ou un autre nom.`,
         409,
       );
     }

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getCustomerDashboard } from "@/lib/server-fns-customer";
+import { periodLabel, readPeriodSearch, resolvePeriod } from "@/lib/period";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PeriodFilter } from "@/components/dashboard/PeriodFilter";
 import { ClientStats } from "@/components/dashboard/ClientStats";
@@ -7,32 +8,22 @@ import { ClientCharts } from "@/components/dashboard/ClientCharts";
 import { ClientCrowns } from "@/components/dashboard/ClientCrowns";
 import { ClientOrders } from "@/components/dashboard/ClientOrders";
 
-const DAYS = { "30d": 30, "90d": 90, "12m": 365 };
-const PERIODS = ["30d", "90d", "12m", "all"];
-
 export const Route = createFileRoute("/_authed/tableau-de-bord")({
-  validateSearch: (search) => ({
-    periode: typeof search.periode === "string" && PERIODS.includes(search.periode)
-      ? search.periode
-      : "30d",
-  }),
-  loaderDeps: ({ search }) => ({ periode: search.periode }),
+  validateSearch: (search) => readPeriodSearch(search),
+  loaderDeps: ({ search }) => ({ periode: search.periode, du: search.du, au: search.au }),
   loader: ({ deps }) => {
-    const days = DAYS[deps.periode];
-    if (!days) return getCustomerDashboard({ data: {} });
-    const to = new Date();
-    const from = new Date(to.getTime() - days * 24 * 60 * 60 * 1000);
+    const period = resolvePeriod(deps);
     return getCustomerDashboard({
-      data: { from: from.toISOString(), to: to.toISOString() },
-    });
+      data: { from: period.from || undefined, to: period.to || undefined },
+    }).then((data) => ({ data, period }));
   },
   head: () => ({ meta: [{ title: "Mon tableau de bord — HANLAN BÉNIN" }] }),
   component: DashboardPage,
 });
 
 function DashboardPage() {
-  const data = Route.useLoaderData();
-  const { periode } = Route.useSearch();
+  const { data, period } = Route.useLoaderData();
+  const { periode, du, au } = Route.useSearch();
 
   return (
     <div className="mx-auto w-full max-w-[1000px] px-[var(--s4)] py-[var(--s6)]">
@@ -44,11 +35,14 @@ function DashboardPage() {
         Vos commandes, vos dépenses et vos cochons, calculés à partir des données enregistrées sur
         votre compte.
       </p>
-      <PeriodFilter periode={periode} />
+      <PeriodFilter periode={periode} du={du} au={au} path="/tableau-de-bord" />
+      <p className="mt-[var(--s2)] text-[0.85rem] text-[var(--gris)]">
+        {periodLabel(period)} - heures du Bénin (UTC+1)
+      </p>
       <ClientStats data={data} />
       <ClientCharts data={data} />
       <ClientCrowns crowns={data.crowns} />
-      <ClientOrders orders={data.orders} />
+      <ClientOrders orders={data.orders} from={period.from} to={period.to} />
     </div>
   );
 }

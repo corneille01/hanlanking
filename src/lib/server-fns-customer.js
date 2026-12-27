@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
+import { toCsv } from "@/lib/csv";
 
 const listOf = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
 const rowsOf = (result) => result?.rows || [];
@@ -195,5 +196,53 @@ export const getCustomerDashboard = createServerFn({ method: "GET" })
         mode: order.mode,
         crowns_earned: Number(order.crowns_earned || 0),
       })),
+    };
+  });
+
+/**
+ * Export CSV de l'historique personnel. Le compte ne peut exporter que ses
+ * propres commandes : la requête est bornée à son identifiant.
+ */
+export const exportMyOrders = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      from: z.string().max(40).optional(),
+      to: z.string().max(40).optional(),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    const service = context.getBase44().asServiceRole;
+    const page = await service.entities.Order.filter(
+      { customer_user_id: context.user.id },
+      { sort: "-created_date", limit: 500 },
+    );
+    const rows = listOf(page)
+      .filter(
+        (order) =>
+          (!data.from || order.created_date >= data.from) &&
+          (!data.to || order.created_date <= data.to),
+      )
+      .map((order) => ({
+        Reference: order.reference,
+        Date: String(order.created_date || "").slice(0, 10),
+        Etablissement: order.vendor_name,
+        Mode: order.mode === "retrait" ? "Retrait" : "Livraison",
+        Statut: order.status,
+        Paiement: order.payment_status,
+        "Total FCFA": Number(order.total_xof || 0),
+        "Rembourse FCFA": Number(order.payment_refunded_amount || 0),
+        "Cochons gagnes": Number(order.crowns_earned || 0),
+      }));
+    if (!rows.length) {
+      throw Object.assign(
+        new Error("Aucune commande sur cette période : rien à exporter."),
+        { status: 404 },
+      );
+    }
+    return {
+      filename: `hanlan-mes-commandes-${(data.from || "debut").slice(0, 10)}-${(data.to || "aujourdhui").slice(0, 10)}.csv`,
+      csv: toCsv(rows),
+      rows: rows.length,
     };
   });

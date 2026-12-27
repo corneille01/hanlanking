@@ -1,5 +1,10 @@
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
 import { formatXof } from "@/lib/format";
+import { downloadCsv } from "@/lib/download";
+import { exportMyOrders } from "@/lib/server-fns-customer";
 import { ORDER_STATUS } from "@/lib/order-status";
 import { StatusBadge } from "@/components/StatusBadge";
 
@@ -25,10 +30,39 @@ const PAYMENT_LABEL = {
 };
 
 /** Historique des commandes, des paiements et des remboursements. */
-export function ClientOrders({ orders }) {
+export function ClientOrders({ orders, from, to }) {
+  const exportOrders = useServerFn(exportMyOrders);
+  const [busy, setBusy] = useState(false);
+
+  const runExport = async () => {
+    setBusy(true);
+    try {
+      const result = await exportOrders({
+        data: { from: from || undefined, to: to || undefined },
+      });
+      downloadCsv(result.filename, result.csv);
+      toast.success(`${result.rows} commande(s) exportée(s).`);
+    } catch (caught) {
+      toast.error(caught?.message || "L'export n'a pas pu être préparé.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <section className="mt-[var(--s5)]">
-      <h2 className="font-titre text-[1.15rem]">Mes commandes et paiements</h2>
+      <div className="flex flex-wrap items-center justify-between gap-[var(--s2)]">
+        <h2 className="font-titre text-[1.15rem]">Mes commandes et paiements</h2>
+        <button
+          type="button"
+          className="btn btn-outline text-[0.85rem]"
+          onClick={runExport}
+          disabled={busy || !orders.length}
+        >
+          <i className="fa-solid fa-file-csv" aria-hidden="true" />
+          {busy ? "Préparation…" : "Exporter (CSV)"}
+        </button>
+      </div>
       {orders.length ? (
         <ul className="mt-[var(--s3)] divide-y divide-[var(--filet)] border-y border-[var(--filet)]">
           {orders.map((order) => {
