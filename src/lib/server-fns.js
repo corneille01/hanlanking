@@ -452,7 +452,7 @@ export const createOrder = createServerFn({ method: "POST" })
       vendor_name: vendor.name,
       vendor_phone: vendor.phone || "",
       mode: data.mode,
-      status: "en_attente",
+      status: "en_attente_paiement",
       payment_method: data.mode === "retrait" ? "au_retrait" : "a_la_livraison",
       payment_status: "a_regler",
       customer_name: data.customer_name,
@@ -605,43 +605,8 @@ export const getProSpace = createServerFn({ method: "GET" })
     const service = context.getBase44().asServiceRole;
     const vendor = await vendorForUser(context);
     if (!vendor) return { vendor: null, products: [], orders: [], stats: null };
-    const [products, orders, paidTotals] = await Promise.all([
-      service.entities.Product.filter({ vendor_id: vendor.id }, { sort: "position", limit: 120 }),
-      service.entities.Order.filter(
-        { vendor_id: vendor.id },
-        { sort: "-created_date", limit: 40 },
-      ),
-      service.entities.Order.aggregate({
-        query: { vendor_id: vendor.id, payment_status: "regle" },
-        sum: ["total_xof"],
-      }),
-    ]);
-
-    const orderList = listOf(orders);
-    const productList = listOf(products);
-    const totals = paidTotals?.rows?.[0] || {};
-    // Règle du processus : le professionnel ne reçoit une commande qu'une fois
-    // le paiement vérifié par le prestataire. Les commandes en attente de
-    // paiement restent visibles du seul client.
-    const confirmed = orderList.filter((order) => order.payment_status === "regle");
-
-    return {
-      vendor,
-      products: productList,
-      orders: confirmed,
-      stats: {
-        paid: totals.count || 0,
-        revenue_xof: totals.sum_total_xof || 0,
-        awaitingPayment: orderList.length - confirmed.length,
-        toPrepare: confirmed.filter((order) =>
-          ["en_attente", "payee", "acceptee", "en_preparation"].includes(order.status),
-        ).length,
-        ready: confirmed.filter((order) => order.status === "prete").length,
-        products: productList.length,
-        unavailable: productList.filter((item) => item.is_available === false).length,
-        outOfStock: productList.filter((item) => Number(item.stock_qty) === 0).length,
-      },
-    };
+    const { loadProOrders } = await import("@/lib/pro-orders.server");
+    return loadProOrders(service, vendor);
   });
 
 export const applyAsVendor = createServerFn({ method: "POST" })
@@ -951,54 +916,8 @@ export const setOrderStatus = createServerFn({ method: "POST" })
       }
     }
 
-    // La remise n'est valable qu'avec le code du client : sans lui, la commande
-    // resterait ouverte et ne pourrait pas être remise deux fois.
-    if (
-      (data.status === "remise" || data.status === "livree") &&
-      context.user.role !== "admin"
-    ) {
-      const expected = String(order.pickup_code || "").trim().toUpperCase();
-      const given = String(data.pickup_code || "").trim().toUpperCase();
-      if (!expected || given !== expected) {
-        throw refuse(
-          "Code de retrait incorrect : vérifiez le code présenté par le client avant de clôturer la commande.",
-          409,
-        );
-      }
-    }
-
-    const closing = data.status === "annulee" || data.status === "remboursee";
-    if (closing && order.stock_holds?.length) {
-      await releaseHolds(service, order.stock_holds);
-    }
-
-    // Toute annulation d'une commande déjà réglée rembourse le client.
-    const refunding = closing && order.payment_status === "regle";
-    if (refunding) {
-      const { refundPayment } = await import("@/lib/refund.server");
-      const result = await refundPayment(order);
-      if (result.reason === "failed") {
-        throw refuse(
-          "Le remboursement n'a pas pu être effectué : la commande n'a pas été annulée.",
-          409,
-        );
-      }
-    }
-
-    const updated = await service.entities.Order.update(order.id, {
-      status: data.status,
-      ...(data.status === "remise" || data.status === "livree"
-        ? { payment_status: "regle", paid_at: order.paid_at || new Date().toISOString() }
-        : {}),
-      ...(refunding || data.status === "remboursee"
-        ? { payment_status: "rembourse", refunded_at: new Date().toISOString() }
-        : {}),
-      ...(closing ? { stock_holds: [], stock_hold_until: "" } : {}),
-    });
-
-    const { afterOrderStatusChange } = await import("@/lib/order-events.server");
-    await afterOrderStatusChange(service, updated, data.status);
-    return updated;
+    const { changeOperationalStatus } = await import("@/lib/order-operations.server");
+    return changeOperationalStatus({ service, order, data, context });
   });
 
 /* --------------------------------------------------------------- signalement */
@@ -1071,8 +990,8 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       service.entities.Vendor.aggregate({ query: {}, groupBy: "status" }),
       service.entities.Order.aggregate({ query: {}, groupBy: "status" }),
       service.entities.Order.aggregate({
-        query: { payment_status: "regle" },
-        sum: ["total_xof", "delivery_commission_xof"],
+        query: { payment_status: { $in: ["regle", "partiellement_rembourse"] } },
+        sum: ["total_xof", "payment_refunded_amount", "delivery_commission_xof"],
       }),
       service.entities.Order.aggregate({ query: {}, groupBy: "delivery_status" }),
       service.entities.Vendor.aggregate({ query: { status: "publie" }, groupBy: "commune" }),
@@ -1117,7 +1036,7 @@ export const getAdminOverview = createServerFn({ method: "GET" })
           paid: totals.count || 0,
           refunded: countOf(orderStatus, "status", "remboursee"),
           cancelled: countOf(orderStatus, "status", "annulee"),
-          revenue_xof: totals.sum_total_xof || 0,
+          revenue_xof: Number(totals.sum_total_xof || 0) - Number(totals.sum_payment_refunded_amount || 0),
           commission_xof: totals.sum_delivery_commission_xof || 0,
         },
         deliveries: rowsOf(deliveryStatus).map((row) => ({
@@ -1509,6 +1428,10 @@ export const setDeliveryStatus = createServerFn({ method: "POST" })
     const { service, order, role } = await orderAccess(context, { order_id: data.order_id });
     if (role === "client") throw refuse("Action réservée au professionnel et à l'administration.");
 
+    if (!["regle", "partiellement_rembourse"].includes(order.payment_status)) {
+      throw refuse("Le prestataire doit confirmer le paiement avant toute livraison.", 409);
+    }
+    if (["annulee", "remboursee"].includes(order.status)) throw refuse("Cette commande est annulée.", 409);
     const mirrored = {
       en_recuperation: "en_recuperation",
       en_livraison: "en_livraison",
@@ -1518,9 +1441,6 @@ export const setDeliveryStatus = createServerFn({ method: "POST" })
     const updated = await service.entities.Order.update(order.id, {
       delivery_status: data.status,
       ...(mirrored ? { status: mirrored } : {}),
-      ...(data.status === "livree"
-        ? { payment_status: "regle", paid_at: order.paid_at || new Date().toISOString() }
-        : {}),
     });
 
     const { afterOrderStatusChange } = await import("@/lib/order-events.server");

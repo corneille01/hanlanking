@@ -9,10 +9,10 @@ const STRIPE_VERSION = "2025-10-29.clover";
  * simplement marquée remboursée par l'appelant.
  */
 export async function refundPayment(order) {
-  if (order.payment_provider !== "stripe" || order.payment_status !== "regle") {
-    return { refunded: false, reason: "not_online" };
+  if (order.payment_provider !== "stripe" || !["regle", "partiellement_rembourse"].includes(order.payment_status)) {
+    return { refunded: false, reason: "provider_refund_required" };
   }
-  const reference = String(order.payment_reference || "");
+  const reference = String(order.stripe_payment_intent_id || order.payment_reference || "");
   if (!reference.startsWith("pi_")) {
     return { refunded: false, reason: "no_payment_intent" };
   }
@@ -21,8 +21,9 @@ export async function refundPayment(order) {
 
   const params = new URLSearchParams();
   params.set("payment_intent", reference);
-  params.set("amount", String(Math.round(Number(order.total_xof) || 0)));
+  params.set("amount", String(Math.max(0, Math.round(Number(order.total_xof) - Number(order.payment_refunded_amount || 0)))));
   params.set("metadata[order_id]", order.id);
+  params.set("metadata[base44_app_id]", "6b1f47313396fd1eadc954e3");
 
   const response = await fetch(STRIPE_REFUNDS, {
     method: "POST",
@@ -40,5 +41,5 @@ export async function refundPayment(order) {
     console.error("Stripe refund error", order.id, result?.error?.message);
     return { refunded: false, reason: "failed", message: result?.error?.message };
   }
-  return { refunded: true, refundId: result.id };
+  return { refunded: result.status === "succeeded", pending: result.status === "pending" || result.status === "requires_action", refundId: result.id };
 }

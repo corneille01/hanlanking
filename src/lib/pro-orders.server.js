@@ -1,0 +1,22 @@
+import { paymentItems } from "@/lib/payment-lock.server";
+
+export async function loadProOrders(service, vendor) {
+  const paidQuery = { vendor_id: vendor.id, payment_status: { $in: ["regle", "partiellement_rembourse"] } };
+  const [products, orders, totalsPage, statusPage, awaitingPayment] = await Promise.all([
+    service.entities.Product.filter({ vendor_id: vendor.id }, { sort: "position", limit: 120 }),
+    service.entities.Order.filter(paidQuery, { sort: "-created_date", limit: 40 }),
+    service.entities.Order.aggregate({ query: paidQuery, sum: ["total_xof", "payment_refunded_amount"] }),
+    service.entities.Order.aggregate({ query: paidQuery, groupBy: "status" }),
+    service.entities.Order.count({ vendor_id: vendor.id, payment_status: { $in: ["a_regler", "en_cours"] }, status: { $nin: ["annulee", "remboursee"] } }),
+  ]);
+  const rows = statusPage.rows || [];
+  const countStatuses = (statuses) => rows.reduce((sum, row) => sum + (statuses.includes(row.status) ? row.count : 0), 0);
+  const totals = totalsPage.rows?.[0] || {};
+  const items = paymentItems(products);
+  return { vendor, products: items, orders: paymentItems(orders), stats: {
+    paid: totals.count || 0, revenue_xof: (totals.sum_total_xof || 0) - (totals.sum_payment_refunded_amount || 0),
+    awaitingPayment, toPrepare: countStatuses(["en_attente", "payee", "acceptee", "en_preparation"]), ready: countStatuses(["prete"]),
+    products: items.length, unavailable: items.filter((item) => item.is_available === false).length,
+    outOfStock: items.filter((item) => Number(item.stock_qty) === 0).length,
+  } };
+}

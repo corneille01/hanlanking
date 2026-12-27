@@ -9,6 +9,9 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { LexiconAdmin } from "@/components/admin/LexiconAdmin";
 import { CrownAdmin } from "@/components/admin/CrownAdmin";
 import { AdminStats } from "@/components/admin/AdminStats";
+import PaymentSummary from "@/components/order/PaymentSummary";
+import ReconcilePaymentButton from "@/components/order/ReconcilePaymentButton";
+import { isPaymentConfirmed } from "@/lib/payment-status";
 
 export function AdminDashboard({ data }) {
   const router = useRouter();
@@ -190,8 +193,10 @@ export function AdminDashboard({ data }) {
                       {order.customer_name}
                     </p>
                   </div>
-                  <div className="flex items-center gap-[var(--s2)]">
+                  <div className="flex flex-wrap items-center gap-[var(--s2)]">
                     <StatusBadge label={status.label} color={status.color} />
+                    <PaymentSummary order={order} />
+                    {order.payment_provider === "stripe" ? <ReconcilePaymentButton orderId={order.id} /> : null}
                     <select
                       className="field h-[var(--cible-min)] w-auto text-[0.875rem]"
                       value={order.status}
@@ -208,7 +213,7 @@ export function AdminDashboard({ data }) {
                       }
                     >
                       {Object.entries(ORDER_STATUS).map(([value, item]) => (
-                        <option key={value} value={value}>
+                        <option key={value} value={value} disabled={value !== order.status && (["en_attente", "en_attente_paiement", "paiement_en_cours", "payee", "remboursee"].includes(value) || (!isPaymentConfirmed(order) && value !== "annulee"))}>
                           {item.label}
                         </option>
                       ))}

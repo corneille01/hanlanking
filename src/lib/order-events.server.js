@@ -192,6 +192,12 @@ async function revokeCrowns(service, order) {
 export async function afterOrderStatusChange(service, order, status) {
   const link = orderLink(order);
 
+  if (status === "en_preparation" && order.mode === "livraison" && !order.courier_search_at) {
+    const vendor = await service.entities.Vendor.get(order.vendor_id);
+    const searchAt = courierSearchMoment(new Date().toISOString(), vendor.prep_minutes);
+    if (searchAt) await service.entities.Order.update(order.id, { courier_search_at: searchAt });
+  }
+
   if (status === "prete") {
     await notify(service, {
       user_id: order.customer_user_id,
@@ -238,24 +244,30 @@ export async function afterOrderStatusChange(service, order, status) {
 
 /** Paiement confirmé : notification et programmation de la recherche du livreur. */
 export async function afterPaymentConfirmed(service, order) {
+  const vendor = await service.entities.Vendor.get(order.vendor_id);
+  const professionalNotice = !vendor.is_demo && vendor.owner_email ? await notify(service, {
+    user_email: vendor.owner_email, kind: "commande", title: "Nouvelle commande payée",
+    body: `Commande ${order.reference} : paiement confirmé. Acceptez la commande avant de la préparer.`,
+    action_url: "/pro", dedupe_key: `paid-pro-${order.id}`,
+  }) : null;
+  if (!professionalNotice) {
+    await service.entities.Order.update(order.id, { payment_issue: "Paiement confirmé, mais aucun compte professionnel ne peut recevoir cette commande. L'administration doit traiter cet incident." });
+    const admins = await service.entities.User.filter({ role: "admin" });
+    for (const admin of admins.slice(0, 20)) await notify(service, {
+      user_id: admin.id, user_email: admin.email, kind: "incident", title: "Commande payée sans destinataire professionnel",
+      body: `${order.reference} chez ${order.vendor_name} : compte professionnel manquant ou fiche de démonstration.`,
+      action_url: `/commandes/${order.id}`, dedupe_key: `paid-unassigned-${order.id}-${admin.id}`,
+    });
+  }
   await notify(service, {
     user_id: order.customer_user_id,
     user_email: order.customer_email,
     kind: "paiement",
     title: "Paiement confirmé",
-    body: `Commande ${order.reference} réglée. ${order.vendor_name} est prévenu.`,
+    body: `Commande ${order.reference} réglée. En attente de l'acceptation par ${order.vendor_name}.`,
     action_url: orderLink(order),
     dedupe_key: `paid-${order.id}`,
   });
 
-  if (order.mode !== "livraison" || order.courier_search_at) return order;
-
-  const vendor = await service.entities.Vendor.get(order.vendor_id).catch(() => null);
-  const searchAt = courierSearchMoment(
-    order.paid_at || new Date().toISOString(),
-    vendor?.prep_minutes,
-  );
-  if (!searchAt) return order;
-
-  return service.entities.Order.update(order.id, { courier_search_at: searchAt });
-}
+  return order;
+  }

@@ -3,6 +3,7 @@ import { Link, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { setOrderStatus, setVendorOpen } from "@/lib/server-fns";
+import { base44 } from "@/api/base44Client";
 import { ORDER_STATUS, VENDOR_STATUS, nextStatus } from "@/lib/order-status";
 import { formatXof } from "@/lib/format";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -27,15 +28,16 @@ export function ProDashboard({ data }) {
   useEffect(() => {
     setOrdersView(orders);
   }, [orders]);
+  useEffect(() => base44.entities.Notification.subscribe((event) => {
+    if (event.type === "create" && event.data?.user_email === vendor.owner_email && event.data?.action_url === "/pro") router.invalidate();
+  }), [vendor.owner_email, router]);
 
   useEffect(() => {
     setIsOpen(Boolean(vendor.is_open));
   }, [vendor]);
 
   const status = VENDOR_STATUS[vendor.status] || VENDOR_STATUS.en_attente;
-  const pendingOrders = ordersView.filter((order) =>
-    ["en_attente", "acceptee", "en_preparation", "prete"].includes(order.status),
-  );
+  const pendingCount = Number(data.stats?.toPrepare || 0) + Number(data.stats?.ready || 0);
 
   const run = async (key, action, message, rollback) => {
     setBusy(key);
@@ -74,8 +76,8 @@ export function ProDashboard({ data }) {
           </div>
           <p className="justifie mt-[var(--s2)] break-words text-[0.95rem] text-[var(--gris)]">
             {vendor.commune}
-            {vendor.quartier ? ` · ${vendor.quartier}` : ""} · {pendingOrders.length} commande
-            {pendingOrders.length > 1 ? "s" : ""} à traiter
+            {vendor.quartier ? ` - ${vendor.quartier}` : ""} - {pendingCount} commande
+            {pendingCount > 1 ? "s" : ""} à traiter
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-[var(--s2)]">
@@ -263,7 +265,7 @@ export function ProDashboard({ data }) {
                             );
                           }}
                         >
-                          Marquer « {ORDER_STATUS[following].label} »
+                          {following === "acceptee" ? "Accepter la commande" : `Marquer « ${ORDER_STATUS[following].label} »`}
                         </button>
                       ) : null}
                       {order.status !== "annulee" && order.status !== "remise" ? (

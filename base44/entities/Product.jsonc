@@ -8,7 +8,6 @@
     },
     "menu_part": {
       "type": "string",
-      "title": "Partie de la carte",
       "enum": [
         "hanlan",
         "kpete",
@@ -25,7 +24,8 @@
         "yellow",
         "blue"
       ],
-      "default": "boisson"
+      "default": "boisson",
+      "title": "Partie de la carte"
     },
     "name": {
       "type": "string",
@@ -37,37 +37,31 @@
     },
     "price_xof": {
       "type": "number",
-      "title": "Prix unitaire ou prix du palier (FCFA)",
-      "default": 0
+      "default": 0,
+      "title": "Prix unitaire ou prix du palier (FCFA)"
     },
     "min_amount_xof": {
       "type": "number",
-      "title": "Montant minimum \u00e0 saisir (FCFA)",
       "default": 0
     },
     "amount_step_xof": {
       "type": "number",
-      "title": "Palier de saisie du montant (FCFA)",
       "default": 100
     },
     "max_amount_xof": {
       "type": "number",
-      "title": "Montant maximum accept\u00e9 (FCFA)",
       "default": 50000
     },
     "included_grams": {
       "type": "number",
-      "title": "Grammes inclus dans la commande",
       "default": 0
     },
     "supplement_step_grams": {
       "type": "number",
-      "title": "Palier de suppl\u00e9ment (g)",
       "default": 5
     },
     "drink_family": {
       "type": "string",
-      "title": "Famille de boisson",
       "enum": [
         "local",
         "gazeuse",
@@ -86,30 +80,32 @@
     },
     "stock_qty": {
       "type": "number",
-      "title": "Stock disponible (-1 : illimit\u00e9)",
-      "default": -1
+      "default": -1,
+      "title": "Stock disponible (-1 : illimit\u00e9)"
     },
     "reserved_qty": {
       "type": "number",
-      "title": "Quantit\u00e9 r\u00e9serv\u00e9e en cours de paiement",
       "default": 0
     },
+    "applied_payment_orders": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "title": "Paiements d\u00e9j\u00e0 d\u00e9duits du stock"
+    },
     "image_url": {
-      "type": "string",
-      "title": "Photo"
+      "type": "string"
     },
     "image_alt": {
-      "type": "string",
-      "title": "Description de la photo"
+      "type": "string"
     },
     "is_available": {
       "type": "boolean",
-      "title": "Disponible",
       "default": true
     },
     "position": {
       "type": "number",
-      "title": "Ordre d'affichage",
       "default": 0
     }
   },

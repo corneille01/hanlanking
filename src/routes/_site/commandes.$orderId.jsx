@@ -1,5 +1,4 @@
-import { useEffect } from "react";
-import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { getOrder } from "@/lib/server-fns";
 import { formatXof } from "@/lib/format";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -7,10 +6,12 @@ import { ORDER_STATUS } from "@/lib/order-status";
 import { StatusBadge } from "@/components/StatusBadge";
 import { OrderThread } from "@/components/order/OrderThread";
 import { OrderTimeline } from "@/components/order/OrderTimeline";
-import { PayOnlineButton } from "@/components/order/PayOnlineButton";
+import OrderPaymentSection from "@/components/order/OrderPaymentSection";
+import { PAYMENT_STATUS } from "@/lib/payment-status";
 import { DeliveryPanel } from "@/components/order/DeliveryPanel";
 
 export const Route = createFileRoute("/_site/commandes/$orderId")({
+  ssr: false,
   validateSearch: (search) => ({
     code: typeof search.code === "string" && search.code ? search.code : undefined,
   }),
@@ -27,17 +28,7 @@ export const Route = createFileRoute("/_site/commandes/$orderId")({
 function OrderPage() {
   const order = Route.useLoaderData();
   const { code } = Route.useSearch();
-  const router = useRouter();
   const status = ORDER_STATUS[order.status] || ORDER_STATUS.en_attente_paiement;
-  const awaitingPayment = order.payment_status === "en_cours";
-
-  // La confirmation vient du prestataire : la page se rafraîchit jusqu'à
-  // recevoir l'information, sans jamais décider elle-même du paiement.
-  useEffect(() => {
-    if (!awaitingPayment) return undefined;
-    const timer = setInterval(() => router.invalidate(), 15000);
-    return () => clearInterval(timer);
-  }, [awaitingPayment]);
 
   return (
     <div className="u-container py-[var(--s6)]">
@@ -112,25 +103,7 @@ function OrderPage() {
 
           <DeliveryPanel order={order} code={code} role={order.viewer_role} />
 
-          {order.payment_status !== "regle" &&
-          order.status !== "annulee" &&
-          order.status !== "remboursee" ? (
-            <section className="card p-[var(--s4)]">
-              <h2 className="font-titre text-[1.15rem]">Paiement</h2>
-              <p className="mt-[var(--s2)] text-[0.95rem]">
-                {awaitingPayment
-                  ? "Paiement en cours de vérification par le prestataire. Cette page se met à jour automatiquement. Vous pouvez relancer le paiement si le formulaire ne s'est pas ouvert."
-                  : "Vous pouvez régler cette commande par carte bancaire, en toute sécurité."}
-              </p>
-              <div className="mt-[var(--s3)]">
-                <PayOnlineButton orderId={order.id} code={code} />
-              </div>
-              <p className="aide mt-[var(--s2)]">
-                Le paiement n'est confirmé que par le prestataire, jamais par le navigateur. Le
-                professionnel est prévenu dès réception.
-              </p>
-            </section>
-          ) : null}
+          <OrderPaymentSection order={order} code={code} />
 
           <section className="card p-[var(--s4)]">
             <h2 className="font-titre text-[1.15rem]">Détail</h2>
@@ -183,14 +156,8 @@ function OrderPage() {
                   : order.payment_method === "au_retrait"
                     ? "au retrait"
                     : "à la livraison"}
-                {" · "}
-                {order.payment_status === "regle"
-                  ? "réglé"
-                  : order.payment_status === "rembourse"
-                    ? "remboursé"
-                    : order.payment_status === "en_cours"
-                      ? "en cours de vérification"
-                      : "à régler"}
+                {" - "}
+                {PAYMENT_STATUS[order.payment_status]?.label || "Paiement en attente"}
                 .
                 {order.payment_method === "en_ligne"
                   ? ""

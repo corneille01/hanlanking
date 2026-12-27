@@ -28,7 +28,6 @@
     },
     "mode": {
       "type": "string",
-      "title": "Mode de r\u00e9ception",
       "enum": [
         "retrait",
         "livraison"
@@ -36,11 +35,12 @@
       "enumColors": [
         "blue",
         "purple"
-      ]
+      ],
+      "title": "Mode de r\u00e9ception"
     },
     "status": {
       "type": "string",
-      "title": "Statut",
+      "title": "Statut de commande",
       "enum": [
         "en_attente_paiement",
         "paiement_en_cours",
@@ -75,7 +75,7 @@
         "blue",
         "green"
       ],
-      "default": "en_attente"
+      "default": "en_attente_paiement"
     },
     "payment_method": {
       "type": "string",
@@ -99,12 +99,20 @@
         "a_regler",
         "en_cours",
         "regle",
-        "rembourse"
+        "echoue",
+        "annule",
+        "rembourse",
+        "partiellement_rembourse",
+        "conteste"
       ],
       "enumColors": [
         "yellow",
         "yellow",
         "green",
+        "red",
+        "gray",
+        "gray",
+        "yellow",
         "red"
       ],
       "default": "a_regler"
@@ -116,6 +124,51 @@
     "payment_reference": {
       "type": "string",
       "title": "R\u00e9f\u00e9rence de transaction"
+    },
+    "payment_attempt_id": {
+      "type": "string",
+      "title": "Tentative active"
+    },
+    "stripe_session_id": {
+      "type": "string",
+      "title": "Session Stripe"
+    },
+    "stripe_payment_intent_id": {
+      "type": "string",
+      "title": "PaymentIntent Stripe"
+    },
+    "payment_expected_amount": {
+      "type": "integer",
+      "title": "Montant attendu"
+    },
+    "payment_currency": {
+      "type": "string",
+      "title": "Devise attendue"
+    },
+    "payment_environment": {
+      "type": "string",
+      "title": "Environnement"
+    },
+    "payment_lock_token": {
+      "type": "string"
+    },
+    "payment_lock_until": {
+      "type": "string"
+    },
+    "payment_effects_done": {
+      "type": "boolean",
+      "default": false
+    },
+    "payment_verified_at": {
+      "type": "string"
+    },
+    "payment_refunded_amount": {
+      "type": "integer",
+      "default": 0
+    },
+    "payment_issue": {
+      "type": "string",
+      "maxLength": 500
     },
     "paid_at": {
       "type": "string",
@@ -131,7 +184,6 @@
     },
     "stock_holds": {
       "type": "array",
-      "title": "R\u00e9servations de stock",
       "items": {
         "type": "object",
         "properties": {
@@ -165,16 +217,13 @@
       "title": "Pr\u00e9cision du client"
     },
     "terms_version": {
-      "type": "string",
-      "title": "Version des conditions accept\u00e9e"
+      "type": "string"
     },
     "terms_accepted_at": {
-      "type": "string",
-      "title": "Conditions accept\u00e9es le"
+      "type": "string"
     },
     "marketing_consent": {
       "type": "boolean",
-      "title": "Consentement aux offres commerciales",
       "default": false
     },
     "pickup_contact": {
@@ -182,56 +231,43 @@
       "title": "Personne qui retire"
     },
     "courier_name": {
-      "type": "string",
-      "title": "Livreur du client (nom)"
+      "type": "string"
     },
     "courier_phone": {
-      "type": "string",
-      "title": "Livreur du client (t\u00e9l\u00e9phone)"
+      "type": "string"
     },
     "delivery_quartier": {
-      "type": "string",
-      "title": "Quartier de livraison"
+      "type": "string"
     },
     "delivery_landmark": {
-      "type": "string",
-      "title": "Rep\u00e8re de livraison"
+      "type": "string"
     },
     "scheduled_for": {
-      "type": "string",
-      "title": "Cr\u00e9neau souhait\u00e9"
+      "type": "string"
     },
     "delivery_partner": {
-      "type": "string",
-      "title": "Partenaire de livraison"
+      "type": "string"
     },
     "delivery_partner_name": {
-      "type": "string",
-      "title": "Nom du partenaire"
+      "type": "string"
     },
     "delivery_partner_fee_xof": {
-      "type": "number",
-      "title": "Tarif partenaire (FCFA)"
+      "type": "number"
     },
     "delivery_client_fee_xof": {
-      "type": "number",
-      "title": "Prix client de la livraison (FCFA)"
+      "type": "number"
     },
     "delivery_commission_xof": {
-      "type": "number",
-      "title": "Commission HANLAN (FCFA)"
+      "type": "number"
     },
     "delivery_partner_due_xof": {
-      "type": "number",
-      "title": "Montant d\u00fb au partenaire (FCFA)"
+      "type": "number"
     },
     "delivery_refund_xof": {
-      "type": "number",
-      "title": "Livraison \u00e0 rembourser (FCFA)"
+      "type": "number"
     },
     "delivery_status": {
       "type": "string",
-      "title": "Statut de livraison",
       "enum": [
         "non_demande",
         "a_rechercher",
@@ -257,24 +293,19 @@
       "default": "non_demande"
     },
     "courier_search_at": {
-      "type": "string",
-      "title": "Recherche du livreur pr\u00e9vue \u00e0"
+      "type": "string"
     },
     "courier_requested_at": {
-      "type": "string",
-      "title": "Livreur demand\u00e9 le"
+      "type": "string"
     },
     "courier_assigned_at": {
-      "type": "string",
-      "title": "Livreur attribu\u00e9 le"
+      "type": "string"
     },
     "delivery_cancelled_at": {
-      "type": "string",
-      "title": "Livraison annul\u00e9e le"
+      "type": "string"
     },
     "crowns_earned": {
-      "type": "number",
-      "title": "Couronnes gagn\u00e9es"
+      "type": "number"
     },
     "menu": {
       "type": "object",
@@ -369,42 +400,33 @@
       }
     },
     "subtotal_xof": {
-      "type": "number",
-      "title": "Sous-total (FCFA)"
+      "type": "number"
     },
     "delivery_fee_xof": {
-      "type": "number",
-      "title": "Frais de livraison (FCFA)"
+      "type": "number"
     },
     "total_xof": {
-      "type": "number",
-      "title": "Total (FCFA)"
+      "type": "number"
     },
     "pickup_code": {
-      "type": "string",
-      "title": "Code de retrait"
+      "type": "string"
     },
     "is_gift": {
       "type": "boolean",
-      "title": "Commande cadeau",
       "default": false
     },
     "recipient_name": {
-      "type": "string",
-      "title": "Nom du b\u00e9n\u00e9ficiaire"
+      "type": "string"
     },
     "recipient_phone": {
-      "type": "string",
-      "title": "T\u00e9l\u00e9phone du b\u00e9n\u00e9ficiaire"
+      "type": "string"
     },
     "gift_message": {
       "type": "string",
-      "title": "Message du cadeau",
       "maxLength": 300
     },
     "description": {
       "type": "string",
-      "title": "Description (facultatif)",
       "maxLength": 1000
     }
   },

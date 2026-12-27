@@ -2,7 +2,7 @@
 
 export const ORDER_STATUS = {
   en_attente_paiement: { label: "En attente de paiement", color: "var(--gari)" },
-  paiement_en_cours: { label: "Paiement en cours", color: "var(--gari)" },
+  paiement_en_cours: { label: "En attente de paiement", color: "var(--gari)" },
   payee: { label: "Payée", color: "var(--piment)" },
   en_preparation: { label: "En préparation", color: "var(--lagune)" },
   prete: { label: "Prête", color: "var(--piment)" },
@@ -22,8 +22,8 @@ export const ORDER_STATUS = {
 /** Chronologie affichée au client, du paiement à la livraison. */
 export const ORDER_TIMELINE = [
   "en_attente_paiement",
-  "paiement_en_cours",
   "payee",
+  "acceptee",
   "en_preparation",
   "prete",
   "livreur_recherche",
@@ -35,7 +35,7 @@ export const ORDER_TIMELINE = [
 
 const LEGACY = {
   en_attente: "en_attente_paiement",
-  acceptee: "en_preparation",
+  paiement_en_cours: "en_attente_paiement",
   remise: "livree",
 };
 
@@ -48,7 +48,7 @@ export const timelineIndex = (status) => {
 export const isClosedStatus = (status) => status === "annulee" || status === "remboursee";
 
 /** Enchaînement opérationnel piloté par le professionnel. */
-export const ORDER_FLOW = ["en_attente", "acceptee", "en_preparation", "prete", "remise"];
+export const ORDER_FLOW = ["payee", "acceptee", "en_preparation", "prete", "remise"];
 
 export const REPORT_STATUS = {
   nouveau: { label: "Nouveau", color: "var(--gari)" },
@@ -72,7 +72,7 @@ export const VENDOR_STATUS = {
 };
 
 export function nextStatus(status) {
-  const index = ORDER_FLOW.indexOf(status);
+  const index = ORDER_FLOW.indexOf(status === "en_attente" ? "payee" : status);
   if (index === -1 || index === ORDER_FLOW.length - 1) return null;
   return ORDER_FLOW[index + 1];
 }

@@ -12,7 +12,7 @@ export async function recordVendorPayout(service, order) {
   const existing = await service.entities.Payout.filter(
     { order_id: order.id },
     { limit: 1 },
-  ).catch(() => []);
+  );
   const already = listOf(existing)[0];
   if (already) return already;
 
@@ -33,7 +33,7 @@ export async function recordVendorPayout(service, order) {
     amount_xof: Math.max(0, total - commission),
     provider: order.payment_provider || "kkiapay",
     reference: order.payment_reference || "",
-    status: phone ? "a_reverser" : "telephone_manquant",
-    note: phone ? "" : "Numéro de reversement à renseigner par le professionnel.",
+    status: vendor?.is_demo || !vendor?.owner_email ? "echoue" : phone ? "a_reverser" : "telephone_manquant",
+    note: vendor?.is_demo || !vendor?.owner_email ? "Reversement suspendu : aucun compte professionnel réel rattaché." : phone ? "" : "Numéro de reversement à renseigner par le professionnel.",
   });
 }

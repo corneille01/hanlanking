@@ -1,0 +1,88 @@
+{
+  "name": "PaymentEvent",
+  "type": "object",
+  "properties": {
+    "provider": {
+      "type": "string",
+      "enum": [
+        "stripe",
+        "kkiapay"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ]
+    },
+    "event_id": {
+      "type": "string"
+    },
+    "event_type": {
+      "type": "string"
+    },
+    "order_id": {
+      "type": "string"
+    },
+    "object_id": {
+      "type": "string"
+    },
+    "environment": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "received",
+        "processed",
+        "rejected",
+        "error"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red",
+        "red"
+      ]
+    },
+    "message": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "provider_created_at": {
+      "type": "string"
+    },
+    "processed_at": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "provider",
+    "event_id",
+    "event_type",
+    "state"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

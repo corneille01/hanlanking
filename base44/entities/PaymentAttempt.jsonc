@@ -1,0 +1,110 @@
+{
+  "name": "PaymentAttempt",
+  "type": "object",
+  "properties": {
+    "order_id": {
+      "type": "string"
+    },
+    "provider": {
+      "type": "string",
+      "enum": [
+        "stripe",
+        "kkiapay"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ]
+    },
+    "provider_reference": {
+      "type": "string"
+    },
+    "payment_intent_id": {
+      "type": "string"
+    },
+    "correlation_token": {
+      "type": "string"
+    },
+    "expected_amount": {
+      "type": "integer"
+    },
+    "currency": {
+      "type": "string",
+      "default": "xof"
+    },
+    "environment": {
+      "type": "string",
+      "enum": [
+        "live",
+        "test"
+      ],
+      "enumColors": [
+        "green",
+        "yellow"
+      ]
+    },
+    "merchant_account_id": {
+      "type": "string"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "processing",
+        "succeeded",
+        "failed",
+        "canceled",
+        "refunded",
+        "partially_refunded",
+        "disputed"
+      ],
+      "enumColors": [
+        "yellow",
+        "yellow",
+        "green",
+        "red",
+        "gray",
+        "gray",
+        "yellow",
+        "red"
+      ]
+    },
+    "refunded_amount": {
+      "type": "integer",
+      "default": 0
+    },
+    "verified_at": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "order_id",
+    "provider",
+    "expected_amount",
+    "currency",
+    "environment",
+    "state"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
