@@ -70,9 +70,11 @@ export const eligibleAmountXof = (order) => {
   return Math.max(0, total - delivery);
 };
 
-export const crownsForOrder = (eligibleXof) =>
-  Math.floor(Math.max(0, Number(eligibleXof) || 0) / CROWNS_PER_XOF);
-
+export const crownsForOrder = (eligibleXof, perXof = CROWNS_PER_XOF) =>
+  Math.floor(
+    Math.max(0, Number(eligibleXof) || 0) / (Number(perXof) > 0 ? Number(perXof) : CROWNS_PER_XOF),
+  );
+  
 /** Affichage français, toujours entier : 0 · 3 · 12. */
 export const formatCochons = (value) =>
   Math.round(Number(value) || 0).toLocaleString("fr-FR", {
