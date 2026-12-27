@@ -3,6 +3,7 @@ import { getProStats } from "@/lib/server-fns-pro-stats";
 import { periodLabel, readPeriodSearch, resolvePeriod } from "@/lib/period";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PeriodFilter } from "@/components/dashboard/PeriodFilter";
+import { VendorScopePicker } from "@/components/pro/VendorScopePicker";
 import { ProStatsPanel } from "@/components/pro/ProStatsPanel";
 
 export const Route = createFileRoute("/_authed/pro_/statistiques")({
@@ -51,38 +52,18 @@ function ProStatsPage() {
         </p>
       ) : (
         <>
-          <div
-            className="mt-[var(--s4)] flex flex-wrap justify-center gap-[var(--s2)]"
-            aria-label="Point de vente analysé"
-          >
-            <Link
-              to="/pro/statistiques"
-              search={{ ...{ periode, du, au }, pdv: undefined }}
-              className={
-                !pdv ? "btn btn-primary text-[0.85rem]" : "btn btn-outline text-[0.85rem]"
-              }
-            >
-              <i className="fa-solid fa-layer-group" aria-hidden="true" />
-              Tous mes établissements
-            </Link>
-            {data.vendors.map((vendor) => (
-              <Link
-                key={vendor.id}
-                to="/pro/statistiques"
-                search={{ ...{ periode, du, au }, pdv: vendor.id }}
-                className={
-                  pdv === vendor.id
-                    ? "btn btn-primary text-[0.85rem]"
-                    : "btn btn-outline text-[0.85rem]"
-                }
-              >
-                <i className="fa-solid fa-store" aria-hidden="true" />
-                {vendor.name}
-              </Link>
-            ))}
-          </div>
+          <VendorScopePicker vendors={data.vendors} scope={pdv} search={{ periode, du, au }} />
 
-          <PeriodFilter periode={periode} du={du} au={au} path="/pro/statistiques" />
+          <PeriodFilter
+            du={du}
+            au={au}
+            from={period.from}
+            to={period.to}
+            path="/pro/statistiques"
+          />
+          <p className="mt-[var(--s2)] text-center text-[0.85rem] text-[var(--gris)]">
+            {periodLabel(period)} - heures du Bénin (UTC+1)
+          </p>
 
           <div className="mt-[var(--s5)]">
             <ProStatsPanel

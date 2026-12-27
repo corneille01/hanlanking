@@ -2,8 +2,6 @@ import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import {
-  Bar,
-  BarChart,
   CartesianGrid,
   Line,
   LineChart,
@@ -12,6 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { VendorComparison } from "@/components/pro/VendorComparison";
 import { formatXof } from "@/lib/format";
 import { deltaPercent } from "@/lib/period";
 import { downloadCsv } from "@/lib/download";
@@ -155,38 +154,7 @@ export function ProStatsPanel({ data, period }) {
           )}
         </section>
 
-        <section className="card p-[var(--s4)]">
-          <h3 className="font-titre text-[1rem]">Comparaison des établissements</h3>
-          {data.byVendor.length > 1 ? (
-            <div className="mt-[var(--s3)] h-[220px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={data.byVendor}
-                  layout="vertical"
-                  margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
-                >
-                  <CartesianGrid stroke="var(--filet)" strokeDasharray="3 3" />
-                  <XAxis type="number" tick={{ fontSize: 11, fill: "var(--gris)" }} />
-                  <YAxis
-                    type="category"
-                    dataKey="name"
-                    width={96}
-                    tick={{ fontSize: 11, fill: "var(--gris)" }}
-                  />
-                  <Tooltip
-                    formatter={(value) => [formatXof(value), "Chiffre d'affaires"]}
-                    contentStyle={{ borderRadius: "var(--radius)", fontSize: 12 }}
-                  />
-                  <Bar dataKey="revenue_xof" fill="var(--braise)" />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          ) : (
-            <p className="mt-[var(--s2)] text-[0.85rem] text-[var(--gris)]">
-              Enregistrez un second point de vente pour comparer vos établissements.
-            </p>
-          )}
-        </section>
+        <VendorComparison vendors={data.byVendor} />
 
         <List title="Produits les plus vendus" items={data.topProducts} amount />
         <List title="Accompagnements les plus demandés" items={data.topSides} />

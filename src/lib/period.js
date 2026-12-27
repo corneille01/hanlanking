@@ -116,18 +116,21 @@ export function resolvePeriod({ periode = DEFAULT_PERIOD, du, au } = {}, now = n
     case "year":
       return { from: startOfYear(now).toISOString(), to: now.toISOString(), label: "Cette année" };
     case "custom": {
-      if (!du || !au) {
+      const start = du ? startOfDay(new Date(`${du}T00:00:00Z`)) : null;
+      const end = au ? endOfDay(new Date(`${au}T00:00:00Z`)) : null;
+      if (!start && !end) {
         return {
           from: addDays(today, -29).toISOString(),
           to: now.toISOString(),
           label: "30 derniers jours",
         };
       }
-      const start = startOfDay(new Date(`${du}T00:00:00Z`));
-      const end = endOfDay(new Date(`${au}T00:00:00Z`));
+      // Une seule date saisie suffit : l'autre borne est complétée.
+      const from = start || addDays(end, -29);
+      const to = end ? (end > now ? now : end) : now;
       return {
-        from: start.toISOString(),
-        to: (end > now ? now : end).toISOString(),
+        from: from.toISOString(),
+        to: to.toISOString(),
         label: "Période personnalisée",
       };
     }
@@ -166,6 +169,12 @@ const dateLabel = new Intl.DateTimeFormat("fr-FR", {
 export function periodLabel({ from, to }) {
   if (!from || !to) return "Depuis le début";
   return `${dateLabel.format(new Date(from))} → ${dateLabel.format(new Date(to))}`;
+}
+
+/** Date ISO vers la valeur attendue par un champ <input type="date">. */
+export function toDateInput(iso) {
+  if (!iso) return "";
+  return toLocal(new Date(iso)).toISOString().slice(0, 10);
 }
 
 /** Écart relatif en pourcentage, sans division par zéro. */

@@ -23,7 +23,7 @@ export const Route = createFileRoute("/_authed/tableau-de-bord")({
 
 function DashboardPage() {
   const { data, period } = Route.useLoaderData();
-  const { periode, du, au } = Route.useSearch();
+  const { du, au } = Route.useSearch();
 
   return (
     <div className="mx-auto w-full max-w-[1000px] px-[var(--s4)] py-[var(--s6)]">
@@ -35,7 +35,13 @@ function DashboardPage() {
         Vos commandes, vos dépenses et vos cochons, calculés à partir des données enregistrées sur
         votre compte.
       </p>
-      <PeriodFilter periode={periode} du={du} au={au} path="/tableau-de-bord" />
+      <PeriodFilter
+        du={du}
+        au={au}
+        from={period.from}
+        to={period.to}
+        path="/tableau-de-bord"
+      />
       <p className="mt-[var(--s2)] text-[0.85rem] text-[var(--gris)]">
         {periodLabel(period)} - heures du Bénin (UTC+1)
       </p>
