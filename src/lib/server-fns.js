@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
 import { normalize } from "@/lib/format";
+import { isInBenin } from "@/lib/geo-bounds";
 import { buildMenu, emptyDraft, PART, PART_LABELS } from "@/lib/menu";
 import { clientFeeFor, courierSearchMoment, splitDelivery } from "@/lib/delivery";
 import { LEGAL_VERSION } from "@/lib/legal";
@@ -669,6 +670,15 @@ export const applyAsVendor = createServerFn({ method: "POST" })
     const service = context.getBase44().asServiceRole;
     const existing = await vendorForUser(context);
     if (existing) throw refuse("Un profil est déjà associé à votre compte.", 409);
+
+    // La position doit être réellement au Bénin : une coordonnée d'un autre pays
+    // rendait la carte inutilisable (elle s'ouvrait hors du territoire).
+    if (data.latitude !== undefined && !isInBenin(data.latitude, data.longitude)) {
+      throw refuse(
+        "La position enregistrée n'est pas au Bénin. Reprenez-la depuis le point de vente.",
+        409,
+      );
+    }
 
     // Un même établissement ne doit pas être enregistré deux fois : nom
     // normalisé identique dans la même commune = doublon refusé.

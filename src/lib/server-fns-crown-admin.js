@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
-import { addMonths, availablePoints, buildLots } from "@/lib/crown-lots";
+import { addDays, availablePoints, buildLots } from "@/lib/crown-lots";
 import { costsOf, listOf, loadSettings, refuse, writeAudit } from "@/lib/crowns.server";
 import { roundPoints } from "@/lib/crowns";
 
@@ -257,7 +257,7 @@ export const adjustClientBalance = createServerFn({ method: "POST" })
       points,
       kind: "correction",
       reason: `Correction de l'administration · ${data.reason}`,
-      expires_at: points > 0 ? addMonths(new Date(), settings.validity_months) : "",
+      expires_at: points > 0 ? addDays(new Date(), Number(settings.validity_days || 45)) : "",
       idempotency_key: `admin-${data.user_id}-${Date.now()}`,
     });
 

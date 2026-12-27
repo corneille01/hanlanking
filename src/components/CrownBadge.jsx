@@ -17,7 +17,7 @@ export function CrownBadge({ rewards = false, compact = false }) {
             fittingType="fit"
             className="h-[16px] w-[16px] object-contain"
           />
-          Cochons couronnés
+          Roi cochon
         </span>
         {rewards ? (
           <span className="inline-flex items-center gap-[4px] border border-[var(--piment)] px-[6px] py-[2px] text-[0.72rem] font-bold text-[var(--piment)]">
@@ -39,7 +39,7 @@ export function CrownBadge({ rewards = false, compact = false }) {
         />
         <div className="min-w-0">
           <p className="font-titre text-[0.95rem] font-bold uppercase tracking-[0.04em]">
-            Partenaire Cochons Couronnés
+            Partenaire Roi cochon
           </p>
           <p className="justifie mt-[var(--s1)] text-[0.85rem] text-[var(--gris)]">
             Vos achats éligibles chez ce professionnel vous permettent de gagner des Cochons

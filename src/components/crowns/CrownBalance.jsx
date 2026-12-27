@@ -1,6 +1,6 @@
 import { Image } from "@/components/ui/image";
 import { CROWN_ART } from "@/lib/crown-assets";
-import { CROWN_CAP, CROWN_VALIDITY_MONTHS, formatCochons } from "@/lib/crowns";
+import { CROWN_CAP, CROWN_VALIDITY_DAYS, formatCochons } from "@/lib/crowns";
 
 /** Solde de cochons, progression vers le plafond et échéance du portefeuille. */
 export function CrownBalance({ balance, cap = CROWN_CAP, expiresAt, expired }) {
@@ -20,7 +20,7 @@ export function CrownBalance({ balance, cap = CROWN_CAP, expiresAt, expired }) {
       <div className="flex items-center justify-center gap-[var(--s3)]">
         <Image
           src={CROWN_ART.wallet}
-          alt="Le Cochon Couronné, mascotte du programme"
+          alt="Roi cochon, mascotte du programme de fidélité"
           fittingType="fit"
           className="h-[64px] w-[64px] object-contain"
         />
@@ -29,7 +29,7 @@ export function CrownBalance({ balance, cap = CROWN_CAP, expiresAt, expired }) {
           <p className="font-titre text-[2.4rem] font-extrabold leading-none">
             {formatCochons(value)}
           </p>
-          <p className="text-[0.9rem] font-bold">cochon{value > 1 ? "s" : ""} couronné{value > 1 ? "s" : ""}</p>
+          <p className="text-[0.9rem] font-bold">cochon{value > 1 ? "s" : ""} Roi cochon</p>
         </div>
       </div>
 
@@ -44,15 +44,15 @@ export function CrownBalance({ balance, cap = CROWN_CAP, expiresAt, expired }) {
         <div className="h-full bg-[var(--gari)]" style={{ width: `${percent}%` }} />
       </div>
       <p className="aide mt-[var(--s2)]">
-        {formatCochons(value)} / {formatCochons(cap)} cochons. Un cochon par 1 000 FCFA de produits
-        payés, sans minimum d'achat, fractions conservées.
+        {formatCochons(value)} / {formatCochons(cap)} cochons. Un cochon par tranche complète de
+        1 000 FCFA de produits payés : les cochons sont toujours des unités entières.
       </p>
       <p className="aide mt-[var(--s1)]">
         {expired
           ? "Vos cochons ont expiré : une nouvelle commande relance le programme."
           : date
             ? `Valables jusqu'au ${date}.`
-            : `Validité de ${CROWN_VALIDITY_MONTHS} mois à partir de votre première commande.`}
+            : `Chaque cochon gagné est valable ${CROWN_VALIDITY_DAYS} jours à compter de son attribution.`}
       </p>
     </div>
   );

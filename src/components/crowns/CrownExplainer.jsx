@@ -11,7 +11,7 @@ const STEPS = [
   {
     icon: "fa-user-plus",
     title: "Créez votre compte",
-    text: "Gratuit. Il garde vos couronnes d'un professionnel à l'autre.",
+    text: "Gratuit. Il garde vos cochons d'un professionnel à l'autre.",
   },
   {
     icon: "fa-utensils",
@@ -84,23 +84,23 @@ export function CrownExplainer() {
       <div className="grid gap-[var(--s4)] text-start md:grid-cols-2">
         <div className="card p-[var(--s4)]">
           <h3 className="flex items-center justify-center gap-[var(--s2)] font-titre text-[1rem]">
-            Gagner des couronnes
-            <InfoHint label="Comment les couronnes sont calculées">
+            Gagner des cochons
+            <InfoHint label="Comment les cochons sont calculés">
               Le calcul porte sur les produits payés, hors livraison et hors récompenses offertes.
             </InfoHint>
           </h3>
           <p className="justifie mt-[var(--s2)] text-[0.9rem] text-[var(--gris)]">
-            <strong className="text-[var(--charbon)]">{formatXof(rules.perXof)} d'achats = 1 couronne</strong>{" "}
+            <strong className="text-[var(--charbon)]">{formatXof(rules.perXof)} d'achats = 1 cochon</strong>{" "}
             chez n'importe quel partenaire.
           </p>
           <ul className="mt-[var(--s2)] space-y-[var(--s1)] text-[0.88rem] text-[var(--gris)]">
             <li className="flex justify-between border-b border-[var(--filet)] pb-[var(--s1)]">
               <span>{formatXof(rules.perXof * 5)}</span>
-              <strong className="text-[var(--charbon)]">5 couronnes</strong>
+              <strong className="text-[var(--charbon)]">5 cochons</strong>
             </li>
             <li className="flex justify-between">
               <span>{formatXof(rules.perXof * 10)}</span>
-              <strong className="text-[var(--charbon)]">10 couronnes</strong>
+              <strong className="text-[var(--charbon)]">10 cochons</strong>
             </li>
           </ul>
         </div>
@@ -120,7 +120,7 @@ export function CrownExplainer() {
                   <i className={`fa-solid ${reward.icon} text-[var(--kpete)]`} aria-hidden="true" />
                   {reward.label}
                 </span>
-                <strong className="whitespace-nowrap">{rules.costs[reward.key]} couronnes</strong>
+                <strong className="whitespace-nowrap">{rules.costs[reward.key]} cochons</strong>
               </li>
             ))}
           </ul>
@@ -134,13 +134,13 @@ export function CrownExplainer() {
         </li>
         <li>
           <i className="fa-solid fa-check mr-[var(--s2)] text-[var(--piment)]" aria-hidden="true" />
-          Valables <strong className="text-[var(--charbon)]">{rules.validityMonths} mois</strong> ; les
-          plus anciennes sont utilisées en premier.
+          Valables <strong className="text-[var(--charbon)]">{rules.validityDays} jours</strong> à
+          compter de leur attribution ; ceux qui expirent le plus tôt sont utilisés en premier.
         </li>
         <li>
           <i className="fa-solid fa-check mr-[var(--s2)] text-[var(--piment)]" aria-hidden="true" />
-          Portefeuille plafonné à <strong className="text-[var(--charbon)]">{rules.cap} couronnes</strong>{" "}
-          et sans valeur monétaire : jamais converties en francs CFA.
+          Portefeuille plafonné à <strong className="text-[var(--charbon)]">{rules.cap} cochons</strong>{" "}
+          et sans valeur monétaire : jamais convertis en francs CFA.
         </li>
       </ul>
 

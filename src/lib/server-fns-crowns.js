@@ -2,6 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
 import {
+  CROWN_VALIDITY_DAYS,
+  CROWNS_PER_XOF,
   claimExpiry,
   claimIsExpired,
   newClaimCode,
@@ -9,7 +11,7 @@ import {
   roundPoints,
 } from "@/lib/crowns";
 import {
-  addMonths,
+  addDays,
   allocateLots,
   availablePoints,
   buildLots,
@@ -46,6 +48,7 @@ export const getCrownProgram = createServerFn({ method: "GET" })
     ]);
 
     const lots = buildLots(entries, {
+      validityDays: Number(settings.validity_days || CROWN_VALIDITY_DAYS),
       validityMonths: settings.validity_months,
       expiryEnabled: settings.expiry_enabled,
     });
@@ -53,20 +56,31 @@ export const getCrownProgram = createServerFn({ method: "GET" })
     const expiring = lotsExpiringWithin(lots, 30);
     const costs = costsOf(settings);
 
-    // Rappels 30 jours et 7 jours avant expiration, dédupliqués par lot.
+    // Rappels progressifs : 30, 15, 7, 3 puis 1 jour avant l'expiration.
+    // Un seul envoi par lot et par palier, dédupliqué côté notification : le
+    // client n'est jamais relancé deux fois pour la même échéance.
     if (expiring.length) {
       const { notify } = await import("@/lib/notify.server");
+      const TIERS = [30, 15, 7, 3, 1];
       for (const lot of expiring) {
-        const tier = lot.days_left <= 7 ? 7 : 30;
+        const tier = TIERS.find((value) => lot.days_left <= value) || 30;
+        const date = new Date(lot.expires_at).toLocaleDateString("fr-FR", DATE_FR);
+        const title =
+          tier === 1
+            ? "Dernier rappel : tes cochons expirent demain"
+            : tier === 3
+              ? "Tes cochons arrivent bientôt à expiration"
+              : `Plus que ${tier} jours pour utiliser tes cochons`;
+        const body =
+          tier === 1
+            ? `${lot.remaining} cochon(s) du programme Roi cochon expirent le ${date}. Ne laisse pas tes récompenses se perdre.`
+            : `${lot.remaining} cochon(s) disponibles dans ton compte Roi cochon, valables jusqu'au ${date}. Profites-en avant leur expiration !`;
         await notify(service, {
           user_id: context.user.id,
           user_email: context.user.email,
           kind: "recompense",
-          title:
-            tier === 7
-              ? "7 jours avant l'expiration de vos cochons"
-              : "30 jours avant l'expiration de vos cochons",
-          body: `${lot.remaining} cochon(s) expireront le ${new Date(lot.expires_at).toLocaleDateString("fr-FR", DATE_FR)}.`,
+          title,
+          body,
           action_url: "/couronnes",
           dedupe_key: `crown-exp-${tier}-${lot.id}`,
         });
@@ -97,9 +111,31 @@ export const getCrownProgram = createServerFn({ method: "GET" })
         : [],
     );
 
+    // Progression vers la prochaine récompense, calculée sur le barème réel :
+    // le coût vient des réglages, le montant manquant du taux configuré.
+    const redeemable = offers
+      .filter((offer) => redeemers.has(offer.vendor_id))
+      .map((offer) => ({ ...offer, cost: Number(offer.cost_points) || 0 }))
+      .sort((a, b) => a.cost - b.cost);
+    const target =
+      redeemable.find((offer) => offer.cost > balance) || redeemable[redeemable.length - 1] || null;
+    const progress = target
+      ? {
+          reward: target.product_name,
+          vendor: target.vendor_name,
+          cost: target.cost,
+          balance,
+          missing: Math.max(0, target.cost - balance),
+          missing_xof:
+            Math.max(0, target.cost - balance) * Number(settings.per_xof || CROWNS_PER_XOF),
+          percent: Math.min(100, Math.round((balance / Math.max(1, target.cost)) * 100)),
+        }
+      : null;
+
     return {
       balance,
       entries,
+      progress,
       claims: listOf(claimsPage),
       offers: offers.filter((offer) => redeemers.has(offer.vendor_id)),
       costs,
@@ -119,7 +155,7 @@ export const getCrownProgram = createServerFn({ method: "GET" })
       rules: {
         per_xof: settings.per_xof,
         cap: settings.cap,
-        validity_months: settings.validity_months,
+        validity_days: Number(settings.validity_days || CROWN_VALIDITY_DAYS),
         expiry_enabled: settings.expiry_enabled,
       },
     };
@@ -472,7 +508,7 @@ export const setVendorCrownParticipation = createServerFn({ method: "POST" })
       user_id: context.user.id,
       user_email: context.user.email,
       kind: "recompense",
-      title: "Participation aux Cochons Couronnés",
+      title: "Participation au programme Roi cochon",
       body:
         data.earn || data.redeem
           ? `Votre participation est enregistrée : cumul ${data.earn ? "activé" : "inactif"}, récompenses ${data.redeem ? "acceptées" : "refusées"}.`
@@ -702,7 +738,7 @@ export const cancelCrownClaim = createServerFn({ method: "POST" })
         kind: "acquisition",
         reason: `Annulation de la récompense ${claim.product_name}`,
         code: claim.code,
-        expires_at: addMonths(new Date(), settings.validity_months),
+        expires_at: addDays(new Date(), Number(settings.validity_days || CROWN_VALIDITY_DAYS)),
         idempotency_key: refundKey,
       });
     }

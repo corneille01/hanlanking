@@ -127,7 +127,7 @@ export function ProCrowns() {
         <h3 className="font-titre text-[1.1rem] text-center">Participer au programme Roi cochon</h3>
         <p className="justifie mt-[var(--s2)] text-[0.9rem] text-[var(--gris)]">
           La participation est volontaire, mais elle est complète : en rejoignant le programme, vous
-          faites gagner des couronnes à vos clients <strong className="text-[var(--charbon)]">et</strong>{" "}
+          faites gagner des cochons à vos clients <strong className="text-[var(--charbon)]">et</strong>{" "}
           vous vous engagez à honorer au moins une récompense de votre carte. Une participation sans
           récompense n'est pas possible.
         </p>
@@ -137,8 +137,8 @@ export function ProCrowns() {
             <dt className="font-bold text-[var(--charbon)]">Ce que gagne le client</dt>
             <dd className="justifie">
               {rules
-                ? `${formatXof(rules.perXof)} d'achats payés = 1 couronne`
-                : "1 couronne par palier d'achats payés"}
+                ? `${formatXof(rules.perXof)} d'achats payés = 1 cochon`
+                : "1 cochon par palier d'achats payés"}
               , chez vous comme chez tous les partenaires : le portefeuille est commun à la
               plateforme.
             </dd>
@@ -163,9 +163,9 @@ export function ProCrowns() {
           <p className="font-bold text-[var(--charbon)]">Exemple chiffré</p>
           {rules ? (
             <p className="justifie mt-[var(--s1)]">
-              Un client dépense {formatXof(rules.perXof * 10)} chez vous : il gagne 10 couronnes. Avec{" "}
+              Un client dépense {formatXof(rules.perXof * 10)} chez vous : il gagne 10 cochons. Avec{" "}
               {formatXof(rules.perXof * costs.akassa)} d'achats cumulés chez les partenaires, il
-              réclame une portion d'akassa ({formatCochons(costs.akassa)} couronnes) : vous lui
+              réclame une portion d'akassa ({formatCochons(costs.akassa)} cochons) : vous lui
               remettez ce produit de votre carte contre son code, et vous le notez comme remis.
             </p>
           ) : (
@@ -184,7 +184,7 @@ export function ProCrowns() {
           <span>
             <strong>Je participe au programme Roi cochon</strong>
             <span className="block text-[0.85rem] text-[var(--gris)]">
-              Je fais gagner des couronnes et j'honore les récompenses actives de ma carte.
+              Je fais gagner des cochons et j'honore les récompenses actives de ma carte.
             </span>
           </span>
         </label>

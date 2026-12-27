@@ -1,13 +1,14 @@
 import { courierSearchMoment } from "@/lib/delivery";
 import {
   CROWN_CAP,
+  CROWN_VALIDITY_DAYS,
   crownsForOrder,
   eligibleAmountXof,
   formatCochons,
   roundPoints,
 } from "@/lib/crowns";
 import { notify } from "@/lib/notify.server";
-import { addMonths } from "@/lib/crown-lots";
+import { addDays } from "@/lib/crown-lots";
 import { costsOf, loadSettings } from "@/lib/crowns.server";
 
 const orderLink = (order) => `/commandes/${order.id}?code=${order.access_code || ""}`;
@@ -50,7 +51,7 @@ async function grantCrowns(service, order) {
     kind: "acquisition",
     reason: `Commande ${order.reference} — ${order.vendor_name} · ${new Intl.NumberFormat("fr-FR").format(eligible)} FCFA`,
     order_id: order.id,
-    expires_at: addMonths(new Date(), settings.validity_months),
+    expires_at: addDays(new Date(), Number(settings.validity_days || CROWN_VALIDITY_DAYS)),
     idempotency_key: key,
   });
 
@@ -62,7 +63,7 @@ async function grantCrowns(service, order) {
         kind: "acquisition",
         expires_at: { $gt: new Date().toISOString() },
       },
-      { $set: { expires_at: addMonths(new Date(), settings.validity_months) } },
+      { $set: { expires_at: addDays(new Date(), Number(settings.validity_days || CROWN_VALIDITY_DAYS)) } },
     );
   }
 
@@ -73,7 +74,7 @@ async function grantCrowns(service, order) {
     user_email: order.customer_email,
     kind: "recompense",
     title: `+${formatCochons(granted)} cochon${granted === 1 ? "" : "s"}`,
-    body: `Merci pour la commande ${order.reference}. Vos cochons couronnés sont crédités.`,
+    body: `Merci pour la commande ${order.reference}. Vos cochons du programme Roi cochon sont crédités et valables 45 jours.`,
     action_url: "/couronnes",
     dedupe_key: `crowns-${order.id}`,
   });

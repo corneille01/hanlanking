@@ -66,7 +66,7 @@ export function SiteHeader() {
             <Link
               to="/pro"
               aria-label="Enregistrer mon point de vente"
-              className="btn btn-outline px-[var(--s2)] text-[0.8rem] lg:hidden"
+              className="btn btn-gari px-[var(--s3)] text-[0.85rem] font-extrabold lg:hidden"
             >
               <i className="fa-solid fa-shop text-[0.9em]" aria-hidden="true" />
               Enregistrer un PDV
@@ -76,10 +76,10 @@ export function SiteHeader() {
                 que la navigation complète n'apparaisse. */}
             <Link
               to="/pro"
-              className="btn btn-primary hidden px-[var(--s3)] text-[0.9rem] lg:inline-flex xl:hidden"
+              className="btn btn-gari hidden px-[var(--s4)] text-[0.95rem] font-extrabold lg:inline-flex xl:hidden"
             >
               <i className="fa-solid fa-shop" aria-hidden="true" />
-              Enregistrer mon point de vente
+              Enregistrer un PDV
             </Link>
 
             <Link to="/vendeurs" className="btn btn-commander hidden text-[0.9rem] md:inline-flex">

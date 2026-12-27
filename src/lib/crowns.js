@@ -1,29 +1,29 @@
-/* Programme « Les Cochons Couronnés » : règles partagées entre l'affichage et le serveur. */
+/* Programme « Roi cochon » : règles partagées entre l'affichage et le serveur. */
 
 /**
- * 1 000 FCFA d'achats éligibles = 1 cochon couronné. Les fractions sont
- * conservées : 250 FCFA donnent 0,25 cochon. Aucun minimum d'achat.
+ * 1 000 FCFA d'achats éligibles = 1 cochon, par tranche complète de 1 000 FCFA.
+ * Les cochons sont des unités entières : aucune fraction n'est jamais créée,
+ * ni en base, ni dans un calcul, ni à l'écran.
  */
 export const CROWNS_PER_XOF = 1000;
 
 /** Plafond du portefeuille : au-delà, les achats ne créditent plus. */
 export const CROWN_CAP = 1000;
 
-/** Validité par défaut, pilotée depuis l'administration. */
-export const CROWN_VALIDITY_MONTHS = 6;
+/** Validité d'un cochon gagné, à compter de son attribution. */
+export const CROWN_VALIDITY_DAYS = 45;
 
-/** Deux décimales, cohérentes entre le calcul, la base et l'affichage. */
-export const CROWN_PRECISION = 2;
+/** Conservé pour l'administration (équivalent arrondi en mois). */
+export const CROWN_VALIDITY_MONTHS = 2;
 
-export const roundPoints = (value) => {
-  const number = Number(value) || 0;
-  return Math.round(number * 100) / 100;
-};
+/** Tout point de fidélité est un entier : la règle est appliquée partout. */
+export const roundPoints = (value) => Math.round(Number(value) || 0);
 
 /** Réglages par défaut du programme, recopiés dans l'entité d'administration. */
 export const DEFAULT_CROWN_SETTINGS = {
   key: "programme",
   is_active: true,
+  validity_days: CROWN_VALIDITY_DAYS,
   validity_months: CROWN_VALIDITY_MONTHS,
   expiry_enabled: true,
   extend_on_order: false,
@@ -48,13 +48,13 @@ export const eligibleAmountXof = (order) => {
 };
 
 export const crownsForOrder = (eligibleXof) =>
-  roundPoints(Math.max(0, Number(eligibleXof) || 0) / CROWNS_PER_XOF);
+  Math.floor(Math.max(0, Number(eligibleXof) || 0) / CROWNS_PER_XOF);
 
-/** Affichage français : 0,25 · 1,5 · 12. */
+/** Affichage français, toujours entier : 0 · 3 · 12. */
 export const formatCochons = (value) =>
-  roundPoints(value).toLocaleString("fr-FR", {
+  Math.round(Number(value) || 0).toLocaleString("fr-FR", {
     minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
+    maximumFractionDigits: 0,
   });
 
 /** Les trois seules catégories de récompenses du programme. */

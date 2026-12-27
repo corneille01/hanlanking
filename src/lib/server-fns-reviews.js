@@ -36,16 +36,22 @@ export const getVendorReviews = createServerFn({ method: "GET" })
         Boolean(owner?.owner_email && owner.owner_email === user.email);
       mine = reviews.find((review) => review.user_id === user.id) || null;
       if (!mine) {
-        // Un avis n'est possible qu'après une commande réglée chez ce professionnel.
+        // Un avis n'est possible qu'après une commande réellement payée chez ce
+        // professionnel. La commande peut avoir été passée sans compte : elle
+        // est alors rattachée au compte par l'adresse électronique.
         const orders = await db.entities.Order.filter(
           {
-            customer_user_id: user.id,
             vendor_id: data.vendor_id,
-            payment_status: "regle",
+            $or: [{ customer_user_id: user.id }, { customer_email: user.email }],
           },
           { sort: "-created_date", limit: 20 },
         );
-        const list = listOf(orders);
+        const list = listOf(orders).filter(
+          (order) =>
+            order.payment_status === "regle" ||
+            order.status === "remise" ||
+            order.status === "livree",
+        );
         const eligible =
           list.find((order) => order.status === "livree" || order.status === "remise") || list[0];
         if (eligible) {
@@ -86,11 +92,20 @@ export const createReview = createServerFn({ method: "POST" })
     if (!order || order.vendor_id !== data.vendor_id) {
       throw refuse("Commande introuvable pour ce professionnel.", 404);
     }
-    if (order.customer_user_id !== context.user.id) {
+    // Auteur de la commande : le titulaire du compte, ou l'adresse utilisée
+    // lors d'une commande passée sans compte.
+    const isOwner =
+      order.customer_user_id === context.user.id ||
+      Boolean(order.customer_email && order.customer_email === context.user.email);
+    if (!isOwner) {
       throw refuse("Seul le client de la commande peut laisser un avis.");
     }
-    if (order.payment_status !== "regle") {
-      throw refuse("Une commande réglée est nécessaire pour laisser un avis.", 409);
+    const settled =
+      order.payment_status === "regle" ||
+      order.status === "remise" ||
+      order.status === "livree";
+    if (!settled) {
+      throw refuse("Une commande payée est nécessaire pour laisser un avis.", 409);
     }
 
     const existing = await service.entities.Review.filter(

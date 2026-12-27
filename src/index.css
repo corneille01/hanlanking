@@ -459,6 +459,13 @@
     background: var(--voile);
   }
 
+  /* Repère de carte : le conteneur du marqueur ne doit rien dessiner, seule la
+     goutte rouge du SVG est visible. */
+  .hanlan-pin {
+    background: transparent;
+    border: 0;
+  }
+
   /* Règle du minimum de commande : l'encadré passe au vert dès que le total
      des articles choisis atteint le minimum du professionnel. */
   .note-minimum {

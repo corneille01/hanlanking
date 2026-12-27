@@ -324,7 +324,7 @@ export function ProDashboard({ data }) {
           </h2>
           <p className="aide justifie mt-[var(--s2)]">
             Vous choisissez les produits de votre carte offerts en récompense et les quantités
-            réservées. La plateforme fixe le coût en couronnes.
+            réservées. La plateforme fixe le coût en cochons.
           </p>
           <div className="mt-[var(--s4)]">
             <ProCrowns />

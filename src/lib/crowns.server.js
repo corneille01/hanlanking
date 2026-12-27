@@ -1,6 +1,6 @@
-/* Aides serveur du programme des Cochons Couronnés (réglages, lots, accès). */
+/* Aides serveur du programme Roi cochon (réglages, lots, accès). */
 
-import { DEFAULT_CROWN_SETTINGS } from "@/lib/crowns";
+import { CROWN_VALIDITY_DAYS, DEFAULT_CROWN_SETTINGS } from "@/lib/crowns";
 import { availablePoints, buildLots } from "@/lib/crown-lots";
 
 export const listOf = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
@@ -33,6 +33,7 @@ export async function entriesOf(service, userId, limit = 300) {
 export async function lotsOf(service, userId, settings) {
   const entries = await entriesOf(service, userId);
   return buildLots(entries, {
+    validityDays: Number(settings.validity_days || CROWN_VALIDITY_DAYS),
     validityMonths: settings.validity_months,
     expiryEnabled: settings.expiry_enabled,
   });

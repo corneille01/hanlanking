@@ -12,10 +12,15 @@
       "title": "Programme actif",
       "default": true
     },
+    "validity_days": {
+      "type": "number",
+      "title": "Dur\u00e9e de validit\u00e9 (jours)",
+      "default": 45
+    },
     "validity_months": {
       "type": "number",
       "title": "Dur\u00e9e de validit\u00e9 (mois)",
-      "default": 6
+      "default": 2
     },
     "expiry_enabled": {
       "type": "boolean",

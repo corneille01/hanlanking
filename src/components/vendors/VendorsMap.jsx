@@ -1,14 +1,24 @@
 import { useEffect, useState } from "react";
-import { CircleMarker, MapContainer, TileLayer, useMap } from "react-leaflet";
+import L from "leaflet";
+import { MapContainer, Marker, TileLayer, useMap } from "react-leaflet";
 import { Link } from "@tanstack/react-router";
 import { formatXof } from "@/lib/format";
+import { PORTO_NOVO, positionOf } from "@/lib/geo-bounds";
 import "leaflet/dist/leaflet.css";
 
-const hasPosition = (vendor) =>
-  Number.isFinite(Number(vendor.latitude)) &&
-  Number.isFinite(Number(vendor.longitude)) &&
-  Math.abs(Number(vendor.latitude)) > 0 &&
-  Math.abs(Number(vendor.longitude)) > 0;
+/**
+ * Marqueur géographique classique : goutte rouge, liseré blanc, point central.
+ * Dessiné en SVG pour ne dépendre d'aucune image externe.
+ */
+const pinIcon = (active) =>
+  L.divIcon({
+    className: "hanlan-pin",
+    html: `<svg xmlns="http://www.w3.org/2000/svg" width="${active ? 34 : 28}" height="${
+      active ? 46 : 38
+    }" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 8.5 12 20 12 20s12-11.5 12-20C24 5.37 18.63 0 12 0z" fill="#d21f1f" stroke="#ffffff" stroke-width="1.6"/><circle cx="12" cy="12" r="4.5" fill="#ffffff"/></svg>`,
+    iconSize: [active ? 34 : 28, active ? 46 : 38],
+    iconAnchor: [active ? 17 : 14, active ? 46 : 38],
+  });
 
 /** Recalcule la taille des tuiles une fois le conteneur réellement affiché. */
 function Resize() {
@@ -34,84 +44,65 @@ function FitPoints({ points }) {
   useEffect(() => {
     if (!points.length) return;
     if (points.length === 1) map.setView(points[0], 13);
-    else map.fitBounds(points, { padding: [30, 30] });
+    else map.fitBounds(points, { padding: [40, 40], maxZoom: 14 });
   }, [map]);
   return null;
 }
 
-function Recenter({ center }) {
-  const map = useMap();
-  useEffect(() => {
-    if (center) map.setView(center, 14);
-  }, [center, map]);
-  return null;
-}
-
 /**
- * Carte de l'annuaire : un repère par professionnel géolocalisé. Un clic sur
- * un repère ouvre la fiche directement dans la page, sans quitter HANLAN.
+ * Carte de l'annuaire : un repère rouge par professionnel réellement
+ * géolocalisé au Bénin. Un clic sur un repère ouvre la fiche dans la page.
  */
 export default function VendorsMap({ vendors, selectedId, onSelect }) {
   const [activeId, setActiveId] = useState("");
 
-  const located = (vendors || []).filter(hasPosition);
+  const located = (vendors || [])
+    .map((vendor) => ({ vendor, point: positionOf(vendor) }))
+    .filter((item) => item.point);
 
-  if (!located.length) {
-    return (
-      <div className="flex h-[240px] items-center justify-center border border-[var(--filet)] bg-[var(--cendre-2)] p-[var(--s4)] text-center text-[0.9rem] text-[var(--gris)]">
-        Aucun professionnel géolocalisé ne correspond à ces filtres.
-      </div>
-    );
-  }
-
-  const points = located.map((vendor) => [Number(vendor.latitude), Number(vendor.longitude)]);
+  const points = located.map((item) => item.point);
   const current = activeId || selectedId;
-  const active = located.find((vendor) => vendor.id === current) || null;
-  const center = active
-    ? [Number(active.latitude), Number(active.longitude)]
-    : points[0];
+  const active = located.find((item) => item.vendor.id === current)?.vendor || null;
+  const center = active ? positionOf(active) : points[0] || PORTO_NOVO;
 
   return (
     <div>
       <div className="relative z-0 h-[320px] w-full overflow-hidden border border-[var(--filet)] bg-[var(--cendre-2)]">
         <MapContainer
           center={center}
-          zoom={12}
+          zoom={points.length ? 12 : 9}
           scrollWheelZoom={false}
           attributionControl
           style={{ height: "100%", width: "100%" }}
         >
           <TileLayer
-            attribution="OpenStreetMap"
+            attribution="&copy; OpenStreetMap"
             url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
           <Resize />
           <FitPoints points={points} />
-          <Recenter center={active ? center : null} />
-          {located.map((vendor) => {
-            const isActive = vendor.id === current;
-            return (
-              <CircleMarker
-                key={vendor.id}
-                center={[Number(vendor.latitude), Number(vendor.longitude)]}
-                radius={isActive ? 13 : 9}
-                pathOptions={{
-                  color: "#ffffff",
-                  fillColor: isActive ? "#e2501f" : "#d21f1f",
-                  fillOpacity: 1,
-                  weight: 3,
-                }}
-                eventHandlers={{
-                  click: () => {
-                    setActiveId(vendor.id);
-                    if (onSelect) onSelect(vendor.id);
-                  },
-                }}
-              />
-            );
-          })}
+          {located.map(({ vendor, point }) => (
+            <Marker
+              key={vendor.id}
+              position={point}
+              icon={pinIcon(vendor.id === current)}
+              title={vendor.name}
+              eventHandlers={{
+                click: () => {
+                  setActiveId(vendor.id);
+                  if (onSelect) onSelect(vendor.id);
+                },
+              }}
+            />
+          ))}
         </MapContainer>
       </div>
+
+      {!points.length ? (
+        <p className="aide mt-[var(--s2)]">
+          Aucun professionnel géolocalisé ne correspond à ces filtres.
+        </p>
+      ) : null}
 
       {active ? (
         <div className="card mt-[var(--s2)] p-[var(--s3)]">
@@ -134,7 +125,7 @@ export default function VendorsMap({ vendors, selectedId, onSelect }) {
         </div>
       ) : (
         <p className="aide mt-[var(--s2)]">
-          Touchez un repère pour afficher la fiche du professionnel ici même.
+          Touchez un repère rouge pour afficher la fiche du professionnel ici même.
         </p>
       )}
     </div>

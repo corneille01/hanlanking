@@ -1,6 +1,17 @@
 import { useEffect, useState } from "react";
-import { CircleMarker, MapContainer, TileLayer, useMap } from "react-leaflet";
+import L from "leaflet";
+import { MapContainer, Marker, TileLayer, useMap } from "react-leaflet";
+import { positionOf } from "@/lib/geo-bounds";
 import "leaflet/dist/leaflet.css";
+
+/** Marqueur classique : goutte rouge à liseré blanc. */
+const pinIcon = () =>
+  L.divIcon({
+    className: "hanlan-pin",
+    html: `<svg xmlns="http://www.w3.org/2000/svg" width="34" height="46" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 8.5 12 20 12 20s12-11.5 12-20C24 5.37 18.63 0 12 0z" fill="#d21f1f" stroke="#ffffff" stroke-width="1.6"/><circle cx="12" cy="12" r="4.5" fill="#ffffff"/></svg>`,
+    iconSize: [34, 46],
+    iconAnchor: [17, 46],
+  });
 
 const distanceKm = (from, to) => {
   const toRad = (value) => (value * Math.PI) / 180;
@@ -32,9 +43,7 @@ function Resize() {
 
 /** Position du professionnel sur une carte intégrée, sans sortir de la plateforme. */
 export default function VendorMap({ vendor }) {
-  const lat = Number(vendor.latitude);
-  const lng = Number(vendor.longitude);
-  const located = Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) > 0;
+  const located = positionOf(vendor);
   const [position, setPosition] = useState(null);
   const [message, setMessage] = useState("");
 
@@ -46,6 +55,8 @@ export default function VendorMap({ vendor }) {
       </div>
     );
   }
+
+  const [lat, lng] = located;
 
   const locate = () => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
@@ -79,23 +90,7 @@ export default function VendorMap({ vendor }) {
         >
           <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
           <Resize />
-          <CircleMarker
-            center={[lat, lng]}
-            radius={12}
-            pathOptions={{
-              color: "#ffffff",
-              fillColor: "#d21f1f",
-              fillOpacity: 1,
-              weight: 3,
-            }}
-          />
-          {position ? (
-            <CircleMarker
-              center={position}
-              radius={9}
-              pathOptions={{ color: "#0b5c7d", fillColor: "#0b5c7d", fillOpacity: 1 }}
-            />
-          ) : null}
+          <Marker position={[lat, lng]} icon={pinIcon()} title={vendor.name} />
         </MapContainer>
       </div>
 

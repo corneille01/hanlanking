@@ -3,6 +3,7 @@ import { getCrownProgram } from "@/lib/server-fns-crowns";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Image } from "@/components/ui/image";
 import { CrownBalance } from "@/components/crowns/CrownBalance";
+import { CrownProgress } from "@/components/crowns/CrownProgress";
 import { CrownRewards } from "@/components/crowns/CrownRewards";
 import { ClaimList } from "@/components/crowns/ClaimList";
 import { CrownHistory } from "@/components/crowns/CrownHistory";
@@ -11,7 +12,7 @@ import { CROWN_ART } from "@/lib/crown-assets";
 import { formatCochons } from "@/lib/crowns";
 import { BRAND } from "@/lib/brand";
 
-/** La pastille HANLAN au cochon couronné, mascotte du programme. */
+/** La pastille HANLAN, mascotte du programme Roi cochon. */
 const PIG_URL = BRAND.ROUND;
 
 export const Route = createFileRoute("/_authed/couronnes")({
@@ -30,8 +31,19 @@ export const Route = createFileRoute("/_authed/couronnes")({
 });
 
 function CrownsPage() {
-  const { balance, claims, entries, expired, offers, costs, expiring, rules, next_expiry, active } =
-    Route.useLoaderData();
+  const {
+    balance,
+    claims,
+    entries,
+    expired,
+    offers,
+    costs,
+    expiring,
+    rules,
+    next_expiry,
+    active,
+    progress,
+  } = Route.useLoaderData();
 
   const soonest = expiring?.length
     ? expiring.reduce((first, lot) => (lot.days_left < first.days_left ? lot : first), expiring[0])
@@ -50,8 +62,8 @@ function CrownsPage() {
         Le programme de fidélité collectif du hanlan, porté par le Roi cochon. {rules.per_xof}{" "}
         FCFA de produits payés donnent 1 cochon, sans minimum d'achat et sans arrondi à la baisse.
         Tous les professionnels participants alimentent un seul portefeuille, plafonné à{" "}
-        {formatCochons(rules.cap)} cochons. Vos cochons restent valables{" "}
-        {rules.validity_months} mois.
+        {formatCochons(rules.cap)} cochons. Chaque cochon gagné est valable{" "}
+        {rules.validity_days} jours à compter de sa date d'attribution.
       </p>
 
       {/* Le programme est expliqué avant le solde : le client comprend ce qu'il
@@ -86,7 +98,9 @@ function CrownsPage() {
         </p>
       ) : null}
 
-      <div className="mt-[var(--s6)]">
+      <CrownProgress progress={progress} />
+
+      <div id="recompenses" className="mt-[var(--s6)] scroll-mt-[84px]">
         <CrownRewards offers={offers} balance={balance} costs={costs} expired={false} />
       </div>
 
@@ -118,7 +132,7 @@ function CrownsPage() {
 
       <div className="mt-[var(--s6)] flex flex-wrap justify-center gap-[var(--s2)]">
         <Link to="/vendeurs" className="btn btn-primary">
-          Commander et gagner des couronnes
+          Commander et gagner des cochons
         </Link>
         <Link to="/vendeurs" className="btn btn-outline">
           Voir les partenaires

@@ -10,14 +10,25 @@ export const addMonths = (date, months) => {
   return next.toISOString();
 };
 
-const round = (value) => Math.round((Number(value) || 0) * 100) / 100;
+/** Échéance d'un lot : la validité court à partir de l'attribution. */
+export const addDays = (date, days) => {
+  const base = new Date(date || Date.now());
+  if (Number.isNaN(base.getTime())) return new Date().toISOString();
+  return new Date(base.getTime() + (Number(days) || 0) * 24 * 60 * 60 * 1000).toISOString();
+};
+
+/** Les points sont des entiers : aucun lot fractionnaire n'est créé. */
+const round = (value) => Math.round(Number(value) || 0);
 
 /**
  * Construit les lots à partir du grand livre : une acquisition = un lot.
  * Les débits rattachés à un lot le diminuent ; les débits historiques sans
  * rattachement consomment les lots dont l'expiration est la plus proche.
  */
-export function buildLots(entries, { validityMonths = 12, expiryEnabled = true } = {}) {
+export function buildLots(
+  entries,
+  { validityDays = 45, validityMonths = 2, expiryEnabled = true } = {},
+) {
   const list = Array.isArray(entries) ? entries : [];
   const now = Date.now();
 
@@ -26,7 +37,9 @@ export function buildLots(entries, { validityMonths = 12, expiryEnabled = true }
     .map((entry) => ({
       id: entry.id,
       created_date: entry.created_date,
-      expires_at: entry.expires_at || addMonths(entry.created_date, validityMonths),
+      // La date d'expiration propre au lot prime ; sinon 45 jours après le gain.
+      expires_at:
+        entry.expires_at || addDays(entry.created_date, validityDays || validityMonths * 30),
       points: round(entry.points),
       used: 0,
       reason: entry.reason || "",

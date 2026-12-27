@@ -69,7 +69,7 @@ export function CrownRewards({ offers, balance, costs, expired }) {
 
       <Image
         src={CROWN_ART.rewards}
-        alt="Le Cochon Couronné présentant une boisson locale, une portion d'akassa et des boules de piron"
+        alt="Roi cochon présentant une boisson locale, une portion d'akassa et des boules de piron"
         fittingType="fit"
         className="mx-auto mt-[var(--s3)] h-[170px] w-full max-w-[300px] object-contain"
       />

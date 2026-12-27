@@ -97,7 +97,7 @@ export function CrownAdmin() {
   return (
     <section aria-labelledby="crown-admin-titre" className="text-center">
       <h2 id="crown-admin-titre" className="font-titre text-[1.3rem]">
-        Les Cochons Couronnés
+        Roi cochon
       </h2>
       <p className="justifie mt-[var(--s2)] text-[0.9rem] text-[var(--gris)]">
         Paramètres centraux, participants, portefeuilles, budgets et journal d'audit. Toute
