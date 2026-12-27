@@ -25,7 +25,7 @@
   --surface: #ffffff;
   /* Nuance de fond qui alterne avec --cendre d'une section à l'autre : très
      proche, juste assez différente pour rendre la transition perceptible. */
-  --cendre-3: #e7eae4;
+  --cendre-3: #f7f8f5;
   --filet: rgba(107, 115, 109, 0.26);
   --voile: rgba(29, 31, 30, 0.58);
   --sur-kpete: #ffffff;

@@ -1,14 +1,9 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Image } from "@/components/ui/image";
-import { CROWN_ART } from "@/lib/crown-assets";
 import { useCart } from "@/lib/CartContext";
 import { useAuth } from "@/lib/AuthContext";
 
-// Icône du programme de fidélité : le petit cochon couronné remplace la couronne.
-const PIG_ICON = CROWN_ART.wallet;
-
 const LEFT_TABS = [
-  { to: "/couronnes", label: "Roi cochon", full: "Mon Roi cochon", pig: true },
+  { to: "/couronnes", label: "Roi cochon", full: "Mon Roi cochon", icon: "fa-crown" },
   { to: "/vendeurs", label: "Pros", full: "Professionnels", icon: "fa-store" },
 ];
 
@@ -33,16 +28,7 @@ function Tab({ tab, pathname, count, isAuthenticated }) {
       }`}
     >
       <span className="relative flex h-[22px] items-center justify-center">
-        {tab.pig ? (
-          <Image
-            src={PIG_ICON}
-            alt=""
-            fittingType="fit"
-            className="h-[22px] w-[22px] object-contain"
-          />
-        ) : (
-          <i className={`fa-solid ${tab.icon} text-[1.05rem]`} aria-hidden="true" />
-        )}
+        <i className={`fa-solid ${tab.icon} text-[1.05rem]`} aria-hidden="true" />
         {badge ? (
           <span className="absolute -right-[10px] -top-[7px] inline-flex h-[16px] min-w-[16px] items-center justify-center bg-[var(--kpete)] px-[3px] text-[0.62rem] font-bold text-[var(--sur-kpete)]">
             {badge > 99 ? "99+" : badge}

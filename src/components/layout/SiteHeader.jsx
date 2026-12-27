@@ -1,13 +1,11 @@
 import { useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Logo } from "@/components/Logo";
-import { Image } from "@/components/ui/image";
 import { BackButton } from "@/components/layout/BackButton";
 import { useCart } from "@/lib/CartContext";
 import { useAuth } from "@/lib/AuthContext";
 import { useFavorites } from "@/lib/FavoritesContext";
 import { NotificationsBell } from "@/components/layout/NotificationsBell";
-import { CROWN_ART } from "@/lib/crown-assets";
 
 // Chaque entrée du menu porte son icône, la même que dans la barre du bas.
 const NAV = [
@@ -15,9 +13,6 @@ const NAV = [
   { to: "/hanlan", label: "Histoire et dictionnaire", icon: "fa-book-open" },
   { to: "/pro", label: "Enregistrer mon point de vente", icon: "fa-shop" },
 ];
-
-// Icône du programme de fidélité : le petit cochon couronné.
-const PIG_ICON = CROWN_ART.wallet;
 
 // Compteur posé dans l'angle supérieur droit de l'icône.
 const Badge = ({ value }) =>
@@ -73,6 +68,16 @@ export function SiteHeader() {
               Point de vente
             </Link>
 
+            {/* Bureau : le bouton d'enregistrement d'un point de vente, avant
+                que la navigation complète n'apparaisse. */}
+            <Link
+              to="/pro"
+              className="btn btn-primary hidden px-[var(--s3)] text-[0.9rem] lg:inline-flex xl:hidden"
+            >
+              <i className="fa-solid fa-shop" aria-hidden="true" />
+              Enregistrer mon point de vente
+            </Link>
+
             <Link to="/vendeurs" className="btn btn-commander hidden text-[0.9rem] md:inline-flex">
               <i className="fa-solid fa-utensils" aria-hidden="true" />
               Commander
@@ -83,12 +88,7 @@ export function SiteHeader() {
               className="btn btn-quiet hidden px-[var(--s2)] lg:inline-flex"
               aria-label="Mon Roi cochon"
             >
-              <Image
-                src={PIG_ICON}
-                alt=""
-                fittingType="fit"
-                className="h-[22px] w-[22px] object-contain"
-              />
+              <i className="fa-solid fa-crown" aria-hidden="true" />
               <span className="hidden xl:inline">Roi cochon</span>
             </Link>
 
@@ -179,12 +179,7 @@ export function SiteHeader() {
                 className="flex min-h-[var(--cible-min)] items-center justify-center gap-[var(--s2)] border-b border-[var(--filet)] font-semibold"
                 onClick={() => setOpen(false)}
               >
-                <Image
-                  src={PIG_ICON}
-                  alt=""
-                  fittingType="fit"
-                  className="h-[22px] w-[22px] object-contain"
-                />
+                <i className="fa-solid fa-crown text-[0.95em] text-[var(--kpete)]" aria-hidden="true" />
                 Mon Roi cochon
               </Link>
               <Link

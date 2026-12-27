@@ -28,17 +28,17 @@ function HomePage() {
   return (
     <>
       <Hero />
-      <ReceptionChoice />
-      {/* Fonds alternés : la nuance --cendre-3 marque la transition entre deux
-          sections sans rupture avec la charte. */}
-      <div className="border-y border-[var(--filet)] bg-[var(--cendre-3)]">
-        <VendorRow vendors={vendors} />
+      {/* Fonds alternés : une nuance plus blanche (--cendre-3) sépare une
+          section sur deux, sans rupture avec la charte. */}
+      <div className="bg-[var(--cendre-3)]">
+        <ReceptionChoice />
       </div>
+      <VendorRow vendors={vendors} />
       <Manifesto />
-      <div className="border-y border-[var(--filet)] bg-[var(--cendre-3)]">
-        <Steps />
+      <Steps />
+      <div className="bg-[var(--cendre-3)]">
+        <StatusLegend />
       </div>
-      <StatusLegend />
     </>
   );
 }

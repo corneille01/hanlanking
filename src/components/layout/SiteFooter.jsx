@@ -6,6 +6,7 @@ const COLUMNS = [
     title: "Explorer",
     links: [
       { to: "/vendeurs", label: "Annuaire des professionnels" },
+      { to: "/roi-cochon", label: "Le programme Roi cochon" },
       { to: "/hanlan", label: "Hanlan : histoire et dictionnaire" },
       { to: "/a-propos", label: "À propos de la plateforme" },
       { to: "/contact", label: "Contact" },

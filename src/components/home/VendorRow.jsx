@@ -15,9 +15,13 @@ export function VendorRow({ vendors }) {
             </a>
           }
         />
-        <div className="mt-[var(--s5)] grid gap-[var(--s4)] sm:grid-cols-2 lg:grid-cols-3">
-          {vendors.slice(0, 3).map((vendor) => (
-            <VendorCard key={vendor.slug} vendor={vendor} />
+        {/* Trois cartes sur ordinateur, quatre sur tablette : la quatrième
+            reste réservée aux largeurs intermédiaires. */}
+        <div className="mt-[var(--s5)] grid gap-[var(--s4)] sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-3">
+          {vendors.slice(0, 4).map((vendor, index) => (
+            <div key={vendor.slug} className={index === 3 ? "lg:hidden" : undefined}>
+              <VendorCard vendor={vendor} />
+            </div>
           ))}
         </div>
       </div>

@@ -60,6 +60,25 @@ function OrderPage() {
         </span>
       </div>
 
+      {order.is_gift ? (
+        <section className="card mt-[var(--s4)] border-[var(--gari)] p-[var(--s4)] text-center">
+          <h2 className="font-titre text-[1.1rem]">
+            <i className="fa-solid fa-gift mr-[var(--s2)] text-[var(--kpete)]" aria-hidden="true" />
+            Cadeau pour {order.recipient_name}
+          </h2>
+          {order.gift_message ? (
+            <p className="justifie mesure mx-auto mt-[var(--s2)] text-[0.95rem]">
+              « {order.gift_message} »
+            </p>
+          ) : null}
+          <p className="aide mt-[var(--s2)]">
+            Transmettez le code de retrait à {order.recipient_name}
+            {order.recipient_phone ? ` (${order.recipient_phone})` : ""} : c'est cette personne qui
+            se présente chez le professionnel.
+          </p>
+        </section>
+      ) : null}
+
       <div className="mt-[var(--s5)] grid gap-[var(--s5)] lg:grid-cols-[1.4fr_1fr] lg:items-start">
         <div className="space-y-[var(--s4)]">
           <section className="card p-[var(--s4)]">
@@ -181,6 +200,12 @@ function OrderPage() {
             <br />
             <strong>Téléphone :</strong> {order.customer_phone}
           </p>
+          {order.is_gift ? (
+            <p className="text-[0.95rem]">
+              <strong>Bénéficiaire du cadeau :</strong> {order.recipient_name}
+              {order.recipient_phone ? ` · ${order.recipient_phone}` : ""}
+            </p>
+          ) : null}
           {order.pickup_contact ? (
             <p className="text-[0.95rem]">
               <strong>Retiré par :</strong> {order.pickup_contact}

@@ -117,7 +117,10 @@ function CrownsPage() {
 
       <div className="mt-[var(--s6)] flex flex-wrap justify-center gap-[var(--s2)]">
         <Link to="/vendeurs" className="btn btn-primary">
-          Commander et gagner des cochons
+          Commander et gagner des couronnes
+        </Link>
+        <Link to="/roi-cochon" className="btn btn-outline">
+          Comment marche le programme
         </Link>
         <Link to="/" className="btn btn-outline">
           Retour à l'accueil

@@ -29,6 +29,7 @@ function CheckoutPage() {
   const submitOrder = useServerFn(createOrder);
   const [state, setState] = useState({ loading: false, menu: null, vendor: null, error: "" });
   const [mode, setMode] = useState("retrait");
+  const [isGift, setIsGift] = useState(false);
   const [pending, setPending] = useState(false);
   const [formError, setFormError] = useState("");
   const [termsDoc, setTermsDoc] = useState("");
@@ -117,6 +118,10 @@ function CheckoutPage() {
           courier_name: mode === "livraison" ? text("courier_name") : "",
           courier_phone: mode === "livraison" ? text("courier_phone") : "",
           scheduled_for: text("scheduled_for"),
+          is_gift: isGift,
+          recipient_name: isGift ? text("recipient_name") : "",
+          recipient_phone: isGift ? text("recipient_phone") : "",
+          gift_message: isGift ? text("gift_message") : "",
           terms_accepted: form.get("terms_accepted") === "on",
           marketing_consent: form.get("marketing_consent") === "on",
           idempotency_key: idempotencyKey(),
@@ -321,6 +326,71 @@ function CheckoutPage() {
                 />
               </div>
             </div>
+          </section>
+
+          <section className="card p-[var(--s4)]">
+            <h2 className="font-titre text-[1.15rem]">Offrir cette commande</h2>
+            <label className="mt-[var(--s3)] flex items-start gap-[var(--s2)] text-[0.95rem]">
+              <input
+                id="is_gift"
+                name="is_gift"
+                type="checkbox"
+                className="mt-[6px] h-[20px] w-[20px]"
+                checked={isGift}
+                onChange={(event) => setIsGift(event.target.checked)}
+              />
+              <span>
+                <strong>C'est un cadeau</strong>
+                <span className="block text-[0.85rem] text-[var(--gris)]">
+                  Vous réglez, une autre personne reçoit. Elle se présente avec son nom et le code de
+                  retrait, que vous lui transmettez.
+                </span>
+              </span>
+            </label>
+
+            {isGift ? (
+              <div className="mt-[var(--s3)] grid gap-[var(--s3)] sm:grid-cols-2">
+                <div>
+                  <label className="label" htmlFor="recipient_name">
+                    Nom du bénéficiaire
+                  </label>
+                  <input
+                    id="recipient_name"
+                    name="recipient_name"
+                    required
+                    maxLength={80}
+                    className="field"
+                    placeholder="Nom et prénom"
+                  />
+                </div>
+                <div>
+                  <label className="label" htmlFor="recipient_phone">
+                    Téléphone du bénéficiaire
+                  </label>
+                  <input
+                    id="recipient_phone"
+                    name="recipient_phone"
+                    required
+                    maxLength={30}
+                    className="field"
+                    inputMode="tel"
+                    placeholder="+229 …"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="label" htmlFor="gift_message">
+                    Petit mot joint au cadeau (facultatif)
+                  </label>
+                  <input
+                    id="gift_message"
+                    name="gift_message"
+                    maxLength={300}
+                    className="field"
+                    placeholder="Joyeux anniversaire, régale-toi !"
+                  />
+                </div>
+              </div>
+            ) : null}
           </section>
 
           <section className="card p-[var(--s4)]">

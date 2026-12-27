@@ -5,6 +5,7 @@ import { Image } from "@/components/ui/image";
 import { CROWN_ART } from "@/lib/crown-assets";
 import { CROWN_CATEGORIES, formatCochons } from "@/lib/crowns";
 import { formatXof } from "@/lib/format";
+import { getCrownPublicInfo } from "@/lib/server-fns-crown-info";
 import {
   deleteVendorCrownOffer,
   getVendorCrownSpace,
@@ -24,8 +25,10 @@ export function ProCrowns() {
   const toggleActive = useServerFn(setVendorCrownOfferActive);
   const remove = useServerFn(deleteVendorCrownOffer);
   const markDone = useServerFn(setCrownClaimStatus);
+  const loadRules = useServerFn(getCrownPublicInfo);
 
   const [data, setData] = useState(null);
+  const [rules, setRules] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   const [forms, setForms] = useState({
@@ -43,6 +46,13 @@ export function ProCrowns() {
   useEffect(() => {
     refresh().catch((caught) => setError(caught?.message || "Chargement impossible."));
   }, [refresh]);
+
+  // Mêmes paramètres que le calcul des couronnes : aucun taux inventé ici.
+  useEffect(() => {
+    loadRules()
+      .then(setRules)
+      .catch(() => setRules(null));
+  }, [loadRules]);
 
   const run = async (key, action, message) => {
     setBusy(key);
@@ -71,6 +81,22 @@ export function ProCrowns() {
 
   const { vendor, categories, offers, claims, costs } = data;
   const pending = claims.filter((claim) => claim.status === "a_recuperer");
+  // Participer, c'est faire gagner des couronnes ET honorer des récompenses :
+  // les deux options ne peuvent plus être activées séparément.
+  const joined = Boolean(vendor.crown_earn && vendor.crown_redeem);
+  const hasReward = offers.some((offer) => offer.is_active);
+
+  const toggleJoin = () => {
+    if (!joined && !hasReward) {
+      setError("Ajoutez au moins une récompense active avant de rejoindre le programme.");
+      return;
+    }
+    run(
+      "join",
+      () => participate({ data: { earn: !joined, redeem: !joined } }),
+      joined ? "Vous avez quitté le programme." : "Participation enregistrée.",
+    );
+  };
 
   const addOffer = (category) => {
     const form = forms[category];
@@ -98,64 +124,77 @@ export function ProCrowns() {
       />
 
       <section className="card p-[var(--s4)] text-start">
-        <h3 className="font-titre text-[1.1rem] text-center">Participation volontaire</h3>
+        <h3 className="font-titre text-[1.1rem] text-center">Participer au programme Roi cochon</h3>
         <p className="justifie mt-[var(--s2)] text-[0.9rem] text-[var(--gris)]">
-          Le programme est facultatif. Vous pouvez faire gagner des cochons, accepter les
-          récompenses, les deux, ou aucun des deux : votre boutique fonctionne normalement dans tous
-          les cas.
+          La participation est volontaire, mais elle est complète : en rejoignant le programme, vous
+          faites gagner des couronnes à vos clients <strong className="text-[var(--charbon)]">et</strong>{" "}
+          vous vous engagez à honorer au moins une récompense de votre carte. Une participation sans
+          récompense n'est pas possible.
         </p>
+
+        <dl className="mt-[var(--s3)] space-y-[var(--s2)] text-[0.9rem] text-[var(--gris)]">
+          <div>
+            <dt className="font-bold text-[var(--charbon)]">Ce que gagne le client</dt>
+            <dd className="justifie">
+              {rules
+                ? `${formatXof(rules.perXof)} d'achats payés = 1 couronne`
+                : "1 couronne par palier d'achats payés"}
+              , chez vous comme chez tous les partenaires : le portefeuille est commun à la
+              plateforme.
+            </dd>
+          </div>
+          <div>
+            <dt className="font-bold text-[var(--charbon)]">Ce que vous offrez</dt>
+            <dd className="justifie">
+              Les produits de votre carte que vous choisissez ci-dessous, dans la limite du quota que
+              vous réservez. Votre stock commercial n'est pas modifié.
+            </dd>
+          </div>
+          <div>
+            <dt className="font-bold text-[var(--charbon)]">Ce que vous recevez</dt>
+            <dd className="justifie">
+              Le badge partenaire, votre présence dans le filtre Roi cochon et des clients qui
+              reviennent. Aucune commission n'est prélevée sur les récompenses.
+            </dd>
+          </div>
+        </dl>
+
+        <div className="mt-[var(--s3)] border border-[var(--gari)] p-[var(--s3)] text-[0.88rem] text-[var(--gris)]">
+          <p className="font-bold text-[var(--charbon)]">Exemple chiffré</p>
+          {rules ? (
+            <p className="justifie mt-[var(--s1)]">
+              Un client dépense {formatXof(rules.perXof * 10)} chez vous : il gagne 10 couronnes. Avec{" "}
+              {formatXof(rules.perXof * costs.akassa)} d'achats cumulés chez les partenaires, il
+              réclame une portion d'akassa ({formatCochons(costs.akassa)} couronnes) : vous lui
+              remettez ce produit de votre carte contre son code, et vous le notez comme remis.
+            </p>
+          ) : (
+            <p className="mt-[var(--s1)]">Chargement des paramètres du programme…</p>
+          )}
+        </div>
 
         <label className="mt-[var(--s3)] flex min-h-[var(--cible-min)] items-start gap-[var(--s2)]">
           <input
             type="checkbox"
             className="mt-[4px] h-[20px] w-[20px]"
-            checked={vendor.crown_earn}
-            disabled={busy === "earn"}
-            onChange={() =>
-              run(
-                "earn",
-                () =>
-                  participate({
-                    data: { earn: !vendor.crown_earn, redeem: vendor.crown_redeem },
-                  }),
-                vendor.crown_earn ? "Cumul désactivé." : "Cumul activé.",
-              )
-            }
+            checked={joined}
+            disabled={busy === "join"}
+            onChange={toggleJoin}
           />
           <span>
-            <strong>Option A — Faire gagner des cochons.</strong>
+            <strong>Je participe au programme Roi cochon</strong>
             <span className="block text-[0.85rem] text-[var(--gris)]">
-              Les achats chez vous alimentent le portefeuille du client. Votre fiche affiche le badge
-              et apparaît dans le filtre du programme.
+              Je fais gagner des couronnes et j'honore les récompenses actives de ma carte.
             </span>
           </span>
         </label>
 
-        <label className="mt-[var(--s2)] flex min-h-[var(--cible-min)] items-start gap-[var(--s2)]">
-          <input
-            type="checkbox"
-            className="mt-[4px] h-[20px] w-[20px]"
-            checked={vendor.crown_redeem}
-            disabled={busy === "redeem"}
-            onChange={() =>
-              run(
-                "redeem",
-                () =>
-                  participate({
-                    data: { earn: vendor.crown_earn, redeem: !vendor.crown_redeem },
-                  }),
-                vendor.crown_redeem ? "Récompenses désactivées." : "Récompenses activées.",
-              )
-            }
-          />
-          <span>
-            <strong>Option B — Accepter les récompenses.</strong>
-            <span className="block text-[0.85rem] text-[var(--gris)]">
-              Vous remettez les récompenses que vous choisissez ci-dessous, dans la limite du quota
-              que vous réservez. Indépendant de l'option A.
-            </span>
-          </span>
-        </label>
+        {hasReward ? null : (
+          <p className="mt-[var(--s2)] border border-[var(--erreur)] p-[var(--s2)] text-[0.85rem] text-[var(--erreur)]">
+            Ajoutez d'abord au moins une récompense active ci-dessous : sans récompense, la
+            participation est impossible.
+          </p>
+        )}
 
         {error ? (
           <p className="mt-[var(--s2)] text-[0.85rem] text-[var(--erreur)]" role="alert">
@@ -194,9 +233,10 @@ export function ProCrowns() {
         </dl>
       </section>
 
-      {vendor.crown_redeem ? (
-        <section className="space-y-[var(--s4)]">
-          <h3 className="font-titre text-[1.1rem]">Mes produits offerts</h3>
+      {/* Toujours accessible : le professionnel prépare ses récompenses avant
+          de rejoindre le programme, puisque la participation les exige. */}
+      <section className="space-y-[var(--s4)]">
+        <h3 className="font-titre text-[1.1rem]">Mes produits offerts</h3>
           <p className="justifie text-[0.85rem] text-[var(--gris)]">
             Les listes viennent de votre carte HANLAN. Le quota est réservé au programme : votre
             stock commercial n'est pas modifié.
@@ -349,9 +389,8 @@ export function ProCrowns() {
                 ) : null}
               </div>
             );
-          })}
-        </section>
-      ) : null}
+        })}
+      </section>
 
       <section>
         <h3 className="font-titre text-[1.1rem]">Codes à honorer</h3>

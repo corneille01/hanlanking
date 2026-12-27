@@ -16,9 +16,15 @@ export function Hero() {
     <section className="border-b border-[var(--filet)]">
       <div className="u-container grid items-center gap-[var(--s6)] py-[var(--s7)] lg:grid-cols-[1.02fr_1fr] lg:gap-[var(--s7)] lg:py-[var(--s8)]">
         <div className="text-center">
-          <h1 className="equilibre font-titre font-extrabold text-[clamp(2.1rem,5.4vw,3.6rem)] leading-[1.06]">
-            <span className="hanlan-marque">HANLAN, FLÈ GUY</span>{" "}
-            LE PORC GRILLÉ QUI RASSEMBLE !
+          <h1 className="font-titre font-extrabold leading-[1.02]">
+            {/* Le nom tient sur une seule ligne sur tous les écrans ; la suite
+                passe dessous, dans une taille plus réduite. */}
+            <span className="hanlan-marque block whitespace-nowrap text-[clamp(1.55rem,8vw,3.4rem)]">
+              HANLAN, FLÈ GUY
+            </span>
+            <span className="mt-[var(--s2)] block text-[clamp(0.95rem,3.2vw,1.6rem)] leading-[1.15] tracking-[0.01em]">
+              LE PORC GRILLÉ QUI RASSEMBLE !
+            </span>
           </h1>
 
           <p className="mesure mx-auto mt-[var(--s4)] text-[1.05rem] text-[var(--gris)]">

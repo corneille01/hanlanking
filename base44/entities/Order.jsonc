@@ -384,6 +384,24 @@
       "type": "string",
       "title": "Code de retrait"
     },
+    "is_gift": {
+      "type": "boolean",
+      "title": "Commande cadeau",
+      "default": false
+    },
+    "recipient_name": {
+      "type": "string",
+      "title": "Nom du b\u00e9n\u00e9ficiaire"
+    },
+    "recipient_phone": {
+      "type": "string",
+      "title": "T\u00e9l\u00e9phone du b\u00e9n\u00e9ficiaire"
+    },
+    "gift_message": {
+      "type": "string",
+      "title": "Message du cadeau",
+      "maxLength": 300
+    },
     "description": {
       "type": "string",
       "title": "Description (facultatif)",

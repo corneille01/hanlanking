@@ -276,18 +276,40 @@ const orderSchema = z.object({
   idempotency_key: z.string().min(8).max(80).optional(),
   terms_accepted: z.boolean(),
   marketing_consent: z.boolean().optional(),
+  // Commande offerte : le bénéficiaire est distinct de l'acheteur.
+  is_gift: z.boolean().optional(),
+  recipient_name: z.string().max(80).optional(),
+  recipient_phone: z.string().max(30).optional(),
+  gift_message: z.string().max(300).optional(),
   draft: draftSchema,
 });
 
 const STOCK_HOLD_MINUTES = 10;
 
 /**
- * Code de retrait à 6 chiffres, tiré du générateur cryptographique du runtime.
- * Math.random serait devinable par essais successifs devant le professionnel.
+ * Code de retrait alphanumérique, tiré du générateur cryptographique du runtime.
+ * L'alphabet exclut les caractères ambigus (0/O, 1/I/L) pour rester lisible au
+ * comptoir ; 8 caractères sur 31 donnent ~8,5 × 10^11 combinaisons, hors de
+ * portée d'une saisie par essais. Math.random serait devinable.
  */
+const PICKUP_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
 function newPickupCode() {
-  const value = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
-  return String(value).padStart(6, "0");
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  let code = "";
+  for (const byte of bytes) code += PICKUP_ALPHABET[byte % PICKUP_ALPHABET.length];
+  return code;
+}
+
+/** Vérifie qu'aucune autre commande ne porte déjà ce code de retrait. */
+async function uniquePickupCode(service) {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const code = newPickupCode();
+    const existing = await service.entities.Order.filter({ pickup_code: code }, { limit: 1 });
+    if (!listOf(existing).length) return code;
+  }
+  // Après trois collisions, un suffixe d'horodatage garantit l'unicité.
+  return `${newPickupCode()}${Date.now().toString(36).toUpperCase().slice(-2)}`;
 }
 
 /**
@@ -365,6 +387,13 @@ export const createOrder = createServerFn({ method: "POST" })
     if (data.terms_accepted !== true) {
       throw refuse("Vous devez accepter les conditions de vente avant de commander.", 409);
     }
+    // Un cadeau doit désigner son bénéficiaire : c'est lui qui retire ou reçoit.
+    if (data.is_gift === true && (!data.recipient_name || !data.recipient_phone)) {
+      throw refuse(
+        "Pour offrir cette commande, indiquez le nom et le numéro du bénéficiaire.",
+        409,
+      );
+    }
 
     const products = await menuOf(service, vendor.id);
     const menu = buildMenu(products, data.draft);
@@ -433,7 +462,13 @@ export const createOrder = createServerFn({ method: "POST" })
       terms_version: LEGAL_VERSION,
       terms_accepted_at: new Date().toISOString(),
       marketing_consent: data.marketing_consent === true,
-      pickup_contact: data.pickup_contact || "",
+      is_gift: data.is_gift === true,
+      recipient_name: data.is_gift === true ? data.recipient_name || "" : "",
+      recipient_phone: data.is_gift === true ? data.recipient_phone || "" : "",
+      gift_message: data.is_gift === true ? data.gift_message || "" : "",
+      // Sur un cadeau, c'est le bénéficiaire qui se présente au retrait.
+      pickup_contact:
+        data.pickup_contact || (data.is_gift === true ? data.recipient_name || "" : ""),
       delivery_quartier: data.delivery_quartier || "",
       delivery_landmark: data.delivery_landmark || "",
       scheduled_for: data.scheduled_for || "",
@@ -470,7 +505,7 @@ export const createOrder = createServerFn({ method: "POST" })
       subtotal_xof: menu.subtotal_xof,
       delivery_fee_xof: 0,
       total_xof: menu.subtotal_xof,
-      pickup_code: newPickupCode(),
+      pickup_code: await uniquePickupCode(service),
       });
     } catch (error) {
       await releaseHolds(service, holds);

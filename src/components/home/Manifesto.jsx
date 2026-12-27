@@ -2,10 +2,10 @@ import { Image } from "@/components/ui/image";
 
 export function Manifesto() {
   return (
-    <section className="border-y border-[var(--filet)] bg-[var(--cendre-2)]">
+    <section className="border-y border-[var(--filet)] bg-[var(--cendre-3)]">
       <div className="u-container grid gap-[var(--s6)] py-[var(--s7)] lg:grid-cols-[1fr_1.05fr] lg:items-center lg:py-[var(--s8)]">
         <div className="order-2 lg:order-1">
-          <h2 className="equilibre font-titre text-[clamp(1.7rem,3.6vw,2.5rem)]">
+          <h2 className="equilibre font-titre text-[clamp(1.2rem,2.4vw,1.65rem)] font-extrabold uppercase leading-[1.2]">
             Une spécialité fortement associée à Porto-Novo, partagée bien au-delà.
           </h2>
           <p className="mesure mt-[var(--s4)] text-[var(--gris)]">
