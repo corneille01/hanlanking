@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { getCrownAdmin, saveCrownSettings } from "@/lib/server-fns-crown-admin";
@@ -19,6 +19,10 @@ export function CrownAdmin() {
   const [form, setForm] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // Ce panneau est loin dans la page : il ne lit la base qu'une fois approché,
+  // pour ne pas épuiser la limite d'appels de l'administration.
+  const sectionRef = useRef(null);
+  const [near, setNear] = useState(false);
 
   const refresh = useCallback(async () => {
     const result = await load();
@@ -38,8 +42,22 @@ export function CrownAdmin() {
   }, [load]);
 
   useEffect(() => {
+    const node = sectionRef.current;
+    if (!node || near) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) setNear(true);
+      },
+      { rootMargin: "240px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [near]);
+
+  useEffect(() => {
+    if (!near) return;
     refresh().catch((caught) => setError(caught?.message || "Chargement impossible."));
-  }, [refresh]);
+  }, [refresh, near]);
 
   const submit = async (event) => {
     event.preventDefault();
@@ -74,7 +92,16 @@ export function CrownAdmin() {
   };
 
   if (!data || !form) {
-    return <p className="mt-[var(--s3)] text-[var(--gris)]">Chargement du programme…</p>;
+    return (
+      <section ref={sectionRef} aria-labelledby="crown-admin-titre" className="text-center">
+        <h2 id="crown-admin-titre" className="font-titre text-[1.3rem]">
+          Roi cochon
+        </h2>
+        <p className="mt-[var(--s3)] text-[var(--gris)]">
+          {error || "Chargement du programme…"}
+        </p>
+      </section>
+    );
   }
 
   const field = (key, label, min = 1, max = 100000) => (

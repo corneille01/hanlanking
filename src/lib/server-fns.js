@@ -975,24 +975,22 @@ export const getAdminOverview = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     assertAdmin(context);
     const service = context.getBase44().asServiceRole;
+    // Chaque lecture compte dans la limite d'appels de l'application : les
+    // répartitions sont déduites des listes déjà chargées au lieu d'être
+    // redemandées au serveur.
     const [
-      vendors,
-      orders,
-      reports,
+      vendorsPage,
+      ordersPage,
+      reportsPage,
       lexicon,
-      users,
-      vendorStatus,
+      usersPage,
       orderStatus,
       paidTotals,
       deliveryStatus,
-      communes,
-      productCount,
-      unavailableCount,
+      productAvailability,
       outOfStockCount,
-      crownsIn,
-      crownsOut,
+      crownKinds,
       unreadNotifications,
-      reportStatus,
       paymentAlerts,
     ] = await Promise.all([
       service.entities.Vendor.filter({}, { sort: "-created_date", limit: 100 }),
@@ -1000,61 +998,92 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       service.entities.Report.filter({}, { sort: "-created_date", limit: 40 }),
       service.entities.Lexicon.list({ sort: "position", limit: 60 }),
       service.entities.User.list("-created_date", 500),
-      service.entities.Vendor.aggregate({ query: {}, groupBy: "status" }),
       service.entities.Order.aggregate({ query: {}, groupBy: "status" }),
       service.entities.Order.aggregate({
         query: { payment_status: { $in: ["regle", "partiellement_rembourse"] } },
         sum: ["total_xof", "payment_refunded_amount", "delivery_commission_xof"],
       }),
       service.entities.Order.aggregate({ query: {}, groupBy: "delivery_status" }),
-      service.entities.Vendor.aggregate({ query: { status: "publie" }, groupBy: "commune" }),
-      service.entities.Product.count({}),
-      service.entities.Product.count({ is_available: false }),
+      service.entities.Product.aggregate({ query: {}, groupBy: "is_available" }),
       service.entities.Product.count({ stock_qty: 0 }),
-      service.entities.CrownEntry.aggregate({ query: { kind: "acquisition" }, sum: ["points"] }),
-      service.entities.CrownEntry.aggregate({ query: { kind: "utilisation" }, sum: ["points"] }),
+      service.entities.CrownEntry.aggregate({ query: {}, groupBy: "kind", sum: ["points"] }),
       service.entities.Notification.count({ read: false }),
-      service.entities.Report.aggregate({ query: {}, groupBy: "status" }),
       service.entities.PaymentAlert.filter({ status: "open" }, { sort: "-detected_at", limit: 20 }),
     ]);
 
     const rowsOf = (result) => result?.rows || [];
-    const countOf = (rows, key, value) =>
-      rowsOf(rows).find((row) => row[key] === value)?.count || 0;
     const totals = rowsOf(paidTotals)[0] || {};
+    const vendors = listOf(vendorsPage);
+    const orders = listOf(ordersPage);
+    const reports = listOf(reportsPage);
+    const usersList = listOf(usersPage);
+    const orderRows = rowsOf(orderStatus);
+    const productRows = rowsOf(productAvailability);
+    const productsTotal = productRows.reduce((sum, row) => sum + (row.count || 0), 0);
+    const productsUnavailable = productRows
+      .filter((row) => row.is_available === false)
+      .reduce((sum, row) => sum + (row.count || 0), 0);
+    const crownRows = rowsOf(crownKinds);
+    const crownsIssued = crownRows
+      .filter((row) => row.kind === "acquisition")
+      .reduce((sum, row) => sum + Number(row.sum_points || 0), 0);
+    const crownsUsed = Math.abs(
+      crownRows
+        .filter((row) => row.kind === "utilisation")
+        .reduce((sum, row) => sum + Number(row.sum_points || 0), 0),
+    );
+    const tally = (items, key) =>
+      Object.entries(
+        items.reduce((acc, item) => {
+          const value = item[key] || "—";
+          acc[value] = (acc[value] || 0) + 1;
+          return acc;
+        }, {}),
+      );
+    const reportsByStatus = tally(reports, "status").map(([status, count]) => ({
+      status: status === "—" ? "nouveau" : status,
+      count,
+    }));
+    const publishedCommunes = tally(
+      vendors.filter((item) => item.status === "publie"),
+      "commune",
+    )
+      .map(([name, count]) => ({ name: name === "—" ? "Non précisé" : name, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 8);
 
     return {
-      vendors: listOf(vendors),
-      orders: listOf(orders),
-      reports: listOf(reports),
+      vendors,
+      orders,
+      reports,
       paymentAlerts: listOf(paymentAlerts),
       lexicon: listOf(lexicon),
       stats: {
         users: {
-          total: listOf(users).length,
-          admins: listOf(users).filter((item) => item.role === "admin").length,
+          total: usersList.length,
+          admins: usersList.filter((item) => item.role === "admin").length,
         },
         vendors: {
-          total: listOf(vendors).length,
-          publie: countOf(vendorStatus, "status", "publie"),
-          en_attente: countOf(vendorStatus, "status", "en_attente"),
-          suspendu: countOf(vendorStatus, "status", "suspendu"),
-          verified: listOf(vendors).filter((item) => item.verified).length,
+          total: vendors.length,
+          publie: vendors.filter((item) => item.status === "publie").length,
+          en_attente: vendors.filter((item) => item.status === "en_attente").length,
+          suspendu: vendors.filter((item) => item.status === "suspendu").length,
+          verified: vendors.filter((item) => item.verified).length,
         },
         products: {
-          total: productCount,
-          unavailable: unavailableCount,
+          total: productsTotal,
+          unavailable: productsUnavailable,
           outOfStock: outOfStockCount,
         },
         orders: {
-          total: rowsOf(orderStatus).reduce((sum, row) => sum + (row.count || 0), 0),
+          total: orderRows.reduce((sum, row) => sum + (row.count || 0), 0),
           paid: totals.count || 0,
-          refunded: countOf(orderStatus, "status", "remboursee"),
-          cancelled: countOf(orderStatus, "status", "annulee"),
+          refunded: orderRows.find((row) => row.status === "remboursee")?.count || 0,
+          cancelled: orderRows.find((row) => row.status === "annulee")?.count || 0,
           revenue_xof: Number(totals.sum_total_xof || 0) - Number(totals.sum_payment_refunded_amount || 0),
           commission_xof: totals.sum_delivery_commission_xof || 0,
           // Répartition par statut : alimente le graphique du tableau de bord.
-          statuses: rowsOf(orderStatus).map((row) => ({
+          statuses: orderRows.map((row) => ({
             status: row.status || "en_attente_paiement",
             count: row.count,
           })),
@@ -1063,19 +1092,10 @@ export const getAdminOverview = createServerFn({ method: "GET" })
           status: row.delivery_status || "non_demande",
           count: row.count,
         })),
-        crowns: {
-          issued: rowsOf(crownsIn)[0]?.sum_points || 0,
-          used: Math.abs(rowsOf(crownsOut)[0]?.sum_points || 0),
-        },
+        crowns: { issued: crownsIssued, used: crownsUsed },
         notifications: { unread: unreadNotifications },
-        reports: rowsOf(reportStatus).map((row) => ({
-          status: row.status || "nouveau",
-          count: row.count,
-        })),
-        communes: rowsOf(communes)
-          .map((row) => ({ name: row.commune || "Non précisé", count: row.count }))
-          .sort((a, b) => b.count - a.count)
-          .slice(0, 8),
+        reports: reportsByStatus,
+        communes: publishedCommunes,
       },
     };
   });
