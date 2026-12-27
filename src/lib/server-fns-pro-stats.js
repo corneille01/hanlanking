@@ -5,6 +5,7 @@ import { toCsv } from "@/lib/csv";
 import { previousPeriod } from "@/lib/period";
 
 const listOf = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
+const refuse = (message, status = 403) => Object.assign(new Error(message), { status });
 
 const PAID = ["regle", "partiellement_rembourse"];
 const DONE = ["livree", "remise"];
@@ -251,6 +252,129 @@ export const getProStats = createServerFn({ method: "GET" })
       crowns,
       empty: false,
     };
+  });
+
+/**
+ * Exports du professionnel : commandes, produits vendus, avis et indicateurs.
+ * Toujours restreints aux points de vente du compte connecté.
+ */
+export const exportProData = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      vendor_id: z.string().max(80).optional(),
+      from: z.string().max(40).optional(),
+      to: z.string().max(40).optional(),
+      kind: z.enum(["commandes", "produits", "avis", "statistiques"]),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    const service = context.getBase44().asServiceRole;
+    const vendorPage = await service.entities.Vendor.filter(
+      { owner_email: context.user.email },
+      { limit: 50 },
+    );
+    const vendors = listOf(vendorPage);
+    const scope = data.vendor_id
+      ? vendors.filter((vendor) => vendor.id === data.vendor_id)
+      : vendors;
+    if (!scope.length) throw refuse("Aucun point de vente à exporter.");
+    const ids = scope.map((vendor) => vendor.id);
+    const stamp = `${(data.from || "debut").slice(0, 10)}_${(data.to || "aujourdhui").slice(0, 10)}`;
+
+    if (data.kind === "avis") {
+      const page = await service.entities.Review.filter({ vendor_id: { $in: ids } }, { limit: 300 });
+      const rows = listOf(page)
+        .filter((review) => within(review.created_date, data.from || null, data.to || null))
+        .map((review) => ({
+          Date: String(review.created_date || "").slice(0, 10),
+          Note: Number(review.rating || 0),
+          Commentaire: review.comment || "",
+          Publie: review.published === false ? "non" : "oui",
+        }));
+      if (!rows.length) throw refuse("Aucun avis sur cette période.", 404);
+      return { files: [{ filename: `hanlan-avis-${stamp}.csv`, csv: toCsv(rows) }] };
+    }
+
+    const page = await service.entities.Order.filter(
+      { vendor_id: { $in: ids } },
+      { sort: "-created_date", limit: 500 },
+    );
+    const orders = listOf(page).filter((order) =>
+      within(order.created_date, data.from || null, data.to || null),
+    );
+
+    if (data.kind === "commandes") {
+      const rows = orders.map((order) => ({
+        Reference: order.reference,
+        Date: String(order.created_date || "").slice(0, 10),
+        Etablissement: order.vendor_name,
+        Client: order.customer_name,
+        Mode: order.mode,
+        Statut: order.status,
+        Paiement: order.payment_status,
+        "Total FCFA": Number(order.total_xof || 0),
+        "Rembourse FCFA": Number(order.payment_refunded_amount || 0),
+      }));
+      if (!rows.length) throw refuse("Aucune commande sur cette période.", 404);
+      return { files: [{ filename: `hanlan-commandes-${stamp}.csv`, csv: toCsv(rows) }] };
+    }
+
+    const paid = orders.filter(
+      (order) => PAID.includes(order.payment_status) && !CANCELLED.includes(order.status),
+    );
+
+    if (data.kind === "produits") {
+      const tally = new Map();
+      const bump = (name, qty, amount) => {
+        if (!name) return;
+        const entry = tally.get(name) || { Produit: name, Quantite: 0, "Montant FCFA": 0 };
+        entry.Quantite += Number(qty) || 0;
+        entry["Montant FCFA"] += Number(amount) || 0;
+        tally.set(name, entry);
+      };
+      for (const order of paid) {
+        const menu = order.menu || {};
+        if (Number(menu.hanlan_xof) > 0) bump("Hanlan", 1, menu.hanlan_xof);
+        if (Number(menu.kpete_xof) > 0) bump("Kpèté", 1, menu.kpete_xof);
+        if (Number(menu.kpetessin_xof) > 0) bump("Kpètessin", 1, menu.kpetessin_xof);
+        for (const item of menu.accompagnements || []) bump(item.name, item.qty, item.line_xof);
+        for (const item of menu.boissons || []) bump(item.name, item.qty, item.line_xof);
+      }
+      const rows = [...tally.values()].sort((a, b) => b.Quantite - a.Quantite);
+      if (!rows.length) throw refuse("Aucune vente payée sur cette période.", 404);
+      return { files: [{ filename: `hanlan-produits-${stamp}.csv`, csv: toCsv(rows) }] };
+    }
+
+    // Statistiques : une ligne par établissement, plus la ligne cumulée.
+    const rows = scope.map((vendor) => {
+      const own = orders.filter((order) => order.vendor_id === vendor.id);
+      const stats = summarise(own);
+      return {
+        Etablissement: vendor.name,
+        Commandes: stats.orders,
+        Ventes: stats.sales,
+        "Chiffre d'affaires FCFA": stats.revenue_xof,
+        "Panier moyen FCFA": stats.average_xof,
+        "En attente": stats.pending,
+        Terminees: stats.done,
+        Annulees: stats.cancelled,
+      };
+    });
+    if (scope.length > 1) {
+      const all = summarise(orders);
+      rows.push({
+        Etablissement: "Tous mes établissements",
+        Commandes: all.orders,
+        Ventes: all.sales,
+        "Chiffre d'affaires FCFA": all.revenue_xof,
+        "Panier moyen FCFA": all.average_xof,
+        "En attente": all.pending,
+        Terminees: all.done,
+        Annulees: all.cancelled,
+      });
+    }
+    return { files: [{ filename: `hanlan-statistiques-${stamp}.csv`, csv: toCsv(rows) }] };
   });
 
 /** Export CSV des commandes du compte, limité à ses propres points de vente. */

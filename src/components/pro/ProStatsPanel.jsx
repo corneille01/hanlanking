@@ -14,7 +14,14 @@ import { VendorComparison } from "@/components/pro/VendorComparison";
 import { formatXof } from "@/lib/format";
 import { deltaPercent } from "@/lib/period";
 import { downloadCsv } from "@/lib/download";
-import { exportProOrders } from "@/lib/server-fns-pro-stats";
+import { exportProData } from "@/lib/server-fns-pro-stats";
+
+const EXPORTS = [
+  { key: "commandes", label: "Commandes" },
+  { key: "produits", label: "Produits vendus" },
+  { key: "avis", label: "Avis reçus" },
+  { key: "statistiques", label: "Statistiques" },
+];
 
 const Metric = ({ label, value, delta }) => (
   <div className="card p-[var(--s3)]">
@@ -61,18 +68,24 @@ const List = ({ title, items, amount }) => (
 
 /** Performances du point de vente sélectionné, ou de tous ceux du compte. */
 export function ProStatsPanel({ data, period }) {
-  const exportOrders = useServerFn(exportProOrders);
+  const exportData = useServerFn(exportProData);
   const [busy, setBusy] = useState(false);
+  const [kind, setKind] = useState("commandes");
   const stats = data.current;
 
   const runExport = async () => {
     setBusy(true);
     try {
-      const result = await exportOrders({
-        data: { vendor_id: data.scope || undefined, from: period.from, to: period.to },
+      const result = await exportData({
+        data: {
+          vendor_id: data.scope || undefined,
+          from: period.from,
+          to: period.to,
+          kind,
+        },
       });
-      downloadCsv(result.filename, result.csv);
-      toast.success(`${result.rows} commande(s) exportée(s).`);
+      for (const file of result.files) downloadCsv(file.filename, file.csv);
+      toast.success("Export prêt.");
     } catch (caught) {
       toast.error(caught?.message || "L'export n'a pas pu être préparé.");
     } finally {
@@ -89,15 +102,29 @@ export function ProStatsPanel({ data, period }) {
             {period.display} - heures du Bénin (UTC+1)
           </p>
         </div>
-        <button
-          type="button"
-          className="btn btn-outline text-[0.9rem]"
-          onClick={runExport}
-          disabled={busy}
-        >
-          <i className="fa-solid fa-file-csv" aria-hidden="true" />
-          {busy ? "Préparation…" : "Exporter les commandes (CSV)"}
-        </button>
+        <div className="flex flex-wrap items-center gap-[var(--s2)]">
+          <select
+            className="field w-auto"
+            value={kind}
+            onChange={(event) => setKind(event.target.value)}
+            aria-label="Données à exporter"
+          >
+            {EXPORTS.map((item) => (
+              <option key={item.key} value={item.key}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className="btn btn-outline text-[0.9rem]"
+            onClick={runExport}
+            disabled={busy}
+          >
+            <i className="fa-solid fa-file-csv" aria-hidden="true" />
+            {busy ? "Préparation…" : "Exporter (CSV)"}
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-[var(--s2)] sm:grid-cols-3 lg:grid-cols-4">

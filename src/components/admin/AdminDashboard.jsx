@@ -42,7 +42,11 @@ export function AdminDashboard({ data }) {
       <AdminStats stats={data.stats} />
 
       <div className="flex flex-wrap gap-[var(--s2)]">
-        <Link to="/admin/paiements" className="btn btn-primary">
+        <Link to="/admin/statistiques" className="btn btn-primary">
+          <i className="fa-solid fa-chart-line" aria-hidden="true" />
+          Statistiques de la plateforme
+        </Link>
+        <Link to="/admin/paiements" className="btn btn-outline">
           <i className="fa-solid fa-satellite-dish" aria-hidden="true" />
           Surveillance des paiements en temps réel
         </Link>
