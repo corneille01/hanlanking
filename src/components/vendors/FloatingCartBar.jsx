@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { formatXof } from "@/lib/format";
 
@@ -10,14 +9,12 @@ import { formatXof } from "@/lib/format";
  * identique au téléphone.
  */
 export function FloatingCartBar({ count, subtotal, minimum, onView }) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => { setMounted(true); }, []);
   const remaining = minimum > 0 ? Math.max(0, minimum - subtotal) : 0;
 
-  if (!mounted) return null;
+  if (typeof document === "undefined") return null;
 
   return createPortal(
-    <div role="region" aria-label="Votre sélection" className="barre-panier fixed inset-x-0 z-[45] border-t border-filet bg-surface px-[var(--s3)] py-[var(--s2)] shadow-[0_-4px_12px_var(--filet)]">
+    <div className="barre-panier fixed inset-x-0 z-40 border-t border-[var(--filet)] bg-[var(--surface)] px-[var(--s3)] py-[var(--s2)] shadow-[0_-4px_12px_var(--filet)]">
       <div className="mx-auto flex max-w-[720px] items-center gap-[var(--s3)]">
         <div className="min-w-0 flex-1">
           <p className="text-[0.75rem] leading-tight text-[var(--gris)]">

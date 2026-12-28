@@ -5,7 +5,6 @@ import { toast } from "sonner";
 import { updateReview, deleteReview } from "@/lib/server-fns-reviews";
 import { Stars, StarInput } from "@/components/reviews/Stars";
 import { ReviewMedia } from "@/components/reviews/ReviewMedia";
-import DeleteReviewDialog from "@/components/reviews/DeleteReviewDialog";
 
 /**
  * Liste des avis. Un avis est modifiable par son auteur, par le professionnel
@@ -48,6 +47,7 @@ export function ReviewList({ reviews, canManage = false, viewerId = "" }) {
   };
 
   const destroy = async (review) => {
+    if (!window.confirm("Supprimer définitivement cet avis ?")) return;
     setBusy(review.id);
     try {
       await remove({ data: { review_id: review.id } });
@@ -126,10 +126,15 @@ export function ReviewList({ reviews, canManage = false, viewerId = "" }) {
                       <i className="fa-solid fa-pen" aria-hidden="true" />
                       Modifier
                     </button>
-                    <DeleteReviewDialog
-                      busy={busy === review.id}
-                      onConfirm={() => destroy(review)}
-                    />
+                    <button
+                      type="button"
+                      className="btn btn-danger text-[0.8rem]"
+                      disabled={busy === review.id}
+                      onClick={() => destroy(review)}
+                    >
+                      <i className="fa-solid fa-trash" aria-hidden="true" />
+                      Supprimer
+                    </button>
                   </div>
                 ) : null}
               </>

@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { Logo } from "@/components/Logo";
-import ReaderVisibilityButton from "@/components/a11y/ReaderVisibilityButton";
 
 const COLUMNS = [
   {
@@ -58,7 +57,6 @@ export function SiteFooter() {
             Plateforme en construction. Les fiches marquées « Démo » sont des exemples fictifs,
             sans valeur contractuelle.
           </p>
-          <ReaderVisibilityButton />
         </div>
         {COLUMNS.map((column) => (
           <nav key={column.title} aria-label={column.title} className="text-center">

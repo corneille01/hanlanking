@@ -1,13 +1,27 @@
-import useReaderVisibility from "@/hooks/useReaderVisibility";
+import { useEffect, useState } from "react";
 
 /**
  * Affiche ou masque le bouton « Écouter » de la page. Le choix est conservé sur
- * l'appareil et modifiable depuis le menu et le pied de page, même sans compte.
+ * l'appareil : le bouton revient de lui-même à la visite suivante.
  */
 export function ReaderToggle() {
-  const { hidden, supported, setHidden } = useReaderVisibility();
+  const [hidden, setHidden] = useState(false);
+  const [supported, setSupported] = useState(false);
+
+  useEffect(() => {
+    setSupported("speechSynthesis" in window);
+    const read = () => setHidden(window.localStorage.getItem("hanlan-reader-hidden") === "1");
+    read();
+    window.addEventListener("hanlan-reader-visibility", read);
+    return () => window.removeEventListener("hanlan-reader-visibility", read);
+  }, []);
+
   if (!supported) return null;
-  const toggle = () => setHidden(!hidden);
+
+  const toggle = () => {
+    window.localStorage.setItem("hanlan-reader-hidden", hidden ? "0" : "1");
+    window.dispatchEvent(new Event("hanlan-reader-visibility"));
+  };
 
   return (
     <section className="card mt-[var(--s5)] p-[var(--s4)]">

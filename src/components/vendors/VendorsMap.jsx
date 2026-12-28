@@ -5,6 +5,7 @@ import { Link } from "@tanstack/react-router";
 import { MapSizing, MapTiles } from "@/components/vendors/MapSupport";
 import { formatXof } from "@/lib/format";
 import { PORTO_NOVO, positionOf } from "@/lib/geo-bounds";
+import "leaflet/dist/leaflet.css";
 
 /**
  * Marqueur géographique classique : goutte rouge, liseré blanc, point central.

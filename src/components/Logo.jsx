@@ -31,7 +31,7 @@ export function Logo() {
         src={BRAND.LOCKUP}
         alt="HANLAN"
         fittingType="fit"
-        className="hidden h-[46px] w-[138px] object-contain sm:block"
+        className="hidden h-[46px] w-auto object-contain mix-blend-multiply sm:block"
         onError={() => setBroken(true)}
       />
     </span>

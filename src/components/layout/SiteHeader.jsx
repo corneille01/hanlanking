@@ -7,7 +7,6 @@ import { useCart } from "@/lib/CartContext";
 import { useAuth } from "@/lib/AuthContext";
 import { useFavorites } from "@/lib/FavoritesContext";
 import { NotificationsBell } from "@/components/layout/NotificationsBell";
-import ReaderVisibilityButton from "@/components/a11y/ReaderVisibilityButton";
 
 // Chaque entrée du menu porte son icône, la même que dans la barre du bas.
 const NAV = [
@@ -234,7 +233,6 @@ export function SiteHeader() {
                 <i className="fa-solid fa-user text-[0.95em] text-[var(--kpete)]" aria-hidden="true" />
                 {isAuthenticated ? "Mon compte et mes commandes" : "Se connecter"}
               </Link>
-              <ReaderVisibilityButton className="flex min-h-[var(--cible-min)] items-center justify-start gap-[var(--s2)] border-b border-filet text-left font-semibold" />
               {isAuthenticated ? (
                 <button
                   type="button"

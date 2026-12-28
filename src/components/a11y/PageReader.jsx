@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import useReaderVisibility from "@/hooks/useReaderVisibility";
 
 const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "svg", "SVG", "CODE", "PRE"]);
 const MAX_CHUNK = 180;
@@ -50,15 +49,23 @@ export function PageReader() {
   const [rate, setRate] = useState(1);
   const [voices, setVoices] = useState([]);
   const [voiceName, setVoiceName] = useState("");
-  const { hidden, setHidden } = useReaderVisibility();
+  const [hidden, setHidden] = useState(false);
   const chunksRef = useRef([]);
   const rateRef = useRef(1);
   const voiceRef = useRef("");
 
-  // Le réglage se retrouve aussi dans le menu et le pied de page, sans connexion.
+  // Le bouton peut être masqué : le choix est conservé d'une visite à l'autre et
+  // se reprend depuis la page « Mon compte ».
+  useEffect(() => {
+    const read = () => setHidden(window.localStorage.getItem("hanlan-reader-hidden") === "1");
+    read();
+    window.addEventListener("hanlan-reader-visibility", read);
+    return () => window.removeEventListener("hanlan-reader-visibility", read);
+  }, []);
+
   const hideButton = () => {
-    stop();
-    setHidden(true);
+    window.localStorage.setItem("hanlan-reader-hidden", "1");
+    window.dispatchEvent(new Event("hanlan-reader-visibility"));
     setOpen(false);
   };
 

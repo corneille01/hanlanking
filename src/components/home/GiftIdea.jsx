@@ -13,7 +13,7 @@ export function GiftIdea() {
     <section className="u-section" aria-labelledby="cadeau-titre">
       <div className="u-container">
         <div className="card mx-auto max-w-[760px] p-[var(--s5)]">
-          <h2 id="cadeau-titre" className="font-titre text-[clamp(1.25rem,3vw,1.7rem)] font-extrabold">
+          <h2 id="cadeau-titre" className="font-titre text-[clamp(1.25rem,3vw,1.7rem)]">
             Offrir du HANLAN à un proche
           </h2>
           <p className="mt-[var(--s3)] text-[0.98rem] text-[var(--gris)]">

@@ -22,9 +22,8 @@ const STEPS = [
 export function LoyaltyProgram() {
   return (
     <section className="u-section" aria-labelledby="roi-cochon-titre">
-      <div className="u-container lg:max-w-none">
+      <div className="u-container">
         <SectionHeading
-          wide
           id="roi-cochon-titre"
           title="Le programme Roi cochon"
           intro="Le programme de fidélité de HANLAN récompense chaque commande payée chez un professionnel participant. Les cochons sont des points, jamais de l'argent."
@@ -36,9 +35,9 @@ export function LoyaltyProgram() {
               key={step.title}
               className="card w-full p-[var(--s5)] sm:w-[calc(50%-var(--s4))] lg:w-[calc(33.333%-var(--s4))]"
             >
-              <h3 className="text-center font-titre text-[1.1rem] font-extrabold uppercase tracking-[0.04em] text-[var(--gari)]">
+              <p className="font-titre text-[1.1rem] font-extrabold uppercase tracking-[0.04em] text-[var(--gari)]">
                 {step.title}
-              </h3>
+              </p>
               <p className="mt-[var(--s2)] text-[0.95rem] text-[var(--gris)]">{step.text}</p>
             </div>
           ))}

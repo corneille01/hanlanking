@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Image } from "@/components/ui/image";
+import { FourneePill } from "@/components/FourneePill";
 
 export function Hero() {
   const [query, setQuery] = useState("");
@@ -83,6 +84,9 @@ export function Hero() {
               fittingType="fill"
               className="h-full w-full object-cover"
             />
+          </div>
+          <div className="absolute bottom-[var(--s4)] left-[var(--s4)]">
+            <FourneePill since="mise à jour il y a 12 min" onImage />
           </div>
         </div>
       </div>
