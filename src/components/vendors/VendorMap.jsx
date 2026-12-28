@@ -70,7 +70,7 @@ export default function VendorMap({ vendor }) {
           center={[lat, lng]}
           zoom={15}
           scrollWheelZoom={false}
-          attributionControl={false}
+          attributionControl
           style={{ height: "100%", width: "100%" }}
         >
           <MapTiles />

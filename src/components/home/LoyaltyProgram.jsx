@@ -22,23 +22,24 @@ const STEPS = [
 export function LoyaltyProgram() {
   return (
     <section className="u-section" aria-labelledby="roi-cochon-titre">
-      <div className="u-container">
+      <div className="u-container lg:max-w-none">
         <SectionHeading
+          fullWidth
           id="roi-cochon-titre"
           title="Le programme Roi cochon"
           intro="Le programme de fidélité de HANLAN récompense chaque commande payée chez un professionnel participant. Les cochons sont des points, jamais de l'argent."
         />
 
-        <div className="mt-[var(--s5)] flex flex-wrap justify-center gap-[var(--s4)]">
+        <div className="mt-[var(--s5)] grid gap-[var(--s4)] sm:grid-cols-2 lg:grid-cols-3">
           {STEPS.map((step) => (
             <div
               key={step.title}
-              className="card w-full p-[var(--s5)] sm:w-[calc(50%-var(--s4))] lg:w-[calc(33.333%-var(--s4))]"
+              className="card min-w-0 p-[var(--s5)]"
             >
-              <p className="font-titre text-[1.1rem] font-extrabold uppercase tracking-[0.04em] text-[var(--gari)]">
+              <h3 className="text-center font-titre text-[1.1rem] font-extrabold uppercase tracking-[0.04em] text-[var(--gari)]">
                 {step.title}
-              </p>
-              <p className="mt-[var(--s2)] text-[0.95rem] text-[var(--gris)]">{step.text}</p>
+              </h3>
+              <p className="mt-[var(--s2)] text-center text-[0.95rem] text-[var(--gris)]">{step.text}</p>
             </div>
           ))}
         </div>

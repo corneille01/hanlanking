@@ -39,7 +39,7 @@ export function SiteHeader() {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-[var(--filet)] bg-[var(--cendre)] pt-[env(safe-area-inset-top)]">
-        <div className="u-container flex h-[72px] items-center gap-[var(--s2)]">
+        <div className="u-container flex min-h-[80px] items-center gap-[var(--s2)]">
           {/* Sur téléphone, la barre du bas suffit : pas de flèche de retour
               à côté du logo. */}
           {showBack ? (

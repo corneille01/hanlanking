@@ -12,7 +12,7 @@ export function Logo() {
 
   if (broken) {
     return (
-      <span className="font-titre text-[1.5rem] font-extrabold leading-none text-[var(--kpete)]">
+      <span className="font-titre text-[2rem] font-extrabold leading-none text-[var(--kpete)]">
         HANLAN
       </span>
     );
@@ -24,14 +24,14 @@ export function Logo() {
         src={BRAND.SQUARE}
         alt="HANLAN, le cochon couronné dans le H"
         fittingType="fit"
-        className="block h-[52px] w-[52px] object-contain sm:hidden"
+        className="block h-[64px] w-[64px] object-contain sm:hidden"
         onError={() => setBroken(true)}
       />
       <Image
         src={BRAND.LOCKUP}
         alt="HANLAN"
         fittingType="fit"
-        className="hidden h-[46px] w-auto object-contain mix-blend-multiply sm:block"
+        className="hidden h-[60px] w-[180px] object-contain sm:block"
         onError={() => setBroken(true)}
       />
     </span>

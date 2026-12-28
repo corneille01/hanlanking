@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { updateReview, deleteReview } from "@/lib/server-fns-reviews";
 import { Stars, StarInput } from "@/components/reviews/Stars";
 import { ReviewMedia } from "@/components/reviews/ReviewMedia";
+import DeleteReviewDialog from "@/components/reviews/DeleteReviewDialog";
 
 /**
  * Liste des avis. Un avis est modifiable par son auteur, par le professionnel
@@ -17,6 +18,7 @@ export function ReviewList({ reviews, canManage = false, viewerId = "" }) {
   const [editing, setEditing] = useState("");
   const [draft, setDraft] = useState({ rating: 0, comment: "" });
   const [busy, setBusy] = useState("");
+  const [deleting, setDeleting] = useState(null);
 
   if (!reviews.length) {
     return (
@@ -47,11 +49,11 @@ export function ReviewList({ reviews, canManage = false, viewerId = "" }) {
   };
 
   const destroy = async (review) => {
-    if (!window.confirm("Supprimer définitivement cet avis ?")) return;
     setBusy(review.id);
     try {
       await remove({ data: { review_id: review.id } });
       toast.success("Avis supprimé.");
+      setDeleting(null);
       await router.invalidate();
     } catch (caught) {
       toast.error(caught?.message || "L'avis n'a pas pu être supprimé.");
@@ -61,6 +63,7 @@ export function ReviewList({ reviews, canManage = false, viewerId = "" }) {
   };
 
   return (
+    <>
     <ul className="mt-[var(--s3)] divide-y divide-[var(--filet)] border-y border-[var(--filet)]">
       {reviews.map((review) => {
         const manageable = canManage || (viewerId && review.user_id === viewerId);
@@ -130,7 +133,7 @@ export function ReviewList({ reviews, canManage = false, viewerId = "" }) {
                       type="button"
                       className="btn btn-danger text-[0.8rem]"
                       disabled={busy === review.id}
-                      onClick={() => destroy(review)}
+                      onClick={() => setDeleting(review)}
                     >
                       <i className="fa-solid fa-trash" aria-hidden="true" />
                       Supprimer
@@ -143,5 +146,7 @@ export function ReviewList({ reviews, canManage = false, viewerId = "" }) {
         );
       })}
     </ul>
+    <DeleteReviewDialog open={Boolean(deleting)} busy={Boolean(busy)} onClose={() => setDeleting(null)} onConfirm={() => deleting && destroy(deleting)} />
+    </>
   );
 }

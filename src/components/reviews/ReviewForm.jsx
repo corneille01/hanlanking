@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { createReview } from "@/lib/server-fns-reviews";
 import { StarInput } from "@/components/reviews/Stars";
+import ReviewFilePicker from "@/components/reviews/ReviewFilePicker";
 
 const MAX_BYTES = 20 * 1024 * 1024;
 
@@ -104,15 +105,8 @@ export function ReviewForm({ vendorId, orderId }) {
         <label className="label" htmlFor="review-media">
           Ajouter un audio ou une vidéo (facultatif)
         </label>
-        <input
-          id="review-media"
-          type="file"
-          accept="audio/*,video/*"
-          onChange={onFile}
-          disabled={uploading || pending}
-          className="field file:mr-[var(--s2)] file:border-0 file:bg-transparent file:font-bold"
-        />
-        <p className="aide mt-[var(--s1)]">
+        <ReviewFilePicker onChange={onFile} uploading={uploading} disabled={uploading || pending} />
+        <p id="review-media-help" className="aide mt-[var(--s1)]">
           {uploading
             ? "Envoi du fichier…"
             : media

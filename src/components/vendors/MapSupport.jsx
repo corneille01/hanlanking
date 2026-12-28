@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { TileLayer, useMap } from "react-leaflet";
 
-const TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-const MAX_RETRIES = 3;
+const TILE_URL = "/api/public-routes/map-tiles/{z}/{x}/{y}";
 
 /**
  * Redimensionnement : les tuiles disparaissent quand la carte est calculée
@@ -40,28 +39,25 @@ export function MapSizing() {
   return null;
 }
 
-/**
- * Fond de carte : si le serveur de tuiles ne répond pas (réseau instable,
- * requête limitée), la couche est rechargée au lieu de laisser des carrés
- * gris, avec un nombre d'essais borné.
- */
+/** Fond sans clé API ; aucune boucle de rechargement ni URL anti-cache. */
 export function MapTiles() {
   const [attempt, setAttempt] = useState(0);
-
-  const retry = () => {
-    if (attempt >= MAX_RETRIES) return;
-    setTimeout(() => setAttempt((value) => value + 1), 900 * (attempt + 1));
-  };
+  const [failed, setFailed] = useState(false);
 
   return (
-    <TileLayer
-      key={attempt}
-      url={attempt ? `${TILE_URL}?r=${attempt}` : TILE_URL}
-      attribution="&copy; OpenStreetMap"
-      maxZoom={19}
-      keepBuffer={4}
-      updateWhenIdle={false}
-      eventHandlers={{ tileerror: retry }}
-    />
+    <>
+      <TileLayer key={attempt} url={TILE_URL} maxZoom={19} keepBuffer={2}
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        referrerPolicy="strict-origin-when-cross-origin" updateWhenIdle
+        eventHandlers={{ tileerror: () => setFailed(true) }} />
+      {failed ? (
+        <div className="absolute bottom-[24px] left-[var(--s2)] z-[1000] max-w-[calc(100%-1rem)] border border-filet bg-surface p-2 text-sm" role="status">
+          <span>Le fond de carte n'a pas pu être chargé.</span>
+          <button type="button" className="btn btn-primary ml-2 text-sm" onClick={() => { setFailed(false); setAttempt((value) => value + 1); }}>
+            Réessayer
+          </button>
+        </div>
+      ) : null}
+    </>
   );
 }

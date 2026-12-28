@@ -178,9 +178,11 @@
     height: auto;
   }
 
-  .leaflet-container .leaflet-tile {
-    height: 256px;
-    width: 256px;
+  .leaflet-container img.leaflet-tile {
+    height: 256px !important;
+    width: 256px !important;
+    border-radius: 0;
+    mix-blend-mode: normal !important;
   }
 
   /* Les textes longs (adresses, références, courriels) se coupent au lieu

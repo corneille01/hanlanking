@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import RestoreReaderButton from "@/components/a11y/RestoreReaderButton";
 
 const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "svg", "SVG", "CODE", "PRE"]);
 const MAX_CHUNK = 180;
@@ -54,8 +55,8 @@ export function PageReader() {
   const rateRef = useRef(1);
   const voiceRef = useRef("");
 
-  // Le bouton peut être masqué : le choix est conservé d'une visite à l'autre et
-  // se reprend depuis la page « Mon compte ».
+  // Un contrôle compact reste accessible sur chaque page, sans connexion,
+  // lorsque le bouton principal est masqué.
   useEffect(() => {
     const read = () => setHidden(window.localStorage.getItem("hanlan-reader-hidden") === "1");
     read();
@@ -63,8 +64,9 @@ export function PageReader() {
     return () => window.removeEventListener("hanlan-reader-visibility", read);
   }, []);
 
-  const hideButton = () => {
-    window.localStorage.setItem("hanlan-reader-hidden", "1");
+  const setReaderHidden = (value) => {
+    setHidden(value);
+    window.localStorage.setItem("hanlan-reader-hidden", value ? "1" : "0");
     window.dispatchEvent(new Event("hanlan-reader-visibility"));
     setOpen(false);
   };
@@ -138,7 +140,8 @@ export function PageReader() {
     setStatus("idle");
   };
 
-  if (!supported || hidden) return null;
+  if (!supported) return null;
+  if (hidden) return <RestoreReaderButton onRestore={() => setReaderHidden(false)} />;
 
   return (
     <div
@@ -234,7 +237,7 @@ export function PageReader() {
           <button
             type="button"
             className="btn btn-quiet mt-[var(--s3)] w-full text-[0.85rem]"
-            onClick={hideButton}
+            onClick={() => setReaderHidden(true)}
           >
             <i className="fa-solid fa-eye-slash" aria-hidden="true" />
             Masquer le bouton Écouter

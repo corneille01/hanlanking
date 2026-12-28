@@ -51,6 +51,7 @@ function SiteLayout() {
             <HomeReturn />
           </main>
           <SiteFooter />
+          <div id="menu-cart-overlay" />
           <BottomTabs />
           <NativeChrome />
           <ScrollTopButton />
