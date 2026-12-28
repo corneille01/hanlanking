@@ -1,22 +1,13 @@
-import { useRef } from "react";
 import { Link } from "@tanstack/react-router";
 import { VendorCard } from "@/components/VendorCard";
 import { SectionHeading } from "@/components/SectionHeading";
 
 /**
  * Trois professionnels maximum. Sur téléphone, les cartes défilent
- * horizontalement, une par écran, avec des flèches pour se repérer ; sur
- * tablette et ordinateur, elles restent côte à côte.
+ * horizontalement, une par écran ; sur tablette et ordinateur, elles restent
+ * côte à côte. Aucun bouton ne recouvre les cartes.
  */
 export function VendorRow({ vendors }) {
-  const scroller = useRef(null);
-
-  const scroll = (direction) => {
-    const node = scroller.current;
-    if (!node) return;
-    node.scrollBy({ left: direction * node.clientWidth, behavior: "smooth" });
-  };
-
   const items = vendors.slice(0, 3);
 
   return (
@@ -28,11 +19,13 @@ export function VendorRow({ vendors }) {
           intro="Grilladins de quartier, vendeuses d'akassa et de piron, restaurants de HANLAN : chaque fiche est vérifiée sur place, avec sa carte, ses prix, ses horaires et ses récompenses. Composez votre portion, recevez votre code de retrait et suivez la commande jusqu'à la remise."
         />
 
+        <p className="mt-[var(--s3)] text-center text-[0.85rem] text-[var(--gris)] sm:hidden">
+          <i className="fa-solid fa-arrows-left-right mr-[var(--s1)]" aria-hidden="true" />
+          Faites glisser vers la droite ou la gauche pour voir les autres cartes.
+        </p>
+
         <div className="relative mt-[var(--s5)]">
-          <div
-            ref={scroller}
-            className="flex snap-x snap-mandatory gap-[var(--s4)] overflow-x-auto pb-[var(--s2)] sm:snap-none sm:flex-wrap sm:justify-center sm:overflow-visible sm:pb-0"
-          >
+          <div className="flex snap-x snap-mandatory gap-[var(--s4)] overflow-x-auto pb-[var(--s2)] sm:snap-none sm:flex-wrap sm:justify-center sm:overflow-visible sm:pb-0">
             {items.map((vendor) => (
               <div
                 key={vendor.slug}
@@ -42,27 +35,6 @@ export function VendorRow({ vendors }) {
               </div>
             ))}
           </div>
-
-          {items.length > 1 ? (
-            <>
-              <button
-                type="button"
-                onClick={() => scroll(-1)}
-                aria-label="Professionnel précédent"
-                className="forme-ronde absolute left-0 top-1/2 z-10 flex h-[40px] w-[40px] -translate-y-1/2 items-center justify-center border border-[var(--filet)] bg-[var(--surface)] text-[var(--charbon)] shadow-[0_2px_10px_var(--filet)] sm:hidden"
-              >
-                <i className="fa-solid fa-chevron-left" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => scroll(1)}
-                aria-label="Professionnel suivant"
-                className="forme-ronde absolute right-0 top-1/2 z-10 flex h-[40px] w-[40px] -translate-y-1/2 items-center justify-center border border-[var(--filet)] bg-[var(--surface)] text-[var(--charbon)] shadow-[0_2px_10px_var(--filet)] sm:hidden"
-              >
-                <i className="fa-solid fa-chevron-right" aria-hidden="true" />
-              </button>
-            </>
-          ) : null}
         </div>
 
         <div className="mt-[var(--s5)] flex justify-center">

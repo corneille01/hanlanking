@@ -20,13 +20,17 @@ function Trends({ entries }) {
     <section className="u-section" aria-labelledby="tendances-titre">
       <div className="u-container">
         <SectionHeading id="tendances-titre" title="Tendances" intro={introFor(entries.length)} />
-        {/* Mêmes cartes, mêmes largeurs et mêmes espacements que la section
+        <p className="mt-[var(--s3)] text-center text-[0.85rem] text-[var(--gris)] sm:hidden">
+          <i className="fa-solid fa-arrows-left-right mr-[var(--s1)]" aria-hidden="true" />
+          Faites glisser vers la droite ou la gauche pour voir les autres cartes.
+        </p>
+        {/* Mêmes cartes, mêmes largeurs et même défilement que la section
             « Professionnels à découvrir ». */}
-        <div className="mt-[var(--s5)] flex flex-wrap justify-center gap-[var(--s4)]">
+        <div className="mt-[var(--s5)] flex snap-x snap-mandatory gap-[var(--s4)] overflow-x-auto pb-[var(--s2)] sm:snap-none sm:flex-wrap sm:justify-center sm:overflow-visible sm:pb-0">
           {entries.map((vendor) => (
             <div
               key={vendor.slug}
-              className="w-full sm:w-[calc(50%-var(--s4))] lg:w-[calc(33.333%-var(--s4))]"
+              className="w-full shrink-0 snap-center sm:w-[calc(50%-var(--s4))] lg:w-[calc(33.333%-var(--s4))]"
             >
               <VendorCard vendor={vendor} />
             </div>

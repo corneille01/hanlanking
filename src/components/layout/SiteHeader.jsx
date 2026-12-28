@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
+import { InfoHint } from "@/components/InfoHint";
 import { Logo } from "@/components/Logo";
 import { BackButton } from "@/components/layout/BackButton";
 import { useCart } from "@/lib/CartContext";
@@ -69,24 +70,40 @@ export function SiteHeader() {
           <div className="ml-auto flex items-center gap-[var(--s1)]">
             {/* Sur téléphone, la barre du bas porte déjà panier, Roi cochon et
                 compte : l'en-tête propose l'enregistrement du point de vente. */}
-            <Link
-              to="/pro"
-              aria-label="Enregistrer mon point de vente"
-              className="btn btn-gari btn-gari-blanc px-[var(--s3)] text-[0.85rem] font-extrabold lg:hidden"
-            >
-              <i className="fa-solid fa-shop text-[0.9em]" aria-hidden="true" />
-              Enregistrer un PDV
-            </Link>
+            <span className="relative inline-flex lg:hidden">
+              <Link
+                to="/pro"
+                aria-label="Enregistrer mon point de vente"
+                className="btn btn-gari btn-gari-blanc pl-[var(--s2)] pr-[calc(var(--s2)+20px)] text-[0.85rem] font-extrabold"
+              >
+                <i className="fa-solid fa-shop text-[0.9em]" aria-hidden="true" />
+                Enregistrer un PDV
+              </Link>
+              <span className="absolute right-[4px] top-1/2 -translate-y-1/2 [&_button]:border-[var(--blanc)] [&_button]:text-[var(--blanc)]">
+                <InfoHint label="PDV : point de vente">
+                  Un PDV est un point de vente : un établissement précis, avec sa propre adresse,
+                  sa carte, ses commandes et ses statistiques.
+                </InfoHint>
+              </span>
+            </span>
 
             {/* Bureau : le bouton d'enregistrement d'un point de vente, avant
                 que la navigation complète n'apparaisse. */}
-            <Link
-              to="/pro"
-              className="btn btn-gari btn-gari-blanc hidden px-[var(--s4)] text-[0.95rem] font-extrabold lg:inline-flex xl:hidden"
-            >
-              <i className="fa-solid fa-shop" aria-hidden="true" />
-              Enregistrer un PDV
-            </Link>
+            <span className="relative hidden lg:inline-flex xl:hidden">
+              <Link
+                to="/pro"
+                className="btn btn-gari btn-gari-blanc px-[var(--s4)] pr-[calc(var(--s4)+22px)] text-[0.95rem] font-extrabold"
+              >
+                <i className="fa-solid fa-shop" aria-hidden="true" />
+                Enregistrer un PDV
+              </Link>
+              <span className="absolute right-[4px] top-1/2 -translate-y-1/2 [&_button]:border-[var(--blanc)] [&_button]:text-[var(--blanc)]">
+                <InfoHint label="PDV : point de vente">
+                  Un PDV est un point de vente : un établissement précis, avec sa propre adresse,
+                  sa carte, ses commandes et ses statistiques.
+                </InfoHint>
+              </span>
+            </span>
 
             <Link to="/vendeurs" className="btn btn-commander hidden text-[0.9rem] md:inline-flex">
               <i className="fa-solid fa-utensils" aria-hidden="true" />

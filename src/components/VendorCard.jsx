@@ -43,7 +43,7 @@ export function VendorCard({ vendor, distance = null }) {
           {distance ? ` - à ${distance}` : ""}
         </p>
         <div className="mt-[var(--s3)] flex flex-wrap items-center gap-x-[var(--s4)] gap-y-[var(--s2)]">
-          <OpenTag open={vendor.is_open} />
+          <OpenTag vendor={vendor} />
           {vendor.crown_earn ? (
             <CrownBadge compact rewards={vendor.crown_rewards_available} />
           ) : null}

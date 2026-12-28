@@ -6,6 +6,28 @@ import { toCsv } from "@/lib/csv";
 const listOf = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
 const rowsOf = (result) => result?.rows || [];
 
+/**
+ * Barème du Roi cochon : une boisson locale, une portion d'akassa et une boule
+ * de piron, aux coûts fixés dans les réglages du programme. Ce sont les seules
+ * récompenses du programme, jamais des remises en argent.
+ */
+function rewardCatalog(settings, balance) {
+  const cost = (value, fallback) => {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed) : fallback;
+  };
+  return [
+    { key: "boisson", name: "Boisson locale", cost: cost(settings.cost_boisson, 5) },
+    { key: "akassa", name: "Portion d'akassa", cost: cost(settings.cost_akassa, 8) },
+    { key: "piron", name: "Boule de piron", cost: cost(settings.cost_piron, 10) },
+  ].map((item) => ({
+    id: item.key,
+    name: item.name,
+    cost: item.cost,
+    missing: Math.max(0, item.cost - Number(balance || 0)),
+  }));
+}
+
 const MONTHS = [
   "janv.",
   "févr.",
@@ -95,7 +117,7 @@ export const getCustomerDashboard = createServerFn({ method: "GET" })
         groupBy: "kind",
         sum: ["points"],
       }),
-      service.entities.CrownReward.filter({ is_active: true }, { sort: "position", limit: 20 }),
+      service.entities.CrownSetting.filter({ key: "programme" }, { limit: 1 }),
       service.entities.Order.filter(periodQuery, { sort: "-created_date", limit: 60 }),
     ]);
 
@@ -129,6 +151,7 @@ export const getCustomerDashboard = createServerFn({ method: "GET" })
     };
 
     const orders = listOf(ordersPage);
+    const settings = listOf(rewardsPage)[0] || {};
 
     return {
       period: { from: data.from || "", to: data.to || "" },
@@ -170,15 +193,9 @@ export const getCustomerDashboard = createServerFn({ method: "GET" })
         .sort((a, b) => a.key.localeCompare(b.key)),
       crowns: {
         ...crowns,
-        next: listOf(rewardsPage)
-          .map((reward) => ({
-            id: reward.id,
-            name: reward.name,
-            cost: Math.round(Number(reward.cost_points) || 0),
-            missing: Math.max(0, Math.round(Number(reward.cost_points) || 0) - crowns.balance),
-          }))
-          .filter((reward) => reward.missing > 0)
-          .slice(0, 3),
+        // Barème réel du Roi cochon : une boisson locale, une portion d'akassa
+        // ou une boule de piron, aux coûts fixés dans les réglages du programme.
+        next: rewardCatalog(settings, crowns.balance).filter((reward) => reward.missing > 0),
       },
       orders: orders.map((order) => ({
         id: order.id,

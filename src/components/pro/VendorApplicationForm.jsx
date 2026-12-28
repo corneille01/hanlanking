@@ -6,6 +6,7 @@ import { applyAsVendor } from "@/lib/server-fns";
 import { GeoPicker } from "@/components/geo/GeoPicker";
 import { UploadField } from "@/components/pro/UploadField";
 import { WEEK_DAYS, closedDaysToText } from "@/lib/benin-geo";
+import { hoursText } from "@/lib/opening";
 
 const CATEGORIES = [
   "Grillard",
@@ -104,7 +105,10 @@ export function VendorApplicationForm({ onCreated }) {
           email: String(form.get("email") || ""),
           owner_name: String(form.get("owner_name") || ""),
           owner_phone: String(form.get("owner_phone") || ""),
-          hours: String(form.get("hours") || ""),
+          hours: hoursText(
+            String(form.get("open_time") || ""),
+            String(form.get("close_time") || ""),
+          ),
           closed_days: closedDaysToText(closedDays),
           prep_minutes: Number(form.get("prep_minutes") || 0),
           min_order_xof: Number(form.get("min_order_xof") || 0),
@@ -288,12 +292,23 @@ export function VendorApplicationForm({ onCreated }) {
           </h3>
           <div className="grid gap-[var(--s3)] sm:grid-cols-2">
             <label className="text-[0.85rem]">
-              <span className="font-bold">Horaires d'ouverture</span>
+              <span className="font-bold">Heure d'ouverture</span>
               <input
-                name="hours"
+                name="open_time"
+                type="time"
+                defaultValue="11:00"
                 className="field mt-[2px]"
-                maxLength={160}
-                placeholder="Ex. 11 h – 22 h"
+                required
+              />
+            </label>
+            <label className="text-[0.85rem]">
+              <span className="font-bold">Heure de fermeture</span>
+              <input
+                name="close_time"
+                type="time"
+                defaultValue="22:00"
+                className="field mt-[2px]"
+                required
               />
             </label>
             <label className="text-[0.85rem]">

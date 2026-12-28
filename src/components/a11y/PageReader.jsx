@@ -49,9 +49,25 @@ export function PageReader() {
   const [rate, setRate] = useState(1);
   const [voices, setVoices] = useState([]);
   const [voiceName, setVoiceName] = useState("");
+  const [hidden, setHidden] = useState(false);
   const chunksRef = useRef([]);
   const rateRef = useRef(1);
   const voiceRef = useRef("");
+
+  // Le bouton peut être masqué : le choix est conservé d'une visite à l'autre et
+  // se reprend depuis la page « Mon compte ».
+  useEffect(() => {
+    const read = () => setHidden(window.localStorage.getItem("hanlan-reader-hidden") === "1");
+    read();
+    window.addEventListener("hanlan-reader-visibility", read);
+    return () => window.removeEventListener("hanlan-reader-visibility", read);
+  }, []);
+
+  const hideButton = () => {
+    window.localStorage.setItem("hanlan-reader-hidden", "1");
+    window.dispatchEvent(new Event("hanlan-reader-visibility"));
+    setOpen(false);
+  };
 
   useEffect(() => {
     rateRef.current = rate;
@@ -122,7 +138,7 @@ export function PageReader() {
     setStatus("idle");
   };
 
-  if (!supported) return null;
+  if (!supported || hidden) return null;
 
   return (
     <div
@@ -214,6 +230,15 @@ export function PageReader() {
                 ? "Lecture en pause."
                 : "La page entière sera lue à voix haute."}
           </p>
+
+          <button
+            type="button"
+            className="btn btn-quiet mt-[var(--s3)] w-full text-[0.85rem]"
+            onClick={hideButton}
+          >
+            <i className="fa-solid fa-eye-slash" aria-hidden="true" />
+            Masquer le bouton Écouter
+          </button>
         </PopoverContent>
       </Popover>
     </div>

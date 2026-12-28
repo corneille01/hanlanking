@@ -8,6 +8,7 @@ import { Image } from "@/components/ui/image";
 import { GeoPicker } from "@/components/geo/GeoPicker";
 import { UploadField } from "@/components/pro/UploadField";
 import { WEEK_DAYS, textToClosedDays } from "@/lib/benin-geo";
+import { hoursInputs, hoursText } from "@/lib/opening";
 
 /** Photo de profil + informations publiques du professionnel. */
 export function ProProfilePanel({ vendor }) {
@@ -20,6 +21,7 @@ export function ProProfilePanel({ vendor }) {
   const [video, setVideo] = useState(vendor.video_url || "");
   const [promo, setPromo] = useState(vendor.promo_image_url || "");
   const closed = textToClosedDays(vendor.closed_days);
+  const hours = hoursInputs(vendor.hours);
 
   const upload = async (file) => {
     if (!file) return;
@@ -105,7 +107,7 @@ export function ProProfilePanel({ vendor }) {
           owner_phone: text("owner_phone"),
           video_url: video,
           promo_image_url: promo,
-          hours: text("hours"),
+          hours: hoursText(text("open_time"), text("close_time")),
           closed_days: form.getAll("closed_days").map(String).join(", "),
           delivery_zones: text("delivery_zones"),
           min_order_xof: num("min_order_xof"),
@@ -228,8 +230,22 @@ export function ProProfilePanel({ vendor }) {
             <input name="landmark" defaultValue={vendor.landmark || ""} className="field mt-[2px]" />
           </label>
           <label className="text-[0.85rem]">
-            <span className="font-bold">Horaires</span>
-            <input name="hours" defaultValue={vendor.hours || ""} className="field mt-[2px]" />
+            <span className="font-bold">Heure d'ouverture</span>
+            <input
+              name="open_time"
+              type="time"
+              defaultValue={hours.open}
+              className="field mt-[2px]"
+            />
+          </label>
+          <label className="text-[0.85rem]">
+            <span className="font-bold">Heure de fermeture</span>
+            <input
+              name="close_time"
+              type="time"
+              defaultValue={hours.close}
+              className="field mt-[2px]"
+            />
           </label>
           <fieldset className="text-[0.85rem] sm:col-span-2">
             <legend className="font-bold">Jours de fermeture</legend>

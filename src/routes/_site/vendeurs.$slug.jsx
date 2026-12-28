@@ -109,7 +109,7 @@ function VendorPage() {
               <p className="mt-[var(--s1)] text-[1rem] text-[var(--gris)]">{vendor.tagline}</p>
             ) : null}
             <div className="mt-[var(--s3)] flex flex-wrap items-center gap-x-[var(--s3)] gap-y-[var(--s2)]">
-              <OpenTag open={vendor.is_open} />
+              <OpenTag vendor={vendor} />
               {vendor.verified ? <VerifiedBadge /> : null}
               <span className="text-[0.9rem] text-[var(--gris)]">
                 {vendor.commune}

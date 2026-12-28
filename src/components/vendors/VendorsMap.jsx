@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import L from "leaflet";
-import { MapContainer, Marker, TileLayer, useMap } from "react-leaflet";
+import { MapContainer, Marker, useMap } from "react-leaflet";
 import { Link } from "@tanstack/react-router";
+import { MapSizing, MapTiles } from "@/components/vendors/MapSupport";
 import { formatXof } from "@/lib/format";
 import { PORTO_NOVO, positionOf } from "@/lib/geo-bounds";
 import "leaflet/dist/leaflet.css";
@@ -19,25 +20,6 @@ const pinIcon = (active) =>
     iconSize: [active ? 34 : 28, active ? 46 : 38],
     iconAnchor: [active ? 17 : 14, active ? 46 : 38],
   });
-
-/** Recalcule la taille des tuiles une fois le conteneur réellement affiché. */
-function Resize() {
-  const map = useMap();
-  useEffect(() => {
-    const invalidate = () => map.invalidateSize();
-    const timer = setTimeout(invalidate, 120);
-    const observer = new ResizeObserver(invalidate);
-    const parent = map.getContainer()?.parentElement;
-    if (parent) observer.observe(parent);
-    window.addEventListener("resize", invalidate);
-    return () => {
-      clearTimeout(timer);
-      observer.disconnect();
-      window.removeEventListener("resize", invalidate);
-    };
-  }, [map]);
-  return null;
-}
 
 function FitPoints({ points }) {
   const map = useMap();
@@ -75,11 +57,8 @@ export default function VendorsMap({ vendors, selectedId, onSelect }) {
           attributionControl
           style={{ height: "100%", width: "100%" }}
         >
-          <TileLayer
-            attribution="&copy; OpenStreetMap"
-            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-          />
-          <Resize />
+          <MapTiles />
+          <MapSizing />
           <FitPoints points={points} />
           {located.map(({ vendor, point }) => (
             <Marker

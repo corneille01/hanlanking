@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import L from "leaflet";
-import { MapContainer, Marker, TileLayer, useMap } from "react-leaflet";
+import { MapContainer, Marker } from "react-leaflet";
 import { positionOf } from "@/lib/geo-bounds";
+import { MapSizing, MapTiles } from "@/components/vendors/MapSupport";
 import "leaflet/dist/leaflet.css";
 
 /** Marqueur classique : goutte rouge à liseré blanc. */
@@ -24,22 +25,6 @@ const distanceKm = (from, to) => {
     Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 };
-
-function Resize() {
-  const map = useMap();
-  useEffect(() => {
-    const invalidate = () => map.invalidateSize();
-    const timer = setTimeout(invalidate, 120);
-    const observer = new ResizeObserver(invalidate);
-    const parent = map.getContainer()?.parentElement;
-    if (parent) observer.observe(parent);
-    return () => {
-      clearTimeout(timer);
-      observer.disconnect();
-    };
-  }, [map]);
-  return null;
-}
 
 /** Position du professionnel sur une carte intégrée, sans sortir de la plateforme. */
 export default function VendorMap({ vendor }) {
@@ -88,8 +73,8 @@ export default function VendorMap({ vendor }) {
           attributionControl={false}
           style={{ height: "100%", width: "100%" }}
         >
-          <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
-          <Resize />
+          <MapTiles />
+          <MapSizing />
           <Marker position={[lat, lng]} icon={pinIcon()} title={vendor.name} />
         </MapContainer>
       </div>
