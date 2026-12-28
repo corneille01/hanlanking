@@ -130,7 +130,7 @@ function CheckoutPage() {
       });
       clear();
       navigate({
-        to: "/commandes/$orderId",
+        to: "/paiement/$orderId",
         params: { orderId: result.id },
         search: { code: result.access_code },
       });
