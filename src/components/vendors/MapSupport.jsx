@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { TileLayer, useMap } from "react-leaflet";
 
-const TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-const MAX_RETRIES = 3;
+const TILE_SOURCES = [
+  { url: "https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>' },
+  { url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' },
+];
 
 /**
  * Redimensionnement : les tuiles disparaissent quand la carte est calculée
@@ -40,28 +42,39 @@ export function MapSizing() {
   return null;
 }
 
-/**
- * Fond de carte : si le serveur de tuiles ne répond pas (réseau instable,
- * requête limitée), la couche est rechargée au lieu de laisser des carrés
- * gris, avec un nombre d'essais borné.
- */
+/** Fond indépendant du serveur OSM, avec un seul basculement de secours. */
 export function MapTiles() {
-  const [attempt, setAttempt] = useState(0);
-
+  const [source, setSource] = useState(0);
+  const [generation, setGeneration] = useState(0);
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
   const retry = () => {
-    if (attempt >= MAX_RETRIES) return;
-    setTimeout(() => setAttempt((value) => value + 1), 900 * (attempt + 1));
+    setLoaded(false);
+    setFailed(false);
+    setSource(0);
+    setGeneration((value) => value + 1);
   };
-
   return (
-    <TileLayer
-      key={attempt}
-      url={attempt ? `${TILE_URL}?r=${attempt}` : TILE_URL}
-      attribution="&copy; OpenStreetMap"
-      maxZoom={19}
-      keepBuffer={4}
-      updateWhenIdle={false}
-      eventHandlers={{ tileerror: retry }}
-    />
+    <>
+      <TileLayer
+        key={`${source}-${generation}`}
+        {...TILE_SOURCES[source]}
+        maxZoom={19}
+        keepBuffer={2}
+        referrerPolicy="strict-origin-when-cross-origin"
+        eventHandlers={{
+          tileload: () => setLoaded(true),
+          tileerror: () => {
+            if (source === 0) { setLoaded(false); setSource(1); }
+            else setFailed(true);
+          },
+        }}
+      />
+      {failed || !loaded ? (
+        <div role="status" className="absolute bottom-[var(--s5)] left-[var(--s2)] right-[var(--s2)] z-[1000] border border-filet bg-surface p-[var(--s2)] text-center text-[0.8rem] text-charbon">
+          {failed ? <>Fond de carte indisponible. <button type="button" className="lien px-[var(--s2)]" onClick={retry}>Réessayer</button></> : "Chargement du fond de carte…"}
+        </div>
+      ) : null}
+    </>
   );
 }

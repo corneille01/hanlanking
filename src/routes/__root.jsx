@@ -7,6 +7,7 @@ import { AuthProvider } from "@/lib/AuthContext";
 import { BRAND } from "@/lib/brand";
 import { Base44Scripts } from "base44:document";
 import appCss from "@/index.css?url";
+import leafletCss from "leaflet/dist/leaflet.css?url";
 
 export const Route = createRootRoute({
   // Per-page <title>/meta come from each route's head(); this is the shared base.
@@ -25,6 +26,7 @@ export const Route = createRootRoute({
     links: [
       { rel: "icon", href: BRAND.ROUND },
       { rel: "apple-touch-icon", href: BRAND.ROUND },
+      { rel: "stylesheet", href: leafletCss },
       { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },

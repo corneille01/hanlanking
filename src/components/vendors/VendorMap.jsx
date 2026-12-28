@@ -3,7 +3,6 @@ import L from "leaflet";
 import { MapContainer, Marker } from "react-leaflet";
 import { positionOf } from "@/lib/geo-bounds";
 import { MapSizing, MapTiles } from "@/components/vendors/MapSupport";
-import "leaflet/dist/leaflet.css";
 
 /** Marqueur classique : goutte rouge à liseré blanc. */
 const pinIcon = () =>
@@ -70,7 +69,7 @@ export default function VendorMap({ vendor }) {
           center={[lat, lng]}
           zoom={15}
           scrollWheelZoom={false}
-          attributionControl={false}
+          attributionControl
           style={{ height: "100%", width: "100%" }}
         >
           <MapTiles />

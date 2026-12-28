@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { LoaderCircle, Paperclip } from "lucide-react";
 import { useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -18,6 +19,7 @@ export function ReviewForm({ vendorId, orderId }) {
   const [uploading, setUploading] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const fileInput = useRef(null);
 
   const onFile = async (event) => {
     const file = event.target.files?.[0];
@@ -105,13 +107,24 @@ export function ReviewForm({ vendorId, orderId }) {
           Ajouter un audio ou une vidéo (facultatif)
         </label>
         <input
+          ref={fileInput}
           id="review-media"
           type="file"
           accept="audio/*,video/*"
           onChange={onFile}
           disabled={uploading || pending}
-          className="field file:mr-[var(--s2)] file:border-0 file:bg-transparent file:font-bold"
+          className="sr-only"
+          tabIndex={-1}
         />
+        <button
+          type="button"
+          className="btn btn-outline w-full sm:w-auto"
+          disabled={uploading || pending}
+          onClick={() => fileInput.current?.click()}
+        >
+          {uploading ? <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Paperclip className="h-5 w-5" aria-hidden="true" />}
+          {uploading ? "Envoi du fichier…" : "Choisir un fichier"}
+        </button>
         <p className="aide mt-[var(--s1)]">
           {uploading
             ? "Envoi du fichier…"

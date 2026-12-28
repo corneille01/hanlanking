@@ -26,8 +26,8 @@ export function Manifesto() {
           <Image
             src="https://base44.app/api/apps/6b1f47313396fd1eadc954e3/files/mp/public/6b1f47313396fd1eadc954e3/e3ce2213d0a1f7f77f9c6ef0ca52fd08_statue-porto-novo.png"
             alt="Statue monumentale de Porto-Novo sous un ciel doré au coucher du soleil"
-            fittingType="fill"
-            className="h-full w-full object-cover"
+            fittingType="fit"
+            className="h-full w-full object-contain"
           />
         </div>
       </div>

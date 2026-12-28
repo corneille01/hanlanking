@@ -178,9 +178,12 @@
     height: auto;
   }
 
-  .leaflet-container .leaflet-tile {
+  .leaflet-container img.leaflet-tile {
     height: 256px;
     width: 256px;
+    /* Évite les tuiles transparentes dans certains moteurs Safari/WebView. */
+    mix-blend-mode: normal !important;
+    border-radius: 0;
   }
 
   /* Les textes longs (adresses, références, courriels) se coupent au lieu
