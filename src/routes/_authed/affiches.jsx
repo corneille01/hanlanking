@@ -12,8 +12,8 @@ export const Route = createFileRoute("/_authed/affiches")({
 function Poster({ vendor }) {
   const [src, setSrc] = useState("");
   useEffect(() => {
-    QRCode.toDataURL(`${window.location.origin}/retrait/${vendor.id}`, { width: 600, margin: 2 }).then(setSrc);
-  }, [vendor.id]);
+    QRCode.toDataURL(`${window.location.origin}/retrait/${vendor.id}?s=${vendor.s}`, { width: 600, margin: 2 }).then(setSrc);
+  }, [vendor.id, vendor.s]);
   return (
     <figure className="card p-[var(--s4)] text-center">
       {src ? <img src={src} alt={`QR code de retrait de ${vendor.name}`} className="mx-auto w-full max-w-[280px]" /> : null}

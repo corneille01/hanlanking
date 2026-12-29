@@ -408,6 +408,9 @@
     "total_xof": {
       "type": "number"
     },
+    "courier_email": {
+      "type": "string"
+    },
     "picked_up_at": {
       "type": "string"
     },

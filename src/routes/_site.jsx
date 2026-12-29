@@ -6,6 +6,7 @@ import { BottomTabs } from "@/components/layout/BottomTabs";
 import { NativeChrome } from "@/components/native/NativeChrome";
 import { HomeReturn } from "@/components/layout/HomeReturn";
 import { ScrollTopButton } from "@/components/layout/ScrollTopButton";
+import { rememberOrderAccess } from "@/lib/order-access";
 import { SectionTabs } from "@/components/layout/SectionTabs";
 import { CartProvider } from "@/lib/CartContext";
 import { FavoritesProvider } from "@/lib/FavoritesContext";
@@ -25,6 +26,7 @@ function SiteLayout() {
     // Chaque nouvelle page s'ouvre en haut : la transition ne déroule jamais
     // le contenu depuis le bas.
     window.scrollTo(0, 0);
+    rememberOrderAccess(pathname, window.location.search);
     const node = contentRef.current;
     if (!node) return;
     node.classList.remove("page-enter");
