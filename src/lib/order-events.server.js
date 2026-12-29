@@ -9,6 +9,7 @@ import {
   roundPoints,
 } from "@/lib/crowns";
 import { notify } from "@/lib/notify.server";
+import { recordVendorPayout } from "@/lib/payout.server";
 import { addDays, allocateLots, availablePoints, buildLots } from "@/lib/crown-lots";
 import { costsOf, loadSettings } from "@/lib/crowns.server";
 
@@ -259,6 +260,10 @@ export async function afterOrderStatusChange(service, order, status) {
   }
 
   if (status === "livree" || status === "remise") {
+    // Le professionnel devient payable une fois la commande sortie de chez lui.
+    if (["regle", "partiellement_rembourse"].includes(order.payment_status)) {
+      await recordVendorPayout(service, order);
+    }
     await grantCrowns(service, order);
   }
 

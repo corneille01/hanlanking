@@ -408,6 +408,12 @@
     "total_xof": {
       "type": "number"
     },
+    "picked_up_at": {
+      "type": "string"
+    },
+    "picked_up_by": {
+      "type": "string"
+    },
     "pickup_code": {
       "type": "string"
     },

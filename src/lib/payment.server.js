@@ -1,5 +1,4 @@
 import { afterPaymentConfirmed, afterOrderStatusChange } from "@/lib/order-events.server";
-import { recordVendorPayout } from "@/lib/payout.server";
 import { FINANCIAL_STATUS } from "@/lib/payment-status";
 import { paymentError } from "@/lib/payment-lock.server";
 
@@ -51,7 +50,6 @@ export async function applyVerifiedPayment(service, order, verified) {
       await service.entities.Order.update(paid.id, { payment_issue: "Paiement encaissé. Le stock doit être régularisé avant la préparation." });
       throw error;
     }
-    await recordVendorPayout(service, paid);
     await afterPaymentConfirmed(service, paid);
     await service.entities.Order.update(paid.id, { payment_effects_done: true, stock_holds: [], stock_hold_until: "" });
     const { notifyPaymentConfirmed } = await import("@/lib/payment-notify.server");
@@ -59,7 +57,7 @@ export async function applyVerifiedPayment(service, order, verified) {
   }
   if (["refunded", "partially_refunded", "disputed"].includes(state)) {
     await service.entities.Payout.updateMany({ order_id: order.id, status: { $ne: "envoye" } }, {
-      $set: { amount_xof: Math.max(0, amount - Number(verified.refunded_amount || 0) - Number(order.delivery_commission_xof || 0)), status: "echoue", note: "Reversement suspendu : " + state },
+      $set: { amount_xof: Math.max(0, Number(order.subtotal_xof || 0) - Number(order.discount_xof || 0) - Number(verified.refunded_amount || 0)), status: "echoue", note: "Reversement suspendu : " + state },
     });
     if (state === "refunded") await afterOrderStatusChange(service, paid, "remboursee");
   }

@@ -20,7 +20,11 @@ export async function recordVendorPayout(service, order) {
   const vendor = await service.entities.Vendor.get(order.vendor_id).catch(() => null);
   const phone = String(vendor?.payout_phone || vendor?.phone || "").trim();
   const total = Math.round(Number(order.total_xof) || 0);
-  const commission = Math.round(Number(order.delivery_commission_xof) || 0);
+  // Produits uniquement : la livraison n'appartient pas au professionnel.
+  const products = Math.max(0, Math.round(Number(order.subtotal_xof || 0) - Number(order.discount_xof || 0)));
+  const due = Math.max(0, products - Math.round(Number(order.payment_refunded_amount) || 0));
+  // Aucun taux de commission sur les produits n'est défini à ce jour.
+  const commission = 0;
 
   return service.entities.Payout.create({
     order_id: order.id,
@@ -31,7 +35,7 @@ export async function recordVendorPayout(service, order) {
     payout_phone: phone,
     total_xof: total,
     commission_xof: commission,
-    amount_xof: Math.max(0, total - commission),
+    amount_xof: due,
     provider: order.payment_provider || "kkiapay",
     reference: order.payment_reference || "",
     status: vendor?.is_demo || !vendor?.owner_email ? "echoue" : phone ? "a_reverser" : "telephone_manquant",
