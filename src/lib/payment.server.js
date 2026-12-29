@@ -1,3 +1,4 @@
+import { vendorShare } from "@/lib/commission";
 import { afterPaymentConfirmed, afterOrderStatusChange } from "@/lib/order-events.server";
 import { FINANCIAL_STATUS } from "@/lib/payment-status";
 import { paymentError } from "@/lib/payment-lock.server";
@@ -56,8 +57,12 @@ export async function applyVerifiedPayment(service, order, verified) {
     await notifyPaymentConfirmed(service, paid);
   }
   if (["refunded", "partially_refunded", "disputed"].includes(state)) {
+    if (state === "refunded") {
+      await service.entities.DeliveryPayout.updateMany({ order_id: order.id, status: "a_reverser" }, { $set: { status: "annule" } });
+    }
     await service.entities.Payout.updateMany({ order_id: order.id, status: { $ne: "envoye" } }, {
-      $set: { amount_xof: Math.max(0, Number(order.subtotal_xof || 0) - Number(order.discount_xof || 0) - Number(verified.refunded_amount || 0)), status: "echoue", note: "Reversement suspendu : " + state },
+      $set: { amount_xof: vendorShare(order, verified.refunded_amount).due,
+      commission_xof: vendorShare(order, verified.refunded_amount).commission, status: "echoue", note: "Reversement suspendu : " + state },
     });
     if (state === "refunded") await afterOrderStatusChange(service, paid, "remboursee");
   }

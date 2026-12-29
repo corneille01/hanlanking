@@ -1,3 +1,4 @@
+import { deliveryShare, vendorShare } from "@/lib/commission";
 const listOf = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
 
 /**
@@ -20,11 +21,7 @@ export async function recordVendorPayout(service, order) {
   const vendor = await service.entities.Vendor.get(order.vendor_id).catch(() => null);
   const phone = String(vendor?.payout_phone || vendor?.phone || "").trim();
   const total = Math.round(Number(order.total_xof) || 0);
-  // Produits uniquement : la livraison n'appartient pas au professionnel.
-  const products = Math.max(0, Math.round(Number(order.subtotal_xof || 0) - Number(order.discount_xof || 0)));
-  const due = Math.max(0, products - Math.round(Number(order.payment_refunded_amount) || 0));
-  // Aucun taux de commission sur les produits n'est défini à ce jour.
-  const commission = 0;
+  const { commission, due } = vendorShare(order);
 
   return service.entities.Payout.create({
     order_id: order.id,
@@ -40,5 +37,23 @@ export async function recordVendorPayout(service, order) {
     reference: order.payment_reference || "",
     status: vendor?.is_demo || !vendor?.owner_email ? "echoue" : phone ? "a_reverser" : "telephone_manquant",
     note: vendor?.is_demo || !vendor?.owner_email ? "Reversement suspendu : aucun compte professionnel réel rattaché." : phone ? "" : "Numéro de reversement à renseigner par le professionnel.",
+  });
+}
+
+/** Reversement du partenaire de livraison, indépendant de celui du professionnel. */
+export async function recordDeliveryPayout(service, order) {
+  if (order.payment_environment === "test" || !order.delivered_at) return null;
+  const [already] = listOf(await service.entities.DeliveryPayout.filter({ order_id: order.id }, { limit: 1 }));
+  if (already) return already;
+  const { commission, due } = deliveryShare(order);
+  if (!due) return null;
+  return service.entities.DeliveryPayout.create({
+    order_id: order.id,
+    order_reference: order.reference || "",
+    partner_name: order.delivery_partner_name || "",
+    courier_email: order.courier_email || "",
+    commission_xof: commission,
+    amount_xof: due,
+    status: "a_reverser",
   });
 }

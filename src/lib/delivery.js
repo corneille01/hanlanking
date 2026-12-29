@@ -28,10 +28,10 @@ export function splitDelivery({ clientFee = 0, partnerFee = 0 }) {
 }
 
 /** Prix client proposé à partir du tarif partenaire et de la commission. */
-export function clientFeeFor(partnerFee, commissionPercent = 0) {
+export function clientFeeFor(partnerFee) {
   const base = Math.max(0, Math.round(Number(partnerFee) || 0));
-  const percent = Math.min(50, Math.max(0, Number(commissionPercent) || 0));
-  return Math.round(base * (1 + percent / 100));
+  // La commission PELIFY est prélevée au reversement : aucune majoration ici.
+  return base;
 }
 
 /** Moment où la recherche du livreur doit démarrer (10 min avant la fin de préparation). */
