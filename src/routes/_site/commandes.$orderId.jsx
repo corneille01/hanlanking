@@ -6,6 +6,7 @@ import { ORDER_STATUS } from "@/lib/order-status";
 import { StatusBadge } from "@/components/StatusBadge";
 import { OrderThread } from "@/components/order/OrderThread";
 import { OrderTimeline } from "@/components/order/OrderTimeline";
+import { ShareGift } from "@/components/order/ShareGift";
 import { ReceptionLink } from "@/components/order/ReceptionLink";
 import OrderPaymentSection from "@/components/order/OrderPaymentSection";
 import { PAYMENT_STATUS } from "@/lib/payment-status";
@@ -105,6 +106,7 @@ function OrderPage() {
 
           <>
             <ReceptionLink orderId={order.id} code={code} />
+            {order.is_gift ? <ShareGift orderId={order.id} code={code} current={order.recipient_email} /> : null}
             <OrderPaymentSection order={order} code={code} />
           </>
 

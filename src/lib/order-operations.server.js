@@ -11,6 +11,9 @@ export async function changeOperationalStatus({ service, order, data, context })
   return withPaymentLock(service, order.id, async (fresh) => {
     if (["payee", "remboursee", "paiement_en_cours", "en_attente_paiement", "en_attente"].includes(data.status)) throw paymentError("Le statut financier ne peut pas être déclaré manuellement.", 403);
     if (data.status === fresh.status) return fresh;
+    if (fresh.mode === "livraison" && ["remise", "livree"].includes(data.status)) {
+      throw paymentError("Seule la confirmation du client clôture une livraison.", 403);
+    }
     if (["annulee", "remboursee", "livree", "remise"].includes(fresh.status)) throw paymentError("Cette commande est clôturée.");
     if (data.status !== "annulee") {
       if (fresh.payment_issue) throw paymentError("Un incident sur cette commande doit être régularisé avant sa préparation.");

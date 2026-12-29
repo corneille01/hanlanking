@@ -10,10 +10,11 @@ const userOf = (context) => context.getBase44().auth.me().catch(() => null);
 const emailOf = (user) => String(user?.email || "").toLowerCase();
 
 /** Seul le bénéficiaire passe : jamais le livreur, ni l'acheteur d'un cadeau. */
-async function assertRecipient(order, data, user) {
+async function assertRecipient(service, order, data, user) {
   if (user && order.courier_email === emailOf(user)) throw refuse("Le livreur ne peut pas confirmer la réception.", 403);
   const { signReception } = await import("@/lib/pickup.server");
-  if (data.t && data.t === (await signReception(order.id))) return;
+  if (data.t && data.t === (await signReception(service, order.id))) return;
+  if (order.is_gift && user && order.recipient_email === emailOf(user)) return;
   if (order.is_gift) throw refuse("Seul le bénéficiaire du cadeau peut confirmer, avec son lien personnel.", 403);
   if (user && order.customer_user_id === user.id) return;
   if (data.code && data.code === order.access_code) return;
@@ -27,7 +28,7 @@ export const getReception = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const service = context.getBase44().asServiceRole;
     const order = await service.entities.Order.get(data.order_id);
-    await assertRecipient(order, data, await userOf(context));
+    await assertRecipient(service, order, data, await userOf(context));
     return { reference: order.reference, awaiting: awaiting(order), delivered: Boolean(order.delivered_at), disputed: Boolean(order.delivery_dispute) };
   });
 
@@ -39,7 +40,7 @@ export const answerReception = createServerFn({ method: "POST" })
     const { withPaymentLock } = await import("@/lib/payment-lock.server");
     const { afterOrderStatusChange } = await import("@/lib/order-events.server");
     return withPaymentLock(service, data.order_id, async (order) => {
-      await assertRecipient(order, data, user);
+      await assertRecipient(service, order, data, user);
       if (!awaiting(order)) throw refuse("Cette livraison ne peut pas être confirmée.");
       const log = (result) => service.entities.PickupLog.create({
         order_id: order.id, vendor_id: order.vendor_id, user_id: user?.id || "invite", result, detail: data.problem || "",

@@ -2,12 +2,27 @@ import { secrets } from "base44:runtime";
 import { afterOrderStatusChange } from "@/lib/order-events.server";
 
 /** Signature du QR code : sans le secret, impossible d'en fabriquer un valide. */
-export const signVendor = (vendorId) => sign(`retrait:${vendorId}`);
-export const signReception = (orderId) => sign(`reception:${orderId}`);
+/** Secret de signature : créé automatiquement au premier besoin, puis réutilisé. */
+async function signingSecret(service) {
+  const configured = secrets.get("PICKUP_QR_SECRET");
+  if (configured) return configured;
+  const oldest = async () => {
+    const page = await service.entities.AppSecret.filter({ name: "qr" }, { sort: "created_date", limit: 1 });
+    return (Array.isArray(page) ? page : page?.items || [])[0]?.value;
+  };
+  const existing = await oldest();
+  if (existing) return existing;
+  const value = Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) => b.toString(16).padStart(2, "0")).join("");
+  await service.entities.AppSecret.create({ name: "qr", value });
+  // Si deux demandes se croisent, toutes retiennent le plus ancien.
+  return oldest();
+}
 
-async function sign(value) {
-  const secret = secrets.get("PICKUP_QR_SECRET");
-  if (!secret) throw Object.assign(new Error("PICKUP_QR_SECRET n'est pas configuré."), { status: 503 });
+export const signVendor = (service, vendorId) => sign(service, `retrait:${vendorId}`);
+export const signReception = (service, orderId) => sign(service, `reception:${orderId}`);
+
+async function sign(service, value) {
+  const secret = await signingSecret(service);
   const encoder = new TextEncoder();
   const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const mac = await crypto.subtle.sign("HMAC", key, encoder.encode(value));

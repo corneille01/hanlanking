@@ -1,6 +1,18 @@
 import { notify } from "@/lib/notify.server";
 
 export async function notifyArrival(service, order, step) {
+  if (order.is_gift && order.recipient_email) {
+    const page = await service.entities.User.filter({ email: order.recipient_email });
+    const recipient = (Array.isArray(page) ? page : page?.items || [])[0];
+    if (recipient) {
+      await notify(service, {
+        user_id: recipient.id, user_email: recipient.email, kind: "livreur",
+        title: "Votre cadeau est arrivé !",
+        body: `Commande ${order.reference} : vérifiez le colis devant le livreur, puis confirmez.`,
+        action_url: `/reception/${order.id}`, dedupe_key: `${step}-gift-${order.id}`,
+      });
+    }
+  }
   await notify(service, {
     user_id: order.customer_user_id,
     user_email: order.customer_email,

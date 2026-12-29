@@ -13,6 +13,9 @@ function MissionsPage() {
   return (
     <div className="mx-auto w-full max-w-[480px] p-[var(--s4)]">
       <h1 className="font-titre text-[1.6rem]">Mes livraisons</h1>
+      <p className="card mt-[var(--s3)] p-[var(--s3)] font-bold">
+        Faites confirmer le client devant vous, colis vérifié : cette confirmation est le gage de votre paiement.
+      </p>
       {missions.length ? null : <p>Aucune livraison en cours.</p>}
       {missions.map((mission) => (
         <section key={mission.id} className="card mt-[var(--s3)] space-y-2 p-[var(--s3)]">

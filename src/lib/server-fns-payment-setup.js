@@ -22,7 +22,6 @@ export const getPaymentSetup = createServerFn({ method: "GET" })
         ["KKIAPAY_PRIVATE_KEY", has("KKIAPAY_PRIVATE_KEY")],
         ["KKIAPAY_SECRET_KEY", has("KKIAPAY_SECRET_KEY")],
         ["KKIAPAY_WEBHOOK_SECRET", has("KKIAPAY_WEBHOOK_SECRET")],
-        ["PICKUP_QR_SECRET (retrait par QR)", has("PICKUP_QR_SECRET")],
         ["KKIAPAY_SANDBOX = false", secrets.get("KKIAPAY_SANDBOX") === "false"],
       ],
       stripeMode: stripeKey ? (live ? "réel" : "test") : "non configuré",
