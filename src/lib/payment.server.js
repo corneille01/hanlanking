@@ -19,10 +19,7 @@ export async function applyVerifiedPayment(service, order, verified) {
     payment_intent_id: verified.payment_intent_id || "", refunded_amount: verified.refunded_amount || 0,
     verified_at: new Date().toISOString(),
   });
-  if (verified.environment !== "live") {
-    await service.entities.Order.update(order.id, { payment_status: "a_regler", payment_environment: "test", payment_verified_at: new Date().toISOString() });
-    return { ignored: true };
-  }
+  if (verified.environment !== "live") return applyTestPayment(service, order, verified);
   const financiallySettled = ["regle", "rembourse", "partiellement_rembourse", "conteste"].includes(order.payment_status);
   if (["pending", "processing", "failed", "canceled"].includes(state)) {
     if (financiallySettled || (order.payment_attempt_id && order.payment_attempt_id !== attempt.id)) return { ignored: true };
@@ -65,6 +62,47 @@ export async function applyVerifiedPayment(service, order, verified) {
       $set: { amount_xof: Math.max(0, amount - Number(verified.refunded_amount || 0) - Number(order.delivery_commission_xof || 0)), status: "echoue", note: "Reversement suspendu : " + state },
     });
     if (state === "refunded") await afterOrderStatusChange(service, paid, "remboursee");
+  }
+  return { order: await service.entities.Order.get(order.id) };
+}
+
+/**
+ * Paiement d'essai : la commande suit le parcours client, sans effet financier
+ * (ni reversement, ni cochons, ni consommation de stock, ni alerte au professionnel).
+ */
+async function applyTestPayment(service, order, verified) {
+  const { provider, reference, state, attempt } = verified;
+  // Un essai ne modifie jamais une commande réglée en réel.
+  if (order.payment_environment === "live" && order.paid_at) return { ignored: true };
+  const settled = ["regle", "rembourse", "partiellement_rembourse", "conteste"].includes(order.payment_status);
+  if (["pending", "processing", "failed", "canceled"].includes(state) && settled) return { ignored: true };
+
+  const canceled = ["annulee", "remboursee"].includes(order.status);
+  const succeeded = state === "succeeded";
+  const updated = await service.entities.Order.update(order.id, {
+    payment_status: FINANCIAL_STATUS[state], payment_environment: "test",
+    payment_method: "en_ligne", payment_provider: provider,
+    payment_reference: reference, payment_attempt_id: attempt.id,
+    ...(verified.session_id ? { stripe_session_id: verified.session_id, stripe_payment_intent_id: verified.payment_intent_id } : {}),
+    payment_refunded_amount: verified.refunded_amount || 0,
+    payment_verified_at: new Date().toISOString(),
+    ...(succeeded ? { paid_at: order.paid_at || verified.paid_at || new Date().toISOString() } : {}),
+    ...(succeeded && !canceled && ["en_attente", "en_attente_paiement", "paiement_en_cours"].includes(order.status) ? { status: "payee" } : {}),
+  });
+
+  if (succeeded && !canceled && !updated.payment_effects_done) {
+    await releasePaymentStock(service, updated);
+    const { notify } = await import("@/lib/notify.server");
+    await notify(service, {
+      user_id: updated.customer_user_id,
+      user_email: updated.customer_email,
+      kind: "paiement",
+      title: "[TEST] Paiement confirmé",
+      body: `Commande ${updated.reference} : essai réussi, aucun argent n'a été débité.`,
+      action_url: `/commandes/${updated.id}?code=${encodeURIComponent(updated.access_code || "")}`,
+      dedupe_key: `paid-test-${updated.id}`,
+    });
+    await service.entities.Order.update(updated.id, { payment_effects_done: true });
   }
   return { order: await service.entities.Order.get(order.id) };
 }
