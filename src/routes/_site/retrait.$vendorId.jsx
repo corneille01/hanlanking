@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { confirmPickup, listPickups } from "@/lib/server-fns-pickup";
@@ -20,6 +21,7 @@ function PickupPage() {
 
   return (
     <div className="mx-auto w-full max-w-[480px] p-[var(--s4)]">
+      <Breadcrumbs items={[{"label": "Retrait"}]} />
       <h1 className="font-titre text-[1.6rem]">Retrait · {vendor_name}</h1>
       {done ? (
         <div className="card mt-[var(--s4)] p-[var(--s4)] text-center" role="status">

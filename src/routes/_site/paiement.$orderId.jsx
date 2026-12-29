@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { getOrder } from "@/lib/server-fns";
 import { formatXof } from "@/lib/format";
@@ -33,6 +34,7 @@ function PaymentPage() {
 
   return (
     <div className="u-container py-[var(--s6)]">
+      <Breadcrumbs items={[{"label": "Paiement"}]} />
       <h1 className="font-titre text-[clamp(1.8rem,4vw,2.4rem)]">Paiement</h1>
       <p>Commande {order.reference} · {order.vendor_name}</p>
       <div className="mt-[var(--s4)] grid items-start gap-[var(--s4)] md:grid-cols-2">

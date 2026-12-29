@@ -21,7 +21,7 @@ async function signingSecret(service) {
 export const signVendor = (service, vendorId) => sign(service, `retrait:${vendorId}`);
 export const signReception = (service, orderId) => sign(service, `reception:${orderId}`);
 
-async function sign(service, value) {
+export async function sign(service, value) {
   const secret = await signingSecret(service);
   const encoder = new TextEncoder();
   const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);

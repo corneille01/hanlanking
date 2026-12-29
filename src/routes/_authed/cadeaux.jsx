@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { listGifts } from "@/lib/server-fns-gifts";
@@ -22,15 +23,16 @@ function GiftsPage() {
 
   return (
     <div className="mx-auto w-full max-w-[700px] p-[var(--s4)]">
+      <Breadcrumbs items={[{"label": "Mon compte", "to": "/compte"}, {"label": "Commandes offertes"}]} />
       <h1 className="font-titre text-[1.6rem]">Commandes offertes</h1>
-      <div className="mt-[var(--s3)] flex flex-wrap items-end gap-[var(--s2)]">
+      <div className="mt-[var(--s3)] grid grid-cols-2 gap-[var(--s2)]">
         {[["received", "Reçues"], ["sent", "Offertes"]].map(([key, label]) => (
-          <button key={key} type="button" className={`btn ${tab === key ? "btn-primary" : "btn-outline"}`} onClick={() => setTab(key)}>
+          <button key={key} type="button" className={`btn w-full justify-center ${tab === key ? "btn-primary" : "btn-outline"}`} onClick={() => setTab(key)}>
             {label}
           </button>
         ))}
-        <label className="label">Du<input className="field" type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
-        <label className="label">Au<input className="field" type="date" value={to} onChange={(e) => setTo(e.target.value)} /></label>
+        <label className="label min-w-0">Du<input className="field w-full min-w-0" type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
+        <label className="label min-w-0">Au<input className="field w-full min-w-0" type="date" value={to} onChange={(e) => setTo(e.target.value)} /></label>
       </div>
       {gifts.length ? null : <p className="mt-[var(--s4)]">Aucune commande sur cette période.</p>}
       {gifts.map((g) => (
