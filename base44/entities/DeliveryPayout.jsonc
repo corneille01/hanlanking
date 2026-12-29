@@ -1,0 +1,40 @@
+{
+  "name": "DeliveryPayout",
+  "type": "object",
+  "properties": {
+    "order_id": {
+      "type": "string"
+    },
+    "order_reference": {
+      "type": "string"
+    },
+    "partner_name": {
+      "type": "string"
+    },
+    "courier_email": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "reference": {
+      "type": "string"
+    },
+    "commission_xof": {
+      "type": "number"
+    },
+    "amount_xof": {
+      "type": "number"
+    }
+  },
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": false,
+    "update": false,
+    "delete": false
+  }
+}
