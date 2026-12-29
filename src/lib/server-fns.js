@@ -460,7 +460,7 @@ export const createOrder = createServerFn({ method: "POST" })
       vendor_phone: vendor.phone || "",
       mode: data.mode,
       status: "en_attente_paiement",
-      payment_method: data.mode === "retrait" ? "au_retrait" : "a_la_livraison",
+      payment_method: "en_ligne",
       payment_status: "a_regler",
       customer_name: data.customer_name,
       customer_phone: data.customer_phone,
@@ -689,6 +689,9 @@ export const applyAsVendor = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data, context }) => {
+    if (context.user.role === "admin") {
+      throw Object.assign(new Error("Un compte administrateur ne peut pas créer de boutique."), { status: 403 });
+    }
     const service = context.getBase44().asServiceRole;
     // Un même compte peut gérer plusieurs points de vente : aucun nouveau
     // compte n'est nécessaire pour en enregistrer un autre.
