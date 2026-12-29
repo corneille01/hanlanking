@@ -64,7 +64,7 @@ export const REMINDER_DAYS = [30, 15, 7, 3, 1];
 export const eligibleAmountXof = (order) => {
   if (!order) return 0;
   const products = Number(order.subtotal_xof);
-  if (Number.isFinite(products) && products > 0) return products;
+  if (Number.isFinite(products) && products > 0) return Math.max(0, products - (Number(order.discount_xof) || 0));
   const total = Number(order.total_xof) || 0;
   const delivery = Number(order.delivery_fee_xof) || 0;
   return Math.max(0, total - delivery);

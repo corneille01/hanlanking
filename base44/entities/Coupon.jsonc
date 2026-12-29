@@ -1,0 +1,35 @@
+{
+  "name": "Coupon",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "percent": {
+      "type": "number"
+    },
+    "min_xof": {
+      "type": "number"
+    },
+    "max_uses": {
+      "type": "number"
+    },
+    "expires_at": {
+      "type": "string"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": false,
+    "update": false,
+    "delete": false
+  }
+}

@@ -118,6 +118,7 @@ function CheckoutPage() {
           courier_name: mode === "livraison" ? text("courier_name") : "",
           courier_phone: mode === "livraison" ? text("courier_phone") : "",
           scheduled_for: text("scheduled_for"),
+          coupon_code: text("coupon_code"),
           is_gift: isGift,
           recipient_name: isGift ? text("recipient_name") : "",
           recipient_phone: isGift ? text("recipient_phone") : "",
@@ -302,6 +303,13 @@ function CheckoutPage() {
             )}
 
             <div className="mt-[var(--s3)] grid gap-[var(--s3)] sm:grid-cols-2">
+              <div>
+                <label className="label" htmlFor="coupon_code">
+                  Code promo (facultatif)
+                </label>
+                <input id="coupon_code" name="coupon_code" className="field" maxLength={20} />
+                <p className="aide">La remise est appliquée à l'enregistrement de la commande.</p>
+              </div>
               <div>
                 <label className="label" htmlFor="scheduled_for">
                   Créneau souhaité (facultatif)
