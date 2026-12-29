@@ -9,6 +9,7 @@ const listOf = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
  * marchand) le verse. La commande, elle, passe en préparation immédiatement.
  */
 export async function recordVendorPayout(service, order) {
+  if (order.payment_environment === "test") return 0;
   const existing = await service.entities.Payout.filter(
     { order_id: order.id },
     { limit: 1 },

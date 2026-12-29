@@ -63,6 +63,7 @@ async function usableBalance(service, userId, settings) {
 }
 
 async function grantCrowns(service, order) {
+  if (order.payment_environment === "test") return 0;
   if (!order.customer_user_id) return 0;
 
   // Le professionnel doit avoir accepté de faire gagner des cochons.
