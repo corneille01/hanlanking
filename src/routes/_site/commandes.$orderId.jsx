@@ -6,6 +6,8 @@ import { ORDER_STATUS } from "@/lib/order-status";
 import { StatusBadge } from "@/components/StatusBadge";
 import { OrderThread } from "@/components/order/OrderThread";
 import { OrderTimeline } from "@/components/order/OrderTimeline";
+import { ShareGift } from "@/components/order/ShareGift";
+import { ReceptionLink } from "@/components/order/ReceptionLink";
 import OrderPaymentSection from "@/components/order/OrderPaymentSection";
 import { PAYMENT_STATUS } from "@/lib/payment-status";
 import { DeliveryPanel } from "@/components/order/DeliveryPanel";
@@ -102,7 +104,11 @@ function OrderPage() {
 
           <DeliveryPanel order={order} code={code} role={order.viewer_role} />
 
-          <OrderPaymentSection order={order} code={code} />
+          <>
+            <ReceptionLink orderId={order.id} code={code} />
+            {order.is_gift ? <ShareGift orderId={order.id} code={code} current={order.recipient_email} /> : null}
+            <OrderPaymentSection order={order} code={code} />
+          </>
 
           <section className="card p-[var(--s4)]">
             <h2 className="font-titre text-[1.15rem]">Détail</h2>

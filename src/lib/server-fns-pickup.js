@@ -27,7 +27,7 @@ function roleFor(order, user, codes) {
 
 async function checkedVendor(service, data) {
   const { signVendor } = await import("@/lib/pickup.server");
-  if (data.s !== (await signVendor(data.vendor_id))) throw refuse("QR code invalide.", 403);
+  if (data.s !== (await signVendor(service, data.vendor_id))) throw refuse("QR code invalide.", 403);
   return service.entities.Vendor.get(data.vendor_id);
 }
 
@@ -111,7 +111,7 @@ export const listPosters = createServerFn({ method: "GET" })
     const query = context.user.role === "admin" ? {} : { owner_email: context.user.email };
     const vendors = listOf(await service.entities.Vendor.filter(query, { limit: 200 }));
     const { signVendor } = await import("@/lib/pickup.server");
-    return Promise.all(vendors.map(async ({ id, name, commune }) => ({ id, name, commune, s: await signVendor(id) })));
+    return Promise.all(vendors.map(async ({ id, name, commune }) => ({ id, name, commune, s: await signVendor(service, id) })));
   });
 
 /** Livraisons payées à affecter à un livreur. */
@@ -123,8 +123,13 @@ export const listCourierOrders = createServerFn({ method: "GET" })
     const orders = listOf(await service.entities.Order.filter(
       { mode: "livraison", payment_status: { $in: PAID } }, { sort: "-created_date", limit: 50 },
     ));
-    return orders.filter((o) => !GONE.includes(o.status) && !o.picked_up_at)
-      .map(({ id, reference, vendor_name, courier_email }) => ({ id, reference, vendor_name, courier_email }));
+    const { signReception } = await import("@/lib/pickup.server");
+    const shown = orders.filter((o) => (!GONE.includes(o.status) && !o.picked_up_at) || (o.status === "en_livraison" && (o.is_gift || o.delivery_dispute)));
+    return Promise.all(shown.map(async (o) => ({
+      id: o.id, reference: o.reference, vendor_name: o.vendor_name, courier_email: o.courier_email,
+      dispute: o.delivery_dispute, recipient: o.is_gift ? `${o.recipient_name} · ${o.recipient_phone}` : "",
+      token: o.is_gift ? await signReception(service, o.id) : "",
+    })));
   });
 
 export const assignCourier = createServerFn({ method: "POST" })

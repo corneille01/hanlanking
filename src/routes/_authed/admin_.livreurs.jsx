@@ -2,6 +2,7 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { assignCourier, listCourierOrders } from "@/lib/server-fns-pickup";
 
 export const Route = createFileRoute("/_authed/admin_/livreurs")({
+  ssr: false,
   loader: () => listCourierOrders(),
   head: () => ({ meta: [{ title: "Livreurs" }, { name: "robots", content: "noindex" }] }),
   errorComponent: () => <p className="p-[var(--s4)]">Accès réservé ou chargement impossible.</p>,
@@ -36,6 +37,12 @@ function CouriersPage() {
             <input className="field" type="email" name="email" required defaultValue={order.courier_email || ""} placeholder="E-mail du compte livreur" />
           </label>
           <button className="btn btn-primary">Affecter</button>
+          {order.dispute ? <p role="alert" className="w-full">Contestation : {order.dispute}</p> : null}
+          {order.token ? (
+            <p className="w-full break-all">
+              Lien à envoyer à {order.recipient} : {window.location.origin}/reception/{order.id}?t={order.token}
+            </p>
+          ) : null}
         </form>
       ))}
     </div>

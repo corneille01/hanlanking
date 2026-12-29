@@ -1510,7 +1510,6 @@ export const setDeliveryStatus = createServerFn({ method: "POST" })
         "attribue",
         "en_recuperation",
         "en_livraison",
-        "livree",
         "echouee",
         "annulee",
       ]),
@@ -1527,7 +1526,6 @@ export const setDeliveryStatus = createServerFn({ method: "POST" })
     const mirrored = {
       en_recuperation: "en_recuperation",
       en_livraison: "en_livraison",
-      livree: "livree",
     }[data.status];
 
     const updated = await service.entities.Order.update(order.id, {

@@ -21,6 +21,9 @@ function AccountPage() {
       {/* Deux boutons par ligne sur téléphone, le troisième (ou le dernier)
           centré sur la ligne suivante ; alignement normal dès la tablette. */}
       <div className="mt-[var(--s5)] flex flex-wrap justify-center gap-[var(--s2)]">
+        <Link to="/cadeaux" className="btn btn-outline w-[calc(50%-4px)] text-[0.9rem] sm:w-auto">
+          Commandes offertes
+        </Link>
         <Link to="/" className="btn btn-outline w-[calc(50%-4px)] text-[0.9rem] sm:w-auto">
           <i className="fa-solid fa-house" aria-hidden="true" />
           Retour à l'accueil

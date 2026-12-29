@@ -18,6 +18,8 @@ export const Route = createFileRoute("/api/payment-reconciliation")({
           const summary = await runPaymentReconciliation(context.getBase44().asServiceRole);
           const { promoteDueOrders } = await import("@/lib/pickup.server");
           const ready = await promoteDueOrders(context.getBase44().asServiceRole);
+          const { remindReceptions } = await import("@/lib/reception.server");
+          await remindReceptions(context.getBase44().asServiceRole);
           return Response.json({ ok: true, ready, ...summary });
         } catch (error) {
           console.error("payment_reconciliation_failed", error.message);
