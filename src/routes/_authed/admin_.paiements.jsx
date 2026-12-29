@@ -4,6 +4,7 @@ import useLiveMonitor from "@/hooks/useLiveMonitor";
 import { MonitorStats } from "@/components/admin/monitor/MonitorStats";
 import { PendingOrderList } from "@/components/admin/monitor/PendingOrderList";
 import { SyncErrorList } from "@/components/admin/monitor/SyncErrorList";
+import { PaymentSetup } from "@/components/admin/PaymentSetup";
 import { PaymentAlerts } from "@/components/admin/PaymentAlerts";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 
@@ -28,6 +29,7 @@ function PaymentMonitorPage() {
       <h1 className="mt-[var(--s3)] font-titre text-[clamp(1.7rem,4vw,2.3rem)]">
         Surveillance des paiements
       </h1>
+      <PaymentSetup />
       <p className="aide mt-[var(--s2)]">
         Mise à jour automatique à chaque changement. Une incohérence n'est corrigée qu'après
         vérification auprès du prestataire.
