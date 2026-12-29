@@ -4,6 +4,7 @@ import useLiveMonitor from "@/hooks/useLiveMonitor";
 import { MonitorStats } from "@/components/admin/monitor/MonitorStats";
 import { PendingOrderList } from "@/components/admin/monitor/PendingOrderList";
 import { SyncErrorList } from "@/components/admin/monitor/SyncErrorList";
+import { PlatformMargin } from "@/components/admin/PlatformMargin";
 import { DeliveryPayouts } from "@/components/admin/DeliveryPayouts";
 import { PaymentSetup } from "@/components/admin/PaymentSetup";
 import { PaymentAlerts } from "@/components/admin/PaymentAlerts";
@@ -31,6 +32,7 @@ function PaymentMonitorPage() {
         Surveillance des paiements
       </h1>
       <PaymentSetup />
+      <PlatformMargin />
       <DeliveryPayouts />
       <p className="aide mt-[var(--s2)]">
         Mise à jour automatique à chaque changement. Une incohérence n'est corrigée qu'après
