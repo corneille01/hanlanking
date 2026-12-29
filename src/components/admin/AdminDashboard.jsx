@@ -50,6 +50,9 @@ export function AdminDashboard({ data }) {
           <i className="fa-solid fa-satellite-dish" aria-hidden="true" />
           Surveillance des paiements en temps réel
         </Link>
+        <Link to="/affiches" className="btn btn-outline">
+          QR codes de retrait
+        </Link>
         <Link to="/admin/comptes" className="btn btn-outline">
           <i className="fa-solid fa-users-gear" aria-hidden="true" />
           Gestion des comptes
