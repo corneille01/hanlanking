@@ -6,7 +6,6 @@ import { setDeliveryQuote, setDeliveryStatus } from "@/lib/server-fns";
 const NEXT_STEPS = [
   { status: "en_recuperation", label: "En récupération" },
   { status: "en_livraison", label: "En livraison" },
-  { status: "livree", label: "Livrée" },
 ];
 
 /** Saisie du tarif partenaire et suivi opérationnel, réservés au professionnel et à l'administration. */
