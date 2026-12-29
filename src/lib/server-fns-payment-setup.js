@@ -15,6 +15,7 @@ export const getPaymentSetup = createServerFn({ method: "GET" })
     return {
       checks: [
         ["STRIPE_SECRET_KEY", Boolean(stripeKey)],
+        ["STRIPE_PUBLISHABLE_KEY", has("STRIPE_PUBLISHABLE_KEY")],
         ["STRIPE_WEBHOOK_SECRET (clé live)", has("STRIPE_WEBHOOK_SECRET")],
         ["STRIPE_TEST_WEBHOOK_SECRET (clé test)", has("STRIPE_TEST_WEBHOOK_SECRET")],
         ["KKIAPAY_PUBLIC_KEY", has("KKIAPAY_PUBLIC_KEY")],
