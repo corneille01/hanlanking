@@ -16,7 +16,9 @@ export const Route = createFileRoute("/api/payment-reconciliation")({
         try {
           const { runPaymentReconciliation } = await import("@/lib/payment-reconcile.server");
           const summary = await runPaymentReconciliation(context.getBase44().asServiceRole);
-          return Response.json({ ok: true, ...summary });
+          const { promoteDueOrders } = await import("@/lib/pickup.server");
+          const ready = await promoteDueOrders(context.getBase44().asServiceRole);
+          return Response.json({ ok: true, ready, ...summary });
         } catch (error) {
           console.error("payment_reconciliation_failed", error.message);
           return Response.json({ error: "reconciliation_failed" }, { status: 500 });
