@@ -41,7 +41,7 @@ function GiftsPage() {
           <p>{g.vendor_name} · {formatXof(g.total_xof)} · {g.status.replaceAll("_", " ")}</p>
           <p>{tab === "received" ? `De ${g.from}` : `Pour ${g.recipient_name}`}</p>
           {g.items.length ? <p>{g.items.join(", ")}</p> : null}
-          {g.message ? <p>« {g.message} »</p> : null}
+          {g.message ? <p className="multiligne">« {g.message} »</p> : null}
           {tab === "sent" ? <ShareGift orderId={g.id} current={g.recipient_email} /> : null}
           {tab === "received" && g.awaiting ? (
             <Link to="/reception/$orderId" params={{ orderId: g.id }} className="btn btn-primary w-full">Confirmer la réception</Link>

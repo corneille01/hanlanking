@@ -111,7 +111,7 @@ export function ReviewList({ reviews, canManage = false, viewerId = "" }) {
             ) : (
               <>
                 {review.comment ? (
-                  <p className="mt-[var(--s1)] text-[0.92rem] text-[var(--gris)]">
+                  <p className="multiligne mt-[var(--s1)] text-[0.92rem] text-[var(--gris)]">
                     {review.comment}
                   </p>
                 ) : null}

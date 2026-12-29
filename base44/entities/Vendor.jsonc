@@ -104,6 +104,7 @@
       "title": "Derni\u00e8re fourn\u00e9e (date ISO)"
     },
     "status": {
+      "rls": { "write": { "user_condition": { "role": "admin" } } },
       "type": "string",
       "title": "Statut de publication",
       "enum": [
@@ -121,15 +122,18 @@
       "default": "en_attente"
     },
     "verified": {
+      "rls": { "write": { "user_condition": { "role": "admin" } } },
       "type": "boolean",
       "title": "Profil v\u00e9rifi\u00e9",
       "default": false
     },
     "verified_at": {
+      "rls": { "write": { "user_condition": { "role": "admin" } } },
       "type": "string",
       "title": "Date de v\u00e9rification"
     },
     "verification_scope": {
+      "rls": { "write": { "user_condition": { "role": "admin" } } },
       "type": "string",
       "title": "P\u00e9rim\u00e8tre v\u00e9rifi\u00e9"
     },
@@ -221,10 +225,12 @@
       "title": "Texte de recherche normalis\u00e9"
     },
     "owner_email": {
+      "rls": { "write": { "user_condition": { "role": "admin" } } },
       "type": "string",
       "title": "Compte propri\u00e9taire"
     },
     "is_demo": {
+      "rls": { "write": { "user_condition": { "role": "admin" } } },
       "type": "boolean",
       "title": "Fiche de d\u00e9monstration",
       "default": false
