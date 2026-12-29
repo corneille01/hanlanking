@@ -31,5 +31,12 @@ export const markDeliveryPaid = createServerFn({ method: "POST" })
       actor_id: context.user.id, actor_email: context.user.email,
       action: "reversement livraison", target_id: data.id, detail: data.reference,
     });
+    const payout = await service.entities.DeliveryPayout.get(data.id);
+    const { notify } = await import("@/lib/notify.server");
+    await notify(service, {
+      user_email: payout.courier_email, kind: "paiement", title: "Reversement effectué",
+      body: `Commande ${payout.order_reference} : ${payout.amount_xof} FCFA versés.`,
+      action_url: "/gains", dedupe_key: `delivery-paid-${data.id}`,
+    });
     return { ok: true };
   });
