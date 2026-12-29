@@ -123,8 +123,13 @@ export const listCourierOrders = createServerFn({ method: "GET" })
     const orders = listOf(await service.entities.Order.filter(
       { mode: "livraison", payment_status: { $in: PAID } }, { sort: "-created_date", limit: 50 },
     ));
-    return orders.filter((o) => !GONE.includes(o.status) && !o.picked_up_at)
-      .map(({ id, reference, vendor_name, courier_email }) => ({ id, reference, vendor_name, courier_email }));
+    const { signReception } = await import("@/lib/pickup.server");
+    const shown = orders.filter((o) => (!GONE.includes(o.status) && !o.picked_up_at) || (o.status === "en_livraison" && (o.is_gift || o.delivery_dispute)));
+    return Promise.all(shown.map(async (o) => ({
+      id: o.id, reference: o.reference, vendor_name: o.vendor_name, courier_email: o.courier_email,
+      dispute: o.delivery_dispute, recipient: o.is_gift ? `${o.recipient_name} · ${o.recipient_phone}` : "",
+      token: o.is_gift ? await signReception(o.id) : "",
+    })));
   });
 
 export const assignCourier = createServerFn({ method: "POST" })

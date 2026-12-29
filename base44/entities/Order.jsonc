@@ -408,6 +408,15 @@
     "total_xof": {
       "type": "number"
     },
+    "arrived_at": {
+      "type": "string"
+    },
+    "delivered_at": {
+      "type": "string"
+    },
+    "delivery_dispute": {
+      "type": "string"
+    },
     "courier_email": {
       "type": "string"
     },

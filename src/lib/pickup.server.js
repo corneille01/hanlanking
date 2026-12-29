@@ -2,12 +2,15 @@ import { secrets } from "base44:runtime";
 import { afterOrderStatusChange } from "@/lib/order-events.server";
 
 /** Signature du QR code : sans le secret, impossible d'en fabriquer un valide. */
-export async function signVendor(vendorId) {
+export const signVendor = (vendorId) => sign(`retrait:${vendorId}`);
+export const signReception = (orderId) => sign(`reception:${orderId}`);
+
+async function sign(value) {
   const secret = secrets.get("PICKUP_QR_SECRET");
   if (!secret) throw Object.assign(new Error("PICKUP_QR_SECRET n'est pas configuré."), { status: 503 });
   const encoder = new TextEncoder();
   const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const mac = await crypto.subtle.sign("HMAC", key, encoder.encode(`retrait:${vendorId}`));
+  const mac = await crypto.subtle.sign("HMAC", key, encoder.encode(value));
   return Array.from(new Uint8Array(mac).slice(0, 16), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
