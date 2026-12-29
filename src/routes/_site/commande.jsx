@@ -503,7 +503,7 @@ function CheckoutPage() {
             </div>
           ) : null}
           <p className="aide mt-[var(--s3)]">
-            Paiement au retrait ou à la remise. Les prix sont vérifiés par la plateforme au moment de
+            Paiement en ligne uniquement, aucun règlement en espèces. Les prix sont vérifiés par la plateforme au moment de
             l'enregistrement.
           </p>
         </aside>
