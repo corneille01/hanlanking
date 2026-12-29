@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { useState } from "react";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { listAccounts, updateAccount } from "@/lib/server-fns-accounts";
@@ -68,6 +69,7 @@ function AccountsPage() {
       <Link to="/admin" className="btn btn-quiet">
         Retour à l'administration
       </Link>
+      <Breadcrumbs items={[{"label": "Administration", "to": "/admin"}, {"label": "Comptes"}]} />
       <h1 className="mt-[var(--s3)] font-titre text-[1.8rem]">Comptes</h1>
       <input
         type="search"

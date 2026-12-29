@@ -1,14 +1,17 @@
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { useState } from "react";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { readOrderAccess } from "@/lib/order-access";
 import { answerReception, getReception } from "@/lib/server-fns-reception";
 
+const savedCode = (orderId) => readOrderAccess().find((entry) => entry.id === orderId)?.code;
 const text = (value) => (typeof value === "string" && value ? value : undefined);
 
 export const Route = createFileRoute("/_site/reception/$orderId")({
   ssr: false,
-  validateSearch: (search) => ({ t: text(search.t), code: text(search.code) }),
+  validateSearch: (search) => ({ t: text(search.t), code: text(search.code), q: text(search.q), exp: Number(search.exp) || undefined }),
   loaderDeps: ({ search }) => search,
-  loader: ({ params, deps }) => getReception({ data: { order_id: params.orderId, ...deps } }),
+  loader: ({ params, deps }) => getReception({ data: { order_id: params.orderId, ...deps, code: deps.code || savedCode(params.orderId) } }),
   head: () => ({ meta: [{ title: "Réception — HANLAN BÉNIN" }, { name: "robots", content: "noindex" }] }),
   errorComponent: ({ error }) => <p className="p-[var(--s4)]" role="alert">{error.message}</p>,
   component: ReceptionPage,
@@ -28,7 +31,7 @@ function ReceptionPage() {
     setBusy(true);
     setError("");
     try {
-      await answerReception({ data: { order_id: orderId, ...search, checked, ...extra } });
+      await answerReception({ data: { order_id: orderId, ...search, code: search.code || savedCode(orderId), checked, ...extra } });
       await router.invalidate();
     } catch (caught) {
       setError(caught.message);
@@ -38,6 +41,7 @@ function ReceptionPage() {
 
   return (
     <div className="mx-auto w-full max-w-[480px] space-y-3 p-[var(--s4)]">
+      <Breadcrumbs items={[{"label": "Réception"}]} />
       <h1 className="font-titre text-[1.6rem]">Commande {reception.reference}</h1>
       {reception.delivered ? <p role="status">✅ Réception confirmée. Merci.</p> : null}
       {reception.disputed ? <p role="status">Votre signalement a été transmis à l'administration.</p> : null}

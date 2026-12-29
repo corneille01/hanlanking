@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { assignCourier, listCourierOrders } from "@/lib/server-fns-pickup";
 
@@ -15,6 +16,7 @@ function CouriersPage() {
   return (
     <div className="mx-auto w-full max-w-[900px] p-[var(--s4)]">
       <Link to="/admin" className="btn btn-quiet">Retour à l'administration</Link>
+      <Breadcrumbs items={[{"label": "Administration", "to": "/admin"}, {"label": "Livreurs"}]} />
       <h1 className="font-titre text-[1.6rem]">Affecter les livreurs</h1>
       {orders.length ? null : <p>Aucune livraison en attente.</p>}
       {orders.map((order) => (
