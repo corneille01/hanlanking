@@ -59,7 +59,7 @@ function OrderPage() {
             Cadeau pour {order.recipient_name}
           </h2>
           {order.gift_message ? (
-            <p className="justifie mesure mx-auto mt-[var(--s2)] text-[0.95rem]">
+            <p className="multiligne justifie mesure mx-auto mt-[var(--s2)] text-[0.95rem]">
               « {order.gift_message} »
             </p>
           ) : null}

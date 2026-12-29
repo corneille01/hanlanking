@@ -60,7 +60,8 @@ export async function applyVerifiedPayment(service, order, verified) {
     if (state === "refunded") {
       await service.entities.DeliveryPayout.updateMany({ order_id: order.id, status: "a_reverser" }, { $set: { status: "annule" } });
     }
-    await service.entities.Payout.updateMany({ order_id: order.id, status: { $ne: "envoye" } }, {
+    await recordOverpayment(service, order, vendorShare(order, verified.refunded_amount).due);
+    await service.entities.Payout.updateMany({ order_id: order.id, status: { $ne: "envoye" }, amount_xof: { $gte: 0 } }, {
       $set: { amount_xof: vendorShare(order, verified.refunded_amount).due,
       commission_xof: vendorShare(order, verified.refunded_amount).commission, status: "echoue", note: "Reversement suspendu : " + state },
     });
@@ -108,4 +109,22 @@ async function applyTestPayment(service, order, verified) {
     await service.entities.Order.update(updated.id, { payment_effects_done: true });
   }
   return { order: await service.entities.Order.get(order.id) };
+}
+
+/** Remboursement après versement : le trop-perçu est déduit des prochains reversements. */
+async function recordOverpayment(service, order, stillDue) {
+  const page = await service.entities.Payout.filter({ order_id: order.id }, { limit: 20 });
+  const rows = Array.isArray(page) ? page : (page?.items ?? []);
+  const sent = rows.find((row) => row.status === "envoye" && row.amount_xof > 0);
+  if (!sent) return;
+  const settled = rows
+    .filter((row) => row.status === "envoye" || row.amount_xof < 0)
+    .reduce((sum, row) => sum + Number(row.amount_xof || 0), 0);
+  const excess = Math.round(settled - stillDue);
+  if (excess <= 0) return;
+  const { id, created_date, updated_date, ...copy } = sent;
+  await service.entities.Payout.create({
+    ...copy, amount_xof: -excess, commission_xof: 0, status: "a_reverser",
+    note: `Trop-perçu à déduire (commande ${order.reference} remboursée)`,
+  });
 }

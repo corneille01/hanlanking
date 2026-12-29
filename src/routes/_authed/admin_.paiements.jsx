@@ -4,6 +4,7 @@ import useLiveMonitor from "@/hooks/useLiveMonitor";
 import { MonitorStats } from "@/components/admin/monitor/MonitorStats";
 import { PendingOrderList } from "@/components/admin/monitor/PendingOrderList";
 import { SyncErrorList } from "@/components/admin/monitor/SyncErrorList";
+import { Anomalies } from "@/components/admin/Anomalies";
 import { PlatformMargin } from "@/components/admin/PlatformMargin";
 import { DeliveryPayouts } from "@/components/admin/DeliveryPayouts";
 import { PaymentSetup } from "@/components/admin/PaymentSetup";
@@ -32,6 +33,7 @@ function PaymentMonitorPage() {
         Surveillance des paiements
       </h1>
       <PaymentSetup />
+      <Anomalies />
       <PlatformMargin />
       <DeliveryPayouts />
       <p className="aide mt-[var(--s2)]">

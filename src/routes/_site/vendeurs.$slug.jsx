@@ -146,7 +146,7 @@ function VendorPage() {
             La maison
           </h2>
           {vendor.description ? (
-            <p className="mt-[var(--s2)]">{vendor.description}</p>
+            <p className="multiligne mt-[var(--s2)]">{vendor.description}</p>
           ) : (
             <p className="mt-[var(--s2)] text-[var(--gris)]">
               Ce professionnel n'a pas encore rédigé sa présentation.

@@ -142,7 +142,7 @@ export function MenuComposer({ vendor, products, lexicon = [], focusPart }) {
                 </div>
                 <div className="min-w-0 flex-1 basis-[150px]">
                   {product.description ? (
-                    <p className="justifie text-[0.88rem] text-[var(--gris)]">
+                    <p className="multiligne justifie text-[0.88rem] text-[var(--gris)]">
                       {product.description}
                     </p>
                   ) : null}

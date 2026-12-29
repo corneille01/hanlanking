@@ -87,7 +87,7 @@ export function MessageBubble({ message, isMine, authorLabel, onEdit, onDelete }
                 {message.attachment_name || "Pièce jointe"}
               </button>
             ) : null}
-            {message.body ? <p className="break-words">{message.body}</p> : null}
+            {message.body ? <p className="multiligne break-words">{message.body}</p> : null}
           </>
         )}
 

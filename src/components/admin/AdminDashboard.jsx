@@ -94,7 +94,7 @@ export function AdminDashboard({ data }) {
                 <p className="mt-[var(--s1)] text-[0.9rem] text-[var(--gris)]">
                   {vendor.phone} - {vendor.owner_email}
                 </p>
-                <p className="mt-[var(--s2)] text-[0.9rem] text-[var(--gris)]">{vendor.description}</p>
+                <p className="multiligne mt-[var(--s2)] text-[0.9rem] text-[var(--gris)]">{vendor.description}</p>
                 <div className="mt-[var(--s3)] flex flex-wrap gap-[var(--s2)]">
                   <button
                     type="button"
@@ -168,7 +168,7 @@ export function AdminDashboard({ data }) {
                     </p>
                     <StatusBadge label={status.label} color={status.color} />
                   </div>
-                  <p className="mt-[var(--s2)] text-[0.9rem]">{report.message}</p>
+                  <p className="multiligne mt-[var(--s2)] text-[0.9rem]">{report.message}</p>
                   {report.contact ? (
                     <p className="mt-[var(--s1)] text-[0.85rem] text-[var(--gris)]">
                       Contact : {report.contact}

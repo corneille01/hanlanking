@@ -439,8 +439,19 @@
     font-size: 1rem;
   }
 
+  /* Texte libre : les retours à la ligne sont conservés, rien ne déborde. */
+  .multiligne {
+    white-space: pre-line;
+  }
+
+  main :where(p, li, dd, figcaption, h1, h2, h3) {
+    overflow-wrap: anywhere;
+  }
+
   textarea.field {
-    min-height: 120px;
+    resize: vertical;
+    text-align: left;
+    min-height: 160px;
     padding: var(--s3);
     line-height: var(--lh-texte);
   }
