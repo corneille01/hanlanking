@@ -64,16 +64,17 @@ function VendorsPage() {
   const [origin, setOrigin] = useState(null);
   const [geoMessage, setGeoMessage] = useState("");
 
-  // Après une recherche par mot-clé, amène directement au premier résultat.
+  // Après toute recherche ou tout filtre, amène aux résultats sans repasser par le haut.
   const firstId = vendors[0]?.id;
+  const filters = JSON.stringify(search);
   useEffect(() => {
-    if (!search.q || !firstId) return undefined;
+    if (filters === "{}" || !firstId) return undefined;
+    // Laisse le temps à la liste déroulante de se refermer.
     const timer = setTimeout(() => {
-      setSelected(firstId);
       document.getElementById(`vendeur-${firstId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }, 250);
+    }, 500);
     return () => clearTimeout(timer);
-  }, [search.q, firstId]);
+  }, [filters, firstId]);
 
   const locate = () => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {

@@ -10,7 +10,7 @@ import { SingleSelectSheet } from "@/components/forms/SingleSelectSheet";
 export function VendorFilters({ communes, cities, quartiers, search, count, onLocate, geoMessage }) {
   const navigate = useNavigate();
 
-  const apply = (patch) => navigate({ to: "/vendeurs", search: { ...search, ...patch } });
+  const apply = (patch) => navigate({ to: "/vendeurs", search: { ...search, ...patch }, resetScroll: false });
 
   return (
     <form

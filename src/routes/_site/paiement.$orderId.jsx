@@ -51,7 +51,7 @@ function PaymentPage() {
             </div>
           </dl>
         </section>
-        <div className="space-y-3">
+        <div className="min-w-0 space-y-3">
           <OrderPaymentSection order={order} code={code} />
           <Link to="/commandes/$orderId" params={{ orderId: order.id }} search={{ code }} className="btn btn-quiet w-full">
             Suivre ma commande

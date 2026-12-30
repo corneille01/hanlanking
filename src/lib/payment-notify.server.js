@@ -41,7 +41,8 @@ export async function notifyPaymentConfirmed(service, order) {
         customer: order.customer_name,
         mode: order.mode === "retrait" ? "Retrait sur place" : "Livraison",
         payment_reference: order.stripe_payment_intent_id || order.payment_reference || "",
-        order_url: `${APP_URL}/commandes/${order.id}`,
+        // Alerte destinée à l'équipe : page protégée, sans le code d'accès du client.
+        order_url: `${APP_URL}/admin/paiements`,
       },
     });
     email = { sent: Boolean(result?.success), reason: result?.reason };
