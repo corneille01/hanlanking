@@ -21,7 +21,7 @@ const STEPS = [
 export function Steps() {
   return (
     <section className="u-section" aria-labelledby="etapes-titre">
-      <div className="u-container">
+      <div className="u-container text-center [&_p]:mx-auto">
         <SectionHeading
           id="etapes-titre"
           title="Commander en trois gestes"
@@ -37,7 +37,7 @@ export function Steps() {
                 {step.n}
               </span>
               <h3 className="mt-[var(--s3)] font-titre text-[1.05rem] uppercase">{step.title}</h3>
-              <p className="justifie mt-[var(--s2)] w-full text-[0.98rem] text-[var(--gris)]">
+              <p className="mt-[var(--s2)] w-full text-[0.98rem] text-[var(--gris)]">
                 {step.text}
               </p>
             </li>

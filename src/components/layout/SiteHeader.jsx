@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { InfoHint } from "@/components/InfoHint";
 import { Logo } from "@/components/Logo";
@@ -32,13 +32,30 @@ export function SiteHeader() {
   // Pas de retour sur la fiche d'un professionnel : il décalait le logo et
   // masquait une partie du menu sur téléphone.
   const showBack = !ROOT_PATHS.includes(pathname) && !pathname.startsWith("/vendeurs/");
+  const headerRef = useRef(null);
+  // Un clic ailleurs, Échap ou un changement de page referme le menu.
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = (event) => {
+      if (event.key === "Escape" || (event.type === "pointerdown" && !headerRef.current?.contains(event.target))) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [open]);
   const { count } = useCart();
   const { count: favorites } = useFavorites();
   const { user, isAuthenticated, isLoadingAuth, logout, navigateToLogin } = useAuth();
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-[var(--filet)] bg-[var(--cendre)] pt-[env(safe-area-inset-top)]">
+      <header ref={headerRef} className="sticky top-0 z-40 border-b border-[var(--filet)] bg-[var(--cendre)] pt-[env(safe-area-inset-top)]">
         <div className="u-container flex min-h-[80px] items-center gap-[var(--s2)]">
           {/* Sur téléphone, la barre du bas suffit : pas de flèche de retour
               à côté du logo. */}
@@ -51,21 +68,10 @@ export function SiteHeader() {
             <Logo />
           </Link>
 
-          <nav
-            className="hidden items-center gap-[var(--s1)] xl:flex"
-            aria-label="Navigation principale"
-          >
-            {NAV.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                className="btn btn-quiet justify-start px-[var(--s3)] text-[0.95rem]"
-              >
-                <i className={`fa-solid ${item.icon} text-[0.9em]`} aria-hidden="true" />
-                {item.label}
-              </Link>
-            ))}
-          </nav>
+          <Link to="/vendeurs" className="btn btn-quiet hidden px-[var(--s3)] lg:inline-flex">
+            <i className="fa-solid fa-store" aria-hidden="true" />
+            Points de vente
+          </Link>
 
           <div className="ml-auto flex items-center gap-[var(--s1)]">
             {/* Sur téléphone, la barre du bas porte déjà panier, Roi cochon et
@@ -89,7 +95,7 @@ export function SiteHeader() {
 
             {/* Bureau : le bouton d'enregistrement d'un point de vente, avant
                 que la navigation complète n'apparaisse. */}
-            <span className="relative hidden lg:inline-flex xl:hidden">
+            <span className="relative hidden lg:inline-flex">
               <Link
                 to="/pro"
                 className="btn btn-gari btn-gari-blanc px-[var(--s4)] pr-[calc(var(--s4)+22px)] text-[0.95rem] font-extrabold"
@@ -143,8 +149,8 @@ export function SiteHeader() {
               <>
                 <Link to="/compte" className="btn btn-outline hidden px-[var(--s3)] text-[0.95rem] lg:inline-flex">
                   <i className="fa-solid fa-user" aria-hidden="true" />
-                  <span className="hidden max-w-[150px] truncate xl:inline">
-                    {user?.full_name || "Mon compte"}
+                  <span className="hidden whitespace-nowrap xl:inline">
+                    Mon compte
                   </span>
                   <span className="sr-only xl:hidden">Mon compte</span>
                 </Link>
@@ -171,7 +177,7 @@ export function SiteHeader() {
 
             <button
               type="button"
-              className="btn btn-quiet px-[var(--s2)] xl:hidden"
+              className="btn btn-quiet px-[var(--s2)]"
               aria-expanded={open}
               aria-controls="menu-mobile"
               onClick={() => setOpen((value) => !value)}
@@ -183,7 +189,7 @@ export function SiteHeader() {
         </div>
 
         {open ? (
-          <div id="menu-mobile" className="border-t border-[var(--filet)] xl:hidden">
+          <div id="menu-mobile" className="border-t border-[var(--filet)] bg-[var(--surface)] shadow-lg">
             <nav className="u-container flex flex-col py-[var(--s2)]" aria-label="Navigation mobile">
               {isAuthenticated ? (
                 <p className="py-[var(--s2)] text-[0.9rem] text-[var(--gris)]">
