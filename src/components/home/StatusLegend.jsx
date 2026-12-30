@@ -24,7 +24,7 @@ export function StatusLegend() {
     <section id="statuts" className="u-section border-t border-[var(--filet)]">
       <div className="u-container grid gap-[var(--s6)] md:grid-cols-3">
         {STATUSES.map((item) => (
-          <div key={item.title}>
+          <div key={item.title} className="text-center">
             <i
               className={`${item.icon} text-[1.2rem]`}
               style={{ color: item.color }}

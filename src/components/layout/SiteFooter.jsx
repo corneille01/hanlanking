@@ -78,6 +78,16 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-[var(--filet)]">
         <div className="u-container flex flex-col items-center justify-center gap-[var(--s2)] py-[var(--s4)] text-center text-[0.85rem] text-[var(--gris)]">
+          <button
+            type="button"
+            className="lien"
+            onClick={() => {
+              window.localStorage.setItem("hanlan-reader-hidden", "0");
+              window.dispatchEvent(new Event("hanlan-reader-visibility"));
+            }}
+          >
+            Réactiver le bouton « Écouter »
+          </button>
           <p>© 2026 HANLAN BÉNIN. Contenus patrimoniaux à valider par des personnes ressources.</p>
           <p>Le badge « Profil vérifié » ne remplace pas un contrôle sanitaire.</p>
         </div>

@@ -141,7 +141,7 @@ export function PageReader() {
   };
 
   if (!supported) return null;
-  if (hidden) return <RestoreReaderButton onRestore={() => setReaderHidden(false)} />;
+  if (hidden) return null;
 
   return (
     <div
