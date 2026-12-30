@@ -1,3 +1,4 @@
+import { ask } from "@/lib/ask";
 import { useEffect, useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -204,8 +205,8 @@ export function ProMenuEditor({ products }) {
                           type="button"
                           className="btn btn-danger h-[var(--cible-min)] px-[var(--s2)] text-[0.875rem]"
                           disabled={busy === `d-${product.id}`}
-                          onClick={() => {
-                            if (!window.confirm(`Supprimer « ${product.name} » de votre carte ?`)) return;
+                          onClick={async () => {
+                            if (!(await ask(`Supprimer « ${product.name} » de votre carte ?`, { confirm: "Supprimer" }))) return;
                             run(
                               `d-${product.id}`,
                               () => remove({ data: { product_id: product.id } }),

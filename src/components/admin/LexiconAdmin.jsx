@@ -1,3 +1,4 @@
+import { ask } from "@/lib/ask";
 import { useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -53,7 +54,7 @@ export function LexiconAdmin({ terms }) {
   };
 
   const drop = async (term) => {
-    if (!window.confirm(`Supprimer « ${term.term} » du lexique ?`)) return;
+    if (!(await ask(`Supprimer « ${term.term} » du lexique ?`, { confirm: "Supprimer" }))) return;
     setBusy(true);
     try {
       await remove({ data: { id: term.id } });
