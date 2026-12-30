@@ -1,3 +1,5 @@
+import { isOpenNow } from "@/lib/opening";
+import { hasPhone, NO_PHONE } from "@/lib/contact-filter";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
@@ -93,7 +95,6 @@ export const listVendors = createServerFn({ method: "GET" })
     if (data.mode === "retrait") query.offers_pickup = true;
     if (data.mode === "livraison") query.offers_delivery = true;
     if (data.accessible) query.easy_access = true;
-    if (data.open) query.is_open = true;
     if (data.crowns) query.crown_earn = true;
     const q = normalize(data.q);
     if (q) query.search_text = { $regex: q };
@@ -132,7 +133,7 @@ export const listVendors = createServerFn({ method: "GET" })
     ]);
 
     return {
-      vendors: listOf(page).map((vendor) => ({
+      vendors: listOf(page).filter((vendor) => !data.open || isOpenNow(vendor)).map((vendor) => ({
         ...publicVendor(vendor),
         crown_rewards_available: rewardVendors.has(vendor.id),
       })),
@@ -666,7 +667,6 @@ export const applyAsVendor = createServerFn({ method: "POST" })
       commune: z.string().min(2).max(60),
       department: z.string().min(2).max(60),
       arrondissement: z.string().min(2).max(80),
-      ifu: z.string().trim().min(8).max(20),
       city: z.string().max(80).optional(),
       quartier: z.string().max(80).optional(),
       address: z.string().max(160).optional(),
@@ -682,7 +682,7 @@ export const applyAsVendor = createServerFn({ method: "POST" })
       min_order_xof: z.number().min(0).max(100000).optional(),
       image_url: z.string().max(600).optional(),
       video_url: z.string().max(600).optional(),
-      description: z.string().min(20).max(1200),
+      description: z.string().min(20).max(1200).refine((v) => !hasPhone(v), NO_PHONE),
       offers_pickup: z.boolean(),
       offers_delivery: z.boolean(),
       latitude: z.number().min(-90).max(90).optional(),
@@ -741,18 +741,15 @@ export const applyAsVendor = createServerFn({ method: "POST" })
         409,
       );
     }
-    // Le numéro IFU identifie l'activité : une même activité ne peut pas être
-    // référencée deux fois, même sous un autre nom commercial.
-    const sameIfu = await service.entities.Vendor.filter({ ifu: data.ifu }, { limit: 5 });
-    const foreignIfu = listOf(sameIfu).find(
-      (vendor) => vendor.owner_email !== context.user.email,
+    // Même nom au même endroit (commune et quartier) : c'est la même activité.
+    const near = await service.entities.Vendor.filter({ commune: data.commune }, { limit: 200 });
+    const duplicate = listOf(near).some(
+      (other) =>
+        normalize(other.name) === normalize(data.name) &&
+        normalize(other.quartier) === normalize(data.quartier) &&
+        other.owner_email !== context.user.email,
     );
-    if (foreignIfu) {
-      throw refuse(
-        "Ce numéro IFU est déjà enregistré sur une fiche. S'il s'agit de la vôtre, écrivez-nous pour la reprendre.",
-        409,
-      );
-    }
+    if (duplicate) throw refuse("Ce point de vente est déjà référencé à cet endroit. Contactez-nous pour le reprendre.", 409);
 
     const slugBase = normalize(data.name)
       .replace(/[^a-z0-9]+/g, "-")
@@ -799,8 +796,8 @@ export const applyAsVendor = createServerFn({ method: "POST" })
 const profileSchema = z.object({
   name: z.string().min(2).max(80).optional(),
   contact_name: z.string().max(80).optional(),
-  tagline: z.string().max(160).optional(),
-  description: z.string().max(1600).optional(),
+  tagline: z.string().max(160).refine((v) => !hasPhone(v), NO_PHONE).optional(),
+  description: z.string().max(1600).refine((v) => !hasPhone(v), NO_PHONE).optional(),
   department: z.string().max(60).optional(),
   commune: z.string().min(2).max(60).optional(),
   arrondissement: z.string().max(80).optional(),
@@ -869,6 +866,7 @@ export const setVendorOpen = createServerFn({ method: "POST" })
     const service = context.getBase44().asServiceRole;
     const vendor = await vendorForUser(context, data.vendor_id);
     if (!vendor) throw refuse("Aucun profil associé à votre compte.");
+    if (data.is_open && vendor.status === "suspendu") throw refuse("Votre fiche est suspendue.", 403);
     return service.entities.Vendor.update(vendor.id, {
       is_open: data.is_open,
       fournee_at: data.is_open ? new Date().toISOString() : vendor.fournee_at,
@@ -1303,7 +1301,7 @@ export const listOrderMessages = createServerFn({ method: "POST" })
   });
 
 export const sendOrderMessage = createServerFn({ method: "POST" })
-  .validator(threadSchema.extend({ body: z.string().trim().min(1).max(600) }))
+  .validator(threadSchema.extend({ body: z.string().trim().min(1).max(600).refine((v) => !hasPhone(v), NO_PHONE) }))
   .handler(async ({ data, context }) => {
     const { service, order, vendor, role } = await openThread(context, data);
     const fromPro = role === "pro";

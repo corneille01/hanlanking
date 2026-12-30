@@ -90,7 +90,6 @@ export function VendorApplicationForm({ onCreated }) {
       await send({
         data: {
           name: String(form.get("name")),
-          ifu: String(form.get("ifu") || "").trim(),
           category: String(form.get("category") || "Grillard"),
           contact_name: String(form.get("contact_name") || ""),
           description: String(form.get("description")),
@@ -147,20 +146,6 @@ export function VendorApplicationForm({ onCreated }) {
             <label className="text-[0.85rem]">
               <span className="font-bold">Nom commercial</span>
               <input name="name" className="field mt-[2px]" required maxLength={80} />
-            </label>
-            <label className="text-[0.85rem]">
-              <span className="font-bold">Numéro IFU</span>
-              <input
-                name="ifu"
-                className="field mt-[2px]"
-                required
-                minLength={8}
-                maxLength={20}
-                placeholder="Ex. 3202400000000"
-              />
-              <span className="aide">
-                Identifiant fiscal de l'activité : il empêche qu'elle soit référencée deux fois.
-              </span>
             </label>
             <label className="text-[0.85rem]">
               <span className="font-bold">Catégorie</span>

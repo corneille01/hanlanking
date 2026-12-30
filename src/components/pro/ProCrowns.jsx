@@ -250,7 +250,7 @@ export function ProCrowns() {
               <div key={key} className="card p-[var(--s3)] text-start">
                 <h4 className="font-titre text-[1rem]">
                   <i className={`fa-solid ${category.icon} mr-[var(--s2)]`} aria-hidden="true" />
-                  {category.label} · {formatCochons(costs[key])} cochons
+                  {category.label} = {formatCochons(costs[key])} cochons (cumul de {(costs[key] * 1000).toLocaleString("fr-FR")} FCFA d'achats par le client)
                 </h4>
 
                 {products.length ? (
