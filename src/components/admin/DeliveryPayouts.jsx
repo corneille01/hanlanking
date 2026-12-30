@@ -1,3 +1,4 @@
+import { ask } from "@/lib/ask";
 import { useCallback, useEffect, useState } from "react";
 import { listDeliveryPayouts, markDeliveryPaid } from "@/lib/server-fns-delivery-payouts";
 import { formatXof } from "@/lib/format";
@@ -14,7 +15,7 @@ export function DeliveryPayouts() {
   }, [load]);
 
   async function pay(row) {
-    const reference = window.prompt(`Référence du virement de ${formatXof(row.amount_xof)} :`)?.trim();
+    const reference = await ask(`Référence du virement de ${formatXof(row.amount_xof)}`, { input: true });
     if (!reference) return;
     setError("");
     try {

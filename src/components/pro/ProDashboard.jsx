@@ -1,3 +1,4 @@
+import { ask } from "@/lib/ask";
 import { useEffect, useState } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -312,14 +313,12 @@ export function ProDashboard({ data }) {
                           type="button"
                           className="btn btn-primary h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]"
                           disabled={busy === order.id}
-                          onClick={() => {
+                          onClick={async () => {
                             // Clôturer une commande exige le code présenté par le client.
                             let code = "";
                             if (following === "remise" || following === "livree") {
                               code =
-                                window.prompt(
-                                  `Code de retrait présenté par le client pour ${order.reference} :`,
-                                ) || "";
+                                (await ask(`Code de retrait présenté par le client pour ${order.reference} :`, { input: true })) || "";
                               if (!code.trim()) return;
                             }
                             const previous = order.status;

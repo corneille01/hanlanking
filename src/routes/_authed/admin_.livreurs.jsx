@@ -1,3 +1,4 @@
+import { ask } from "@/lib/ask";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { assignCourier, listCourierOrders } from "@/lib/server-fns-pickup";
@@ -30,7 +31,7 @@ function CouriersPage() {
               await assignCourier({ data: { order_id: order.id, email } });
               await router.invalidate();
             } catch (caught) {
-              window.alert(caught.message);
+              await ask(caught.message, { confirm: "Fermer", cancel: "" });
             }
           }}
         >
