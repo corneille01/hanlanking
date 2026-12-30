@@ -19,6 +19,7 @@
       "title": "Nom du professionnel"
     },
     "vendor_owner_email": {
+      "rls": { "read": { "user_condition": { "role": "admin" } } },
       "type": "string",
       "title": "Compte du professionnel"
     },
