@@ -38,7 +38,7 @@ export function CrownBadge({ rewards = false, compact = false }) {
           className="h-[52px] w-[52px] shrink-0 object-contain"
         />
         <div className="min-w-0">
-          <p className="font-titre text-[0.95rem] font-bold uppercase tracking-[0.04em]">
+          <p className="font-titre text-[0.95rem] font-bold">
             Partenaire Roi cochon
           </p>
           <p className="justifie mt-[var(--s1)] text-[0.85rem] text-[var(--gris)]">
@@ -57,7 +57,7 @@ export function CrownBadge({ rewards = false, compact = false }) {
             className="h-[52px] w-[52px] shrink-0 object-contain"
           />
           <div className="min-w-0">
-            <p className="font-titre text-[0.95rem] font-bold uppercase tracking-[0.04em]">
+            <p className="font-titre text-[0.95rem] font-bold">
               Récompenses disponibles ici
             </p>
             <p className="justifie mt-[var(--s1)] text-[0.85rem] text-[var(--gris)]">

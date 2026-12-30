@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { useState } from "react";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
@@ -43,7 +44,7 @@ function ReceptionPage() {
     <div className="mx-auto w-full max-w-[480px] space-y-3 p-[var(--s4)]">
       <Breadcrumbs items={[{"label": "Réception"}]} />
       <h1 className="font-titre text-[1.6rem]">Commande {reception.reference}</h1>
-      {reception.delivered ? <p role="status">✅ Réception confirmée. Merci.</p> : null}
+      {reception.delivered ? <p role="status"><Check aria-hidden="true" className="mr-2 inline h-5 w-5 text-[var(--piment)]" />Réception confirmée. Merci.</p> : null}
       {reception.disputed ? <p role="status">Votre signalement a été transmis à l'administration.</p> : null}
       {!reception.awaiting && !reception.delivered && !reception.disputed ? <p>Le livreur n'a pas encore signalé son arrivée.</p> : null}
       {reception.awaiting ? (

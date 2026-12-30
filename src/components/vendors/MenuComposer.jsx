@@ -33,7 +33,7 @@ import { UnavailableProducts } from "@/components/vendors/UnavailableProducts";
 const MAX_TRANCHES = 8;
 
 const SectionTitle = ({ step, children }) => (
-  <h3 className="flex items-center justify-center gap-[var(--s2)] font-titre text-[1.05rem] font-extrabold uppercase tracking-[0.06em]">
+  <h3 className="flex items-center justify-center gap-[var(--s2)] font-titre text-[1.05rem] font-extrabold">
     <span
       className="inline-flex h-[26px] w-[26px] shrink-0 items-center justify-center bg-[var(--kpete)] text-[0.8rem] font-bold text-[var(--sur-kpete)]"
       aria-hidden="true"

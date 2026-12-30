@@ -142,7 +142,7 @@ export function VendorApplicationForm({ onCreated }) {
         </div>
 
         <section className="space-y-[var(--s3)]">
-          <h3 className="font-titre text-[1.05rem] uppercase tracking-[0.02em]">1. Votre activité</h3>
+          <h3 className="font-titre text-[1.05rem]">1. Votre activité</h3>
           <div className="grid gap-[var(--s3)] sm:grid-cols-2">
             <label className="text-[0.85rem]">
               <span className="font-bold">Nom commercial</span>
@@ -187,7 +187,7 @@ export function VendorApplicationForm({ onCreated }) {
         </section>
 
         <section className="space-y-[var(--s3)]">
-          <h3 className="font-titre text-[1.05rem] uppercase tracking-[0.02em]">
+          <h3 className="font-titre text-[1.05rem]">
             2. Localisation
           </h3>
           <p className="text-[0.85rem] text-[var(--gris)]">
@@ -259,7 +259,7 @@ export function VendorApplicationForm({ onCreated }) {
         </section>
 
         <section className="space-y-[var(--s3)]">
-          <h3 className="font-titre text-[1.05rem] uppercase tracking-[0.02em]">3. Contacts</h3>
+          <h3 className="font-titre text-[1.05rem]">3. Contacts</h3>
           <div className="grid gap-[var(--s3)] sm:grid-cols-2">
             <label className="text-[0.85rem]">
               <span className="font-bold">Numéro professionnel</span>
@@ -287,7 +287,7 @@ export function VendorApplicationForm({ onCreated }) {
         </section>
 
         <section className="space-y-[var(--s3)]">
-          <h3 className="font-titre text-[1.05rem] uppercase tracking-[0.02em]">
+          <h3 className="font-titre text-[1.05rem]">
             4. Horaires et service
           </h3>
           <div className="grid gap-[var(--s3)] sm:grid-cols-2">
@@ -354,7 +354,7 @@ export function VendorApplicationForm({ onCreated }) {
         </section>
 
         <section className="space-y-[var(--s3)]">
-          <h3 className="font-titre text-[1.05rem] uppercase tracking-[0.02em]">
+          <h3 className="font-titre text-[1.05rem]">
             5. Photos et justificatifs
           </h3>
           <UploadField

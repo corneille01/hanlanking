@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -25,7 +26,7 @@ function PickupPage() {
       <h1 className="font-titre text-[1.6rem]">Retrait · {vendor_name}</h1>
       {done ? (
         <div className="card mt-[var(--s4)] p-[var(--s4)] text-center" role="status">
-          <p className="font-titre text-[1.6rem]">✅ Retrait confirmé</p>
+          <p className="font-titre text-[1.6rem]"><Check aria-hidden="true" className="mr-2 inline h-5 w-5 text-[var(--piment)]" />Retrait confirmé</p>
           <p className="text-[1.4rem] font-bold">{done.reference}</p>
           <p>{new Date(done.picked_up_at).toLocaleString("fr-FR", { timeZone: "Africa/Porto-Novo" })}</p>
         </div>

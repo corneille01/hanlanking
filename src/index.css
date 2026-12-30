@@ -10,6 +10,7 @@
   /* Couleurs */
   --kpete: #6b1624;
   --cendre: #edefea;
+    --chocolat: #6b3f25;
   --cendre-2: #dfe3dc;
   --charbon: #1d1f1e;
   --piment: #1a6f37;
@@ -102,6 +103,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --cendre: #161817;
+    --chocolat: #d8a98b;
     --cendre-2: #232625;
     --charbon: #edefea;
     --kpete: #e9a8b0;
@@ -621,5 +623,37 @@
 
   html {
     scroll-behavior: auto;
+  }
+}
+/* Passe de finition : lisibilité et hiérarchie, sur les composants partagés. */
+@layer components {
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p, li {
+    text-wrap: pretty;
+  }
+  body {
+    font-variant-numeric: tabular-nums;
+  }
+  .btn {
+    font-weight: 600;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .btn:active:not(:disabled) {
+    translate: 0 1px;
+  }
+  .label {
+    font-weight: 600;
+  }
+}
+
+/* Téléphone : la justification creuse de grands blancs sur une colonne étroite. */
+@media (max-width: 767px) {
+  body {
+    font-size: 1rem;
+  }
+  body, .justifie {
+    text-align: start;
   }
 }
