@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { hasPhone } from "@/lib/contact-filter";
-import { isOpenNow } from "@/lib/opening";
+import { openState } from "@/lib/opening";
 
 test("les numéros sont repérés, les prix et heures passent", () => {
   assert.ok(hasPhone("appelle +229 01 97 00 00 00"));
@@ -10,7 +10,8 @@ test("les numéros sont repérés, les prix et heures passent", () => {
 });
 
 test("ouverture selon l'interrupteur et les horaires du Bénin", () => {
-  const vendor = { is_open: true, hours: "11h - 22h" };
+  const vendor = { is_open: true, hours: "11:00 - 22:00" };
+  const isOpenNow = (v, date) => openState(v, date).open;
   assert.ok(isOpenNow(vendor, new Date("2026-12-30T12:00:00Z")));
   assert.ok(!isOpenNow(vendor, new Date("2026-12-30T22:30:00Z")));
   assert.ok(!isOpenNow({ ...vendor, is_open: false }, new Date("2026-12-30T12:00:00Z")));

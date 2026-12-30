@@ -1,4 +1,4 @@
-import { isOpenNow } from "@/lib/opening";
+import { openState } from "@/lib/opening";
 import { hasPhone, NO_PHONE } from "@/lib/contact-filter";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -133,7 +133,7 @@ export const listVendors = createServerFn({ method: "GET" })
     ]);
 
     return {
-      vendors: listOf(page).filter((vendor) => !data.open || isOpenNow(vendor)).map((vendor) => ({
+      vendors: listOf(page).filter((vendor) => !data.open || openState(vendor).open).map((vendor) => ({
         ...publicVendor(vendor),
         crown_rewards_available: rewardVendors.has(vendor.id),
       })),
