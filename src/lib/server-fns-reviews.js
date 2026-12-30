@@ -1,3 +1,4 @@
+import { hasPhone, NO_PHONE } from "@/lib/contact-filter";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
@@ -81,7 +82,7 @@ export const createReview = createServerFn({ method: "POST" })
       vendor_id: z.string().min(1).max(80),
       order_id: z.string().min(1).max(80),
       rating: z.number().int().min(1).max(5),
-      comment: z.string().max(600).optional(),
+      comment: z.string().max(600).refine((v) => !hasPhone(v), NO_PHONE).optional(),
       media_uri: z.string().max(400).optional(),
       media_kind: z.enum(["audio", "video"]).optional(),
       media_seconds: z.number().min(0).max(300).optional(),
@@ -149,7 +150,7 @@ export const updateReview = createServerFn({ method: "POST" })
     z.object({
       review_id: z.string().min(1).max(80),
       rating: z.number().int().min(1).max(5).optional(),
-      comment: z.string().max(600).optional(),
+      comment: z.string().max(600).refine((v) => !hasPhone(v), NO_PHONE).optional(),
     }),
   )
   .handler(async ({ data, context }) => {

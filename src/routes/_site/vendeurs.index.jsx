@@ -92,6 +92,7 @@ function VendorsPage() {
     );
   };
 
+  // « Autour de moi » : seuls les points de vente à moins de 10 km restent affichés.
   const listed = origin
     ? vendors
         .map((vendor) => ({
@@ -102,6 +103,7 @@ function VendorsPage() {
               : null,
         }))
         .sort((a, b) => (a.distance ?? Number.POSITIVE_INFINITY) - (b.distance ?? Number.POSITIVE_INFINITY))
+        .filter((vendor) => vendor.distance !== null && vendor.distance <= 10)
     : vendors.map((vendor) => ({ ...vendor, distance: null }));
 
   const focusVendor = (id) => {
