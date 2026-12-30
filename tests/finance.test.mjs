@@ -59,3 +59,12 @@ test("un administrateur ne peut pas acheter en réel", async () => {
   await assert.rejects(assertPayableVendor(s, { ...order, customer_user_id: "a" }, "live"), /administrateur/);
   await assertPayableVendor(s, { ...order, customer_user_id: "a" }, "test");
 });
+
+test("un paiement au mauvais montant ou dans une autre devise est refusé", async () => {
+  const { applyVerifiedPayment } = await import("@/lib/payment.server");
+  const attempt = { expected_amount: 5500, currency: "xof", order_id: "o1", provider: "stripe", environment: "live" };
+  const verified = { provider: "stripe", state: "succeeded", amount: 5500, currency: "xof", environment: "live", attempt };
+  for (const wrong of [{ amount: 100 }, { currency: "eur" }]) {
+    await assert.rejects(applyVerifiedPayment(service(), order, { ...verified, ...wrong }), /ne correspond pas/);
+  }
+});
