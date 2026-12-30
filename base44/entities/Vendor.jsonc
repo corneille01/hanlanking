@@ -7,6 +7,7 @@
       "title": "Nom commercial"
     },
     "contact_name": {
+      "rls": { "read": { "user_condition": { "role": "admin" } } },
       "type": "string",
       "title": "Nom et pr\u00e9nom du responsable"
     },
@@ -59,30 +60,37 @@
       "title": "Longitude"
     },
     "phone": {
+      "rls": { "read": { "user_condition": { "role": "admin" } } },
       "type": "string",
       "title": "Num\u00e9ro professionnel (usage interne, jamais publi\u00e9)"
     },
     "whatsapp": {
+      "rls": { "read": { "user_condition": { "role": "admin" } } },
       "type": "string",
       "title": "WhatsApp (usage interne)"
     },
     "email": {
+      "rls": { "read": { "user_condition": { "role": "admin" } } },
       "type": "string",
       "title": "Adresse \u00e9lectronique (usage interne)"
     },
     "owner_name": {
+      "rls": { "read": { "user_condition": { "role": "admin" } } },
       "type": "string",
       "title": "Nom du propri\u00e9taire (priv\u00e9)"
     },
     "owner_phone": {
+      "rls": { "read": { "user_condition": { "role": "admin" } } },
       "type": "string",
       "title": "T\u00e9l\u00e9phone personnel du propri\u00e9taire (priv\u00e9)"
     },
     "ifu": {
+      "rls": { "read": { "user_condition": { "role": "admin" } } },
       "type": "string",
       "title": "Num\u00e9ro IFU (identifiant fiscal)"
     },
     "proof_uri": {
+      "rls": { "read": { "user_condition": { "role": "admin" } } },
       "type": "string",
       "title": "Justificatifs (stockage priv\u00e9)"
     },
@@ -225,7 +233,7 @@
       "title": "Texte de recherche normalis\u00e9"
     },
     "owner_email": {
-      "rls": { "write": { "user_condition": { "role": "admin" } } },
+      "rls": { "read": { "user_condition": { "role": "admin" } }, "write": { "user_condition": { "role": "admin" } } },
       "type": "string",
       "title": "Compte propri\u00e9taire"
     },

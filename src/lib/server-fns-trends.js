@@ -10,6 +10,8 @@ const PRIVATE_VENDOR_FIELDS = [
   "owner_name",
   "owner_phone",
   "proof_uri",
+  "contact_name",
+  "ifu",
   "owner_email",
   "search_text",
 ];

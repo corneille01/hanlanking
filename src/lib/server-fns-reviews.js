@@ -29,7 +29,8 @@ export const getVendorReviews = createServerFn({ method: "GET" })
     let canManage = false;
 
     if (user) {
-      const ownerPage = await db.entities.Vendor.filter({ id: data.vendor_id }, { limit: 1 });
+      // owner_email n'est lisible que par l'administration : lecture en rôle service.
+      const ownerPage = await context.getBase44().asServiceRole.entities.Vendor.filter({ id: data.vendor_id }, { limit: 1 });
       const owner = listOf(ownerPage)[0];
       canManage =
         user.role === "admin" ||
