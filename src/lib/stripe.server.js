@@ -49,6 +49,8 @@ async function startSession({ data, context }, embedded) {
     const done = `${back}&paiement=verification&session_id={CHECKOUT_SESSION_ID}`;
     if (embedded) {
       params.set("ui_mode", "embedded");
+      // Link déplace le formulaire et masque des champs sur téléphone.
+      params.set("wallet_options[link][display]", "never");
       params.set("redirect_on_completion", "if_required");
       params.set("return_url", done);
     } else {
