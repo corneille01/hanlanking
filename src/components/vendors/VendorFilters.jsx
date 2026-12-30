@@ -1,5 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { PART_LABELS } from "@/lib/menu";
+import { ALL_COMMUNES } from "@/lib/benin-geo";
 import { VoiceInput } from "@/components/a11y/VoiceInput";
 import { SingleSelectSheet } from "@/components/forms/SingleSelectSheet";
 
@@ -7,7 +8,7 @@ import { SingleSelectSheet } from "@/components/forms/SingleSelectSheet";
  * Recherche guidée : ville ou localité et quartier d'abord, commune ensuite,
  * puis catégorie de produits, mode de réception et disponibilité.
  */
-export function VendorFilters({ communes, cities, quartiers, search, count, onLocate, geoMessage }) {
+export function VendorFilters({ cities, quartiers, search, count, onLocate, geoMessage }) {
   const navigate = useNavigate();
 
   const apply = (patch) => navigate({ to: "/vendeurs", search: { ...search, ...patch }, resetScroll: false });
@@ -48,6 +49,31 @@ export function VendorFilters({ communes, cities, quartiers, search, count, onLo
       </div>
 
       <div>
+        <label className="label" htmlFor="filtre-commune">
+          Commune
+        </label>
+        <SingleSelectSheet
+          id="filtre-commune"
+          label="Commune"
+          placeholder="Toutes les communes"
+          value={search.commune || ""}
+          onChange={(next) => apply({ commune: next || undefined })}
+          options={[
+            { value: "", label: "Toutes les communes" },
+            ...ALL_COMMUNES.map(({ name }) => name)
+              .sort((a, b) => a.localeCompare(b, "fr"))
+              .map((name) => ({ value: name, label: name })),
+          ]}
+        />
+      </div>
+
+      <details
+        className="md:col-span-2 lg:col-span-3"
+        open={Boolean(search.city || search.quartier || search.category || search.mode) || undefined}
+      >
+        <summary className="lien cursor-pointer py-[var(--s2)]">Plus de filtres</summary>
+        <div className="mt-[var(--s3)] grid gap-[var(--s4)] md:grid-cols-2">
+      <div>
         <label className="label" htmlFor="filtre-ville">
           Ville ou localité
         </label>
@@ -77,23 +103,6 @@ export function VendorFilters({ communes, cities, quartiers, search, count, onLo
           options={[
             { value: "", label: "Tous les quartiers" },
             ...quartiers.map((quartier) => ({ value: quartier, label: quartier })),
-          ]}
-        />
-      </div>
-
-      <div>
-        <label className="label" htmlFor="filtre-commune">
-          Commune
-        </label>
-        <SingleSelectSheet
-          id="filtre-commune"
-          label="Commune"
-          placeholder="Toutes les communes"
-          value={search.commune || ""}
-          onChange={(next) => apply({ commune: next || undefined })}
-          options={[
-            { value: "", label: "Toutes les communes" },
-            ...communes.map((commune) => ({ value: commune, label: commune })),
           ]}
         />
       </div>
@@ -132,6 +141,9 @@ export function VendorFilters({ communes, cities, quartiers, search, count, onLo
           ]}
         />
       </div>
+
+        </div>
+      </details>
 
       <div className="flex flex-col gap-[var(--s2)] md:col-span-2 lg:col-span-3">
         <div className="flex flex-wrap items-center gap-x-[var(--s4)] gap-y-[var(--s2)]">

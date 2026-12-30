@@ -58,7 +58,7 @@ export const Route = createFileRoute("/_site/vendeurs/")({
 });
 
 function VendorsPage() {
-  const { vendors, communes, cities, quartiers } = Route.useLoaderData();
+  const { vendors, cities, quartiers } = Route.useLoaderData();
   const search = Route.useSearch();
   const [selected, setSelected] = useState(null);
   const [origin, setOrigin] = useState(null);
@@ -129,7 +129,6 @@ function VendorsPage() {
 
       <div className="mt-[var(--s5)]">
         <VendorFilters
-          communes={communes}
           cities={cities || []}
           quartiers={quartiers || []}
           search={search}
