@@ -23,7 +23,6 @@
       "title": "Nom du professionnel"
     },
     "vendor_phone": {
-      "rls": { "read": { "user_condition": { "role": "admin" } } },
       "type": "string",
       "title": "T\u00e9l\u00e9phone du professionnel (interne)"
     },

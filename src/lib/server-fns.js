@@ -459,7 +459,6 @@ export const createOrder = createServerFn({ method: "POST" })
         : "",
       vendor_id: vendor.id,
       vendor_name: vendor.name,
-      vendor_phone: vendor.phone || "",
       mode: data.mode,
       status: "en_attente_paiement",
       payment_method: "en_ligne",
