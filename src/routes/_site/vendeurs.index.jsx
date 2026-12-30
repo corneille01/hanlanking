@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { ClientOnly, createFileRoute, Link } from "@tanstack/react-router";
 import { listVendors } from "@/lib/server-fns";
 import { distanceKm, formatDistance } from "@/lib/distance";
@@ -63,6 +63,17 @@ function VendorsPage() {
   const [selected, setSelected] = useState(null);
   const [origin, setOrigin] = useState(null);
   const [geoMessage, setGeoMessage] = useState("");
+
+  // Après une recherche par mot-clé, amène directement au premier résultat.
+  const firstId = vendors[0]?.id;
+  useEffect(() => {
+    if (!search.q || !firstId) return undefined;
+    const timer = setTimeout(() => {
+      setSelected(firstId);
+      document.getElementById(`vendeur-${firstId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [search.q, firstId]);
 
   const locate = () => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {

@@ -34,17 +34,17 @@ export function CheckoutSteps({ current, paid = false }) {
       <ol className="mt-1 grid grid-cols-3 gap-[var(--s2)]">
         {STEPS.map(([label, to], index) => {
           const step = index + 1;
-          const style = `block w-full border-t-4 py-2 text-left font-bold ${step <= current ? "border-[var(--charbon)]" : "border-[var(--filet)]"}`;
+          const style = `flex w-full flex-col items-center border-t-4 py-2 text-center text-[0.75rem] font-bold leading-tight whitespace-nowrap sm:text-base ${step <= current ? "border-[var(--charbon)]" : "border-[var(--filet)]"}`;
           return (
             <li key={label} aria-current={step === current ? "step" : undefined}>
               {step < current && !paid ? (
                 current === 3 ? (
-                  <button type="button" className={`${style} underline`} onClick={() => back(to)}>{step}. {label}</button>
+                  <button type="button" className={`${style} underline`} onClick={() => back(to)}><span>{step}</span><span>{label}</span></button>
                 ) : (
-                  <Link to={to} className={`${style} underline`}>{step}. {label}</Link>
+                  <Link to={to} className={`${style} underline`}><span>{step}</span><span>{label}</span></Link>
                 )
               ) : (
-                <span className={style}>{step}. {label}</span>
+                <span className={style}><span>{step}</span><span>{label}</span></span>
               )}
             </li>
           );

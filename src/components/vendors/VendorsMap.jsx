@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import L from "leaflet";
-import { MapContainer, Marker, useMap } from "react-leaflet";
+import { MapContainer, Marker, useMap, useMapEvents } from "react-leaflet";
+import { clusterByPixel } from "@/lib/cluster";
 import { Link } from "@tanstack/react-router";
 import { MapSizing, MapTiles } from "@/components/vendors/MapSupport";
 import { formatXof } from "@/lib/format";
@@ -25,11 +26,53 @@ function FitPoints({ points }) {
   const map = useMap();
   useEffect(() => {
     if (!points.length) return;
+    // Recadre aussi quand une recherche change les résultats.
     if (points.length === 1) map.setView(points[0], 13);
     else map.fitBounds(points, { padding: [40, 40], maxZoom: 14 });
-  }, [map]);
+  }, [map, JSON.stringify(points)]);
   return null;
 }
+
+function ClusteredMarkers({ located, current, onPick }) {
+  const map = useMap();
+  const [zoom, setZoom] = useState(map.getZoom());
+  useMapEvents({ zoomend: () => setZoom(map.getZoom()) });
+
+  // Au zoom maximal, on n'agrège plus pour que chaque repère reste accessible.
+  const groups = zoom >= 17 ? located.map((item) => [item]) : clusterByPixel(located, (point) => map.project(point, zoom));
+
+  return groups.map((group) => {
+    const [{ vendor, point }] = group;
+    if (group.length === 1) {
+      return (
+        <Marker
+          key={vendor.id}
+          position={point}
+          icon={pinIcon(vendor.id === current)}
+          title={vendor.name}
+          eventHandlers={{ click: () => onPick(vendor.id) }}
+        />
+      );
+    }
+    return (
+      <Marker
+        key={`groupe-${vendor.id}`}
+        position={point}
+        icon={clusterIcon(group.length)}
+        title={`${group.length} professionnels`}
+        eventHandlers={{ click: () => map.setView(point, Math.min(zoom + 2, 17)) }}
+      />
+    );
+  });
+}
+
+const clusterIcon = (count) =>
+  L.divIcon({
+    className: "hanlan-pin",
+    html: `<span style="display:flex;width:40px;height:40px;align-items:center;justify-content:center;border-radius:50%;background:#d21f1f;border:3px solid #fff;color:#fff;font-weight:700">${count}</span>`,
+    iconSize: [40, 40],
+    iconAnchor: [20, 20],
+  });
 
 /**
  * Carte de l'annuaire : un repère rouge par professionnel réellement
@@ -60,20 +103,14 @@ export default function VendorsMap({ vendors, selectedId, onSelect }) {
           <MapTiles />
           <MapSizing />
           <FitPoints points={points} />
-          {located.map(({ vendor, point }) => (
-            <Marker
-              key={vendor.id}
-              position={point}
-              icon={pinIcon(vendor.id === current)}
-              title={vendor.name}
-              eventHandlers={{
-                click: () => {
-                  setActiveId(vendor.id);
-                  if (onSelect) onSelect(vendor.id);
-                },
-              }}
-            />
-          ))}
+          <ClusteredMarkers
+            located={located}
+            current={current}
+            onPick={(id) => {
+              setActiveId(id);
+              if (onSelect) onSelect(id);
+            }}
+          />
         </MapContainer>
       </div>
 
