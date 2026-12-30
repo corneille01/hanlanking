@@ -36,6 +36,7 @@ export const DEPARTMENTS = [
       { code: "BJ-AT-KOU", name: "Kouandé" },
       { code: "BJ-AT-MAT", name: "Matéri" },
       { code: "BJ-AT-NAT", name: "Natitingou" },
+      { code: "BJ-AT-PEH", name: "Péhunco" },
       { code: "BJ-AT-TAN", name: "Tanguiéta" },
       { code: "BJ-AT-TOU", name: "Toucountouna" },
     ],
