@@ -1,3 +1,4 @@
+import { CheckoutSteps } from "@/components/order/CheckoutSteps";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { getOrder } from "@/lib/server-fns";
@@ -35,6 +36,7 @@ function PaymentPage() {
   return (
     <div className="u-container py-[var(--s6)]">
       <Breadcrumbs items={[{"label": "Paiement"}]} />
+      <CheckoutSteps current={3} paid={order.payment_status === "regle"} />
       <h1 className="font-titre text-[clamp(1.8rem,4vw,2.4rem)]">Paiement</h1>
       <p>Commande {order.reference} · {order.vendor_name}</p>
       <div className="mt-[var(--s4)] grid items-start gap-[var(--s4)] md:grid-cols-2">

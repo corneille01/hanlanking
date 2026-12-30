@@ -1,3 +1,4 @@
+import { CheckoutSteps } from "@/components/order/CheckoutSteps";
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -54,6 +55,7 @@ function CartPage() {
     return (
       <div className="u-container py-[var(--s6)]">
         <Breadcrumbs items={[{ label: "Panier" }]} />
+        <CheckoutSteps current={1} />
         <h1 className="mt-[var(--s3)] font-titre text-[clamp(1.8rem,4vw,2.4rem)]">Votre panier</h1>
         <div className="mt-[var(--s5)]">
           <EmptyState
@@ -77,6 +79,7 @@ function CartPage() {
   return (
     <div className="u-container py-[var(--s6)]">
       <Breadcrumbs items={[{ label: "Panier" }]} />
+      <CheckoutSteps current={1} />
       <h1 className="mt-[var(--s3)] font-titre text-[clamp(1.8rem,4vw,2.4rem)]">Votre panier</h1>
       <p className="mt-[var(--s2)] text-[var(--gris)]">
         Commande chez{" "}

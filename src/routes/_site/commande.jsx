@@ -1,3 +1,4 @@
+import { CheckoutSteps, keepCart } from "@/components/order/CheckoutSteps";
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -78,6 +79,7 @@ function CheckoutPage() {
     return (
       <div className="u-container py-[var(--s6)]">
         <Breadcrumbs items={[{ label: "Panier", to: "/panier" }, { label: "Commande" }]} />
+        <CheckoutSteps current={2} />
         <h1 className="mt-[var(--s3)] font-titre text-[clamp(1.8rem,4vw,2.4rem)]">
           Valider ma commande
         </h1>
@@ -129,6 +131,7 @@ function CheckoutPage() {
           draft: cart.draft,
         },
       });
+      keepCart(cart);
       clear();
       navigate({
         to: "/paiement/$orderId",
@@ -145,6 +148,7 @@ function CheckoutPage() {
   return (
     <div className="u-container py-[var(--s6)]">
       <Breadcrumbs items={[{ label: "Panier", to: "/panier" }, { label: "Commande" }]} />
+      <CheckoutSteps current={2} />
       <h1 className="mt-[var(--s3)] font-titre text-[clamp(1.8rem,4vw,2.4rem)]">
         Valider ma commande
       </h1>
