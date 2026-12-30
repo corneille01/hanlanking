@@ -36,7 +36,7 @@ export function LoyaltyProgram() {
               key={step.title}
               className="card min-w-0 p-[var(--s5)]"
             >
-              <h3 className="text-center font-titre text-[1.1rem] font-extrabold uppercase tracking-[0.04em] text-[var(--gari)]">
+              <h3 className="text-center font-titre text-[1.1rem] font-extrabold text-[var(--gari)]">
                 {step.title}
               </h3>
               <p className="mt-[var(--s2)] text-center text-[0.95rem] text-[var(--gris)]">{step.text}</p>

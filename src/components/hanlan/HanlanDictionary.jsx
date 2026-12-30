@@ -110,7 +110,7 @@ export function HanlanDictionary({ terms }) {
                     </div>
                     <div className="min-w-0">
                       <h4 className="break-words font-titre text-[1.05rem]">{term.term}</h4>
-                      <p className="text-[0.78rem] uppercase tracking-[0.06em] text-[var(--gris)]">
+                      <p className="text-[0.78rem] text-[var(--gris)]">
                         {[term.language, term.pronunciation].filter(Boolean).join(" · ")}
                       </p>
                       <p className="mt-[var(--s1)] break-words font-bold">{term.meaning}</p>

@@ -4,7 +4,7 @@ export function SectionHeading({ title, intro, action, id, fullWidth = false }) 
       <div className={fullWidth ? "w-full min-w-0" : undefined}>
         <h2
           id={id}
-          className="equilibre font-titre text-[clamp(1.5rem,3.4vw,2.2rem)] font-extrabold uppercase tracking-[0.01em]"
+          className="equilibre font-titre text-[clamp(1.5rem,3.4vw,2.2rem)] font-extrabold"
         >
           {title}
         </h2>

@@ -84,7 +84,7 @@ export function BottomTabs() {
             className="forme-ronde absolute -top-[30px] flex h-[66px] w-[66px] flex-col items-center justify-center border-2 border-[var(--braise)] bg-[var(--blanc)] text-[var(--braise)] shadow-[0_6px_18px_var(--voile)] transition-transform active:scale-95"
           >
             <i className="fa-solid fa-utensils text-[1.15rem]" aria-hidden="true" />
-            <span className="mt-[1px] text-[0.46rem] font-extrabold uppercase tracking-[0.04em]">
+            <span className="mt-[1px] text-[0.46rem] font-extrabold">
               Commander
             </span>
           </Link>
