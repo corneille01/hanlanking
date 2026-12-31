@@ -74,7 +74,7 @@ export function Hero() {
         {/* La vidéo originale est conservée sans réencodage.
             Masquée sur petit téléphone pour garder le texte sur toute la largeur ;
             elle est à côté du texte sur tablette et grand écran. */}
-        <div className="mx-auto hidden w-full max-w-[600px] border border-border bg-border md:col-start-2 md:row-start-1 md:block lg:max-w-none lg:justify-self-end">
+        <div className="mx-auto hidden w-full max-w-[600px] border border-border bg-[var(--cendre)] md:col-start-2 md:row-start-1 md:block lg:max-w-none lg:justify-self-end">
           <video
             src={heroVideo}
             autoPlay
@@ -85,7 +85,7 @@ export function Hero() {
             width="960"
             height="960"
             aria-label="Vidéo de plats de hanlan et d'une bouteille fraîche"
-            className="block h-auto w-full bg-border"
+            className="block h-auto w-full bg-[var(--cendre)]"
           />
         </div>
       </div>
