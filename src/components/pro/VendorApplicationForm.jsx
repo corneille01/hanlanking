@@ -1,3 +1,4 @@
+import { LocationButton } from "@/components/pro/LocationButton";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useRouter } from "@tanstack/react-router";
@@ -196,6 +197,10 @@ export function VendorApplicationForm({ onCreated }) {
                 <i className="fa-solid fa-location-crosshairs" aria-hidden="true" />
                 Utiliser ma position
               </button>
+              <LocationButton
+                initial={position ? [position.lat, position.lng] : null}
+                onPick={(lat, lng) => setPosition({ lat, lng })}
+              />
               <span className="text-[0.9rem] text-[var(--gris)]">
                 {position
                   ? `${position.lat.toFixed(5)}, ${position.lng.toFixed(5)}`

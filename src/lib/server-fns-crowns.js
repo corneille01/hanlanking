@@ -559,10 +559,7 @@ export const saveVendorCrownOffer = createServerFn({ method: "POST" })
     const costs = costsOf(settings);
     const vendor = await vendorForUser(context);
     if (!vendor) throw refuse("Aucun profil associé à votre compte.");
-    if (vendor.crown_redeem !== true) {
-      throw refuse("Activez d'abord « Accepter les récompenses ».", 409);
-    }
-
+    // Une récompense se prépare avant de rejoindre le programme.
     const product = await service.entities.Product.get(data.product_id).catch(() => null);
     if (!product || product.vendor_id !== vendor.id) {
       throw refuse("Cet article n'appartient pas à votre carte.");

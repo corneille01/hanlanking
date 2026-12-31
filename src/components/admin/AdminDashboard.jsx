@@ -1,3 +1,4 @@
+import { DeleteVendorButton } from "@/components/pro/DeleteVendorButton";
 import { useState } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -95,6 +96,7 @@ export function AdminDashboard({ data }) {
                   {vendor.phone} - {vendor.owner_email}
                 </p>
                 <p className="multiligne mt-[var(--s2)] text-[0.9rem] text-[var(--gris)]">{vendor.description}</p>
+              <DeleteVendorButton vendor={vendor} />
                 <div className="mt-[var(--s3)] flex flex-wrap gap-[var(--s2)]">
                   <button
                     type="button"
