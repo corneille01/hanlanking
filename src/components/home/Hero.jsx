@@ -1,9 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import hero400 from "@/assets/hero-400.webp";
-import hero560 from "@/assets/hero-560.webp";
-import hero960 from "@/assets/hero-960.webp";
-import heroFixe from "@/assets/hero-fixe.webp";
+import heroVideo from "@/assets/hero-video.mp4";
 
 export function Hero() {
   const [query, setQuery] = useState("");
@@ -74,22 +71,23 @@ export function Hero() {
           </ul>
         </div>
 
-        {/* WebP animé avec transparence, sans fond de couleur ajouté par le site.
-            Masqué sur petit téléphone pour laisser au texte sa pleine largeur ;
-            il se place sous le texte sur tablette et à côté sur grand écran. */}
-        <picture className="mx-auto hidden w-full max-w-[600px] md:col-start-2 md:row-start-1 md:block lg:max-w-none lg:justify-self-end">
-          <source media="(prefers-reduced-motion: reduce)" srcSet={heroFixe} />
-          <img
-            src={hero960}
-            srcSet={`${hero400} 400w, ${hero560} 560w, ${hero960} 960w`}
-            sizes="(min-width: 1536px) 680px, (min-width: 1024px) 50vw, (min-width: 768px) 560px"
+        {/* La vidéo originale est conservée sans réencodage ni fond CSS.
+            Masquée sur petit téléphone pour garder le texte sur toute la largeur ;
+            elle est à côté du texte sur tablette et grand écran. */}
+        <div className="mx-auto hidden w-full max-w-[600px] md:col-start-2 md:row-start-1 md:block lg:max-w-none lg:justify-self-end">
+          <video
+            src={heroVideo}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
             width="960"
-            height="837"
-            alt="Assiettes de porc grillé, sauce, akassa et bouteille fraîche"
-            decoding="async"
-            className="block h-auto w-full"
+            height="960"
+            aria-label="Vidéo de plats de hanlan et d'une bouteille fraîche"
+            className="block h-auto w-full bg-transparent"
           />
-        </picture>
+        </div>
       </div>
     </section>
   );
