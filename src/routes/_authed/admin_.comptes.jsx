@@ -92,16 +92,16 @@ function AccountsPage() {
             </span>
             {account.id !== me ? (
               <>
-                <button
-                  type="button"
-                  className="btn btn-outline h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]"
-                  disabled={busy}
-                  onClick={() =>
-                    ask(account, { role: account.role === "admin" ? "user" : "admin" })
-                  }
-                >
-                  {account.role === "admin" ? "Retirer admin" : "Nommer admin"}
-                </button>
+                {account.role === "admin" ? (
+                  <button
+                    type="button"
+                    className="btn btn-outline h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]"
+                    disabled={busy}
+                    onClick={() => ask(account, { role: "user" })}
+                  >
+                    Retirer admin
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   className="btn btn-danger h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]"

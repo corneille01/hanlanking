@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Image } from "@/components/ui/image";
+import hero400 from "@/assets/hero-400.webp";
+import hero560 from "@/assets/hero-560.webp";
+import hero960 from "@/assets/hero-960.webp";
+import heroFixe from "@/assets/hero-fixe.webp";
 
 export function Hero() {
   const [query, setQuery] = useState("");
@@ -13,9 +16,8 @@ export function Hero() {
 
   return (
     <section className="border-b border-[var(--filet)]">
-      <div className="u-container grid items-center gap-[var(--s6)] py-[var(--s7)] lg:grid-cols-[1.02fr_1fr] lg:gap-[var(--s7)] lg:py-[var(--s8)]">
-        <div className="text-center">
-          <h1 className="font-titre font-extrabold leading-[1.02]">
+      <div className="u-container grid grid-cols-[1fr_1fr] content-center items-center gap-x-[var(--s3)] gap-y-[var(--s4)] py-[var(--s6)] sm:gap-x-[var(--s5)] lg:grid-cols-[1.02fr_1fr] lg:gap-x-[var(--s7)] lg:py-[var(--s8)] 2xl:max-w-[1440px]">
+          <h1 className="col-span-2 text-center lg:col-span-1 lg:col-start-1 font-titre font-extrabold leading-[1.02]">
             {/* Le nom tient sur une seule ligne sur tous les écrans ; la suite
                 passe dessous, dans une taille plus réduite. */}
             <span className="hanlan-marque block whitespace-nowrap text-[clamp(1.55rem,8vw,3.4rem)]">
@@ -26,7 +28,7 @@ export function Hero() {
             </span>
           </h1>
 
-          <p className="mesure mx-auto mt-[var(--s4)] text-[1.05rem] text-[var(--gris)]">
+          <p className="mesure col-start-1 mx-auto text-center text-[0.9rem] text-[var(--gris)] sm:text-[1.05rem]">
             <strong className="font-bold text-[var(--kpete)]">
               Découvrez les professionnels du porc grillé
             </strong>
@@ -40,7 +42,7 @@ export function Hero() {
 
           <form
             onSubmit={search}
-            className="mt-[var(--s5)] flex flex-col gap-[var(--s2)] sm:flex-row sm:justify-center"
+            className="col-span-2 flex flex-col gap-[var(--s2)] sm:flex-row sm:justify-center lg:col-span-1 lg:col-start-1"
           >
             <div className="relative flex-1">
               <i
@@ -61,7 +63,7 @@ export function Hero() {
             </button>
           </form>
 
-          <ul className="mt-[var(--s4)] flex flex-wrap justify-center gap-x-[var(--s5)] gap-y-[var(--s2)] text-[0.9rem] text-[var(--gris)]">
+          <ul className="col-span-2 flex lg:col-span-1 lg:col-start-1 flex-wrap justify-center gap-x-[var(--s5)] gap-y-[var(--s2)] text-[0.9rem] text-[var(--gris)]">
             <li className="flex items-center gap-[var(--s2)]">
               <i className="fa-solid fa-store text-[var(--kpete)]" aria-hidden="true" />
               Retrait avec code unique
@@ -71,20 +73,20 @@ export function Hero() {
               Livraison dans les zones confirmées
             </li>
           </ul>
-        </div>
-
-        {/* La photo ne s'affiche que sur ordinateur : sur téléphone, le texte et
-            la recherche doivent tenir dans le premier écran. */}
-        <div className="relative hidden lg:block">
-          <div className="aspect-[4/3] overflow-hidden bg-[var(--cendre-2)] lg:aspect-[5/4]">
-            <Image
-              src="https://media.base44.com/images/public/6b1f47313396fd1eadc954e3/e3a64571fcb9bcb4d79b61e55c7f99eb_generated_image.png"
-              alt="Pièces de porc marinées sur un grill à braises, fumée et lumière chaude"
-              fittingType="fill"
-              className="h-full w-full object-cover"
-            />
-          </div>
-        </div>
+        {/* WebP animé à fond transparent : lecture automatique et en boucle partout.
+            Image fixe si la personne a demandé moins d'animations. */}
+        <picture className="col-start-2 row-start-2 lg:row-span-4 lg:row-start-1">
+          <source media="(prefers-reduced-motion: reduce)" srcSet={heroFixe} />
+          <img
+            src={hero960}
+            srcSet={`${hero400} 400w, ${hero560} 560w, ${hero960} 960w`}
+            sizes="(min-width: 1536px) 680px, (min-width: 1024px) 50vw, 50vw"
+            width="960"
+            height="837"
+            alt="Assiettes de porc grillé, sauce, akassa et bouteille fraîche"
+            className="h-auto w-full"
+          />
+        </picture>
       </div>
     </section>
   );

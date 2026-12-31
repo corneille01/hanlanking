@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouter } from "@tanstack/react-router";
 import { JsonLd } from "@/components/JsonLd";
 
 /**
@@ -7,6 +7,7 @@ import { JsonLd } from "@/components/JsonLd";
  * `items` suit la hiérarchie réelle : { label, to?, params?, search? }.
  */
 export function Breadcrumbs({ items, className = "" }) {
+  const router = useRouter();
   const [origin, setOrigin] = useState("");
 
   useEffect(() => {
@@ -37,6 +38,16 @@ export function Breadcrumbs({ items, className = "" }) {
   return (
     <nav aria-label="Fil d'Ariane" className={className}>
       <ol className="flex flex-wrap items-center gap-x-[8px] gap-y-[4px] text-[0.9rem] font-semibold text-[var(--charbon)]">
+        <li>
+          <button
+            type="button"
+            onClick={() => (window.history.length > 1 ? router.history.back() : router.navigate({ to: "/" }))}
+            className="mr-[var(--s2)] inline-flex items-center gap-[6px] font-bold text-[var(--kpete)]"
+          >
+            <i className="fa-solid fa-arrow-left" aria-hidden="true" />
+            Retour
+          </button>
+        </li>
         {trail.map((item, index) => {
           const last = index === trail.length - 1;
           return (

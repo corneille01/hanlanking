@@ -45,7 +45,8 @@ export const updateAccount = createServerFn({ method: "POST" })
   .validator(
     z.object({
       user_id: z.string().min(1).max(80),
-      role: z.enum(["admin", "user"]).optional(),
+      // Aucune promotion possible : on peut seulement retirer un rôle administrateur.
+      role: z.literal("user").optional(),
       suspended: z.boolean().optional(),
       reason: z.string().trim().min(3).max(300),
     }),
