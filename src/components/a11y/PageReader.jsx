@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import RestoreReaderButton from "@/components/a11y/RestoreReaderButton";
 
 const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "svg", "SVG", "CODE", "PRE"]);
 const MAX_CHUNK = 180;
@@ -141,7 +140,7 @@ export function PageReader() {
   };
 
   if (!supported) return null;
-  if (hidden) return <RestoreReaderButton onRestore={() => setReaderHidden(false)} />;
+  if (hidden) return null;
 
   return (
     <div

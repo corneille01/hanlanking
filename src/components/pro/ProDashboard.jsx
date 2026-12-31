@@ -1,9 +1,9 @@
 import { ask } from "@/lib/ask";
 import { useEffect, useState } from "react";
-import { Link, useRouter } from "@tanstack/react-router";
+import { Link, useRouter, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { setOrderStatus, setVendorOpen } from "@/lib/server-fns";
+import { deleteVendor, setOrderStatus, setVendorOpen } from "@/lib/server-fns";
 import { base44 } from "@/api/base44Client";
 import { ORDER_STATUS, VENDOR_STATUS, nextStatus } from "@/lib/order-status";
 import { formatXof } from "@/lib/format";
@@ -19,6 +19,8 @@ export function ProDashboard({ data }) {
   const { vendor, products, orders } = data;
   const router = useRouter();
   const toggleOpen = useServerFn(setVendorOpen);
+  const removeVendor = useServerFn(deleteVendor);
+  const navigate = useNavigate();
   const changeStatus = useServerFn(setOrderStatus);
   const [busy, setBusy] = useState("");
   const [openThread, setOpenThread] = useState("");
@@ -52,6 +54,32 @@ export function ProDashboard({ data }) {
       toast.error(caught?.message || "L'action n'a pas pu être enregistrée.");
     } finally {
       setBusy("");
+    }
+  };
+
+  const deleteVendors = async (list) => {
+    const what = list.length > 1 ? `vos ${list.length} points de vente` : `« ${list[0].name} »`;
+    const sure = await ask(
+      `Supprimer définitivement ${what}, avec la carte et les récompenses ? Cette action est irréversible.`,
+      { confirm: "Supprimer" },
+    );
+    if (!sure) return;
+    setBusy("delete");
+    let done = 0;
+    try {
+      for (const item of list) {
+        await removeVendor({ data: { vendor_id: item.id } });
+        done += 1;
+      }
+      toast.success(list.length > 1 ? "Points de vente supprimés." : "Point de vente supprimé.");
+    } catch (caught) {
+      toast.error(caught?.message || "La suppression a échoué.");
+    } finally {
+      setBusy("");
+      if (done) {
+        await navigate({ to: "/pro", search: {} });
+        await router.invalidate();
+      }
     }
   };
 
@@ -128,20 +156,20 @@ export function ProDashboard({ data }) {
             type="button"
             className={isOpen ? "btn btn-gari" : "btn btn-outline"}
             aria-pressed={isOpen}
-            disabled={busy === "open"}
+            disabled={busy === "open" || vendor.status === "suspendu"}
             onClick={() => {
               const next = !isOpen;
               setIsOpen(next);
               run(
                 "open",
-                () => toggleOpen({ data: { is_open: next } }),
+                () => toggleOpen({ data: { is_open: next, vendor_id: vendor.id } }),
                 next ? "Vous prenez les commandes." : "Les commandes sont fermées.",
                 () => setIsOpen(!next),
               );
             }}
           >
             <i className="fa-solid fa-fire" aria-hidden="true" />
-            {isOpen ? "Prendre les commandes : oui" : "Prendre les commandes : non"}
+            {isOpen && vendor.status !== "suspendu" ? "Prendre les commandes : oui" : "Prendre les commandes : non"}
           </button>
           {vendor.status === "publie" ? (
             <Link
@@ -158,8 +186,9 @@ export function ProDashboard({ data }) {
       {vendor.status !== "publie" ? (
         <p className="justifie border border-[var(--gari)] p-[var(--s4)] text-[0.95rem]">
           <i className="fa-solid fa-hourglass-half mr-[var(--s2)]" aria-hidden="true" />
-          Votre fiche est en cours d'examen. Elle deviendra publique après validation par un
-          modérateur.
+          {vendor.status === "suspendu"
+            ? "Votre fiche est suspendue : elle n'est plus visible et ne prend plus de commandes. Contactez la modération."
+            : "Votre fiche est en cours d'examen. Elle deviendra publique après validation par un modérateur."}
         </p>
       ) : null}
 
@@ -383,7 +412,7 @@ export function ProDashboard({ data }) {
             Les prix enregistrés ici s'affichent immédiatement sur votre fiche publique.
           </p>
           <div className="mt-[var(--s4)]">
-            <ProMenuEditor products={products} />
+            <ProMenuEditor key={vendor.id} products={products} vendorId={vendor.id} />
           </div>
         </section>
       ) : null}
@@ -398,7 +427,7 @@ export function ProDashboard({ data }) {
             réservées. La plateforme fixe le coût en cochons.
           </p>
           <div className="mt-[var(--s4)]">
-            <ProCrowns />
+            <ProCrowns key={vendor.id} vendorId={vendor.id} />
           </div>
         </section>
       ) : null}
@@ -409,7 +438,27 @@ export function ProDashboard({ data }) {
             Ma fiche
           </h2>
           <div className="mt-[var(--s4)]">
-            <ProProfilePanel vendor={vendor} />
+            <ProProfilePanel key={vendor.id} vendor={vendor} />
+          </div>
+          <div className="mt-[var(--s5)] flex flex-wrap gap-[var(--s2)] border-t border-[var(--filet)] pt-[var(--s4)]">
+            <button
+              type="button"
+              className="btn btn-danger text-[0.875rem]"
+              disabled={busy === "delete"}
+              onClick={() => deleteVendors([vendor])}
+            >
+              Supprimer ce point de vente
+            </button>
+            {data.vendors.length > 1 ? (
+              <button
+                type="button"
+                className="btn btn-danger text-[0.875rem]"
+                disabled={busy === "delete"}
+                onClick={() => deleteVendors(data.vendors)}
+              >
+                Supprimer tous mes points de vente
+              </button>
+            ) : null}
           </div>
         </section>
       ) : null}

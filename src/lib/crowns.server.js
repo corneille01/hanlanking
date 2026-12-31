@@ -66,10 +66,10 @@ export async function userIdByEmail(service, email) {
   return listOf(page)[0]?.id || "";
 }
 
-export async function vendorForUser(context) {
+export async function vendorForUser(context, vendorId) {
   const service = context.getBase44().asServiceRole;
   const page = await service.entities.Vendor.filter(
-    { owner_email: context.user.email },
+    { owner_email: context.user.email, ...(vendorId ? { id: vendorId } : {}) },
     { limit: 1 },
   );
   return listOf(page)[0] || null;

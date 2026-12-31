@@ -81,3 +81,32 @@ export const updateAccount = createServerFn({ method: "POST" })
     }
     return { ok: true };
   });
+
+export const deleteAccount = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({ user_id: z.string().min(1).max(80), reason: z.string().trim().min(3).max(300) }),
+  )
+  .handler(async ({ data, context }) => {
+    const service = adminService(context);
+    if (data.user_id === context.user.id) {
+      throw refuse("Vous ne pouvez pas supprimer votre propre compte ici.", 409);
+    }
+    const target = await service.entities.User.get(data.user_id);
+    if (target.role === "admin") throw refuse("Retirez d'abord le rôle administrateur.", 409);
+    const owned = await service.entities.Vendor.filter({ owner_email: target.email }, { limit: 1 });
+    if (listOf(owned).length) {
+      throw refuse("Supprimez d'abord ses points de vente (tableau d'administration).", 409);
+    }
+    const { eraseAccountData } = await import("@/lib/account-erase.server");
+    await eraseAccountData(service, target);
+    await service.entities.User.delete(target.id);
+    await service.entities.AdminAuditLog.create({
+      actor_id: context.user.id,
+      actor_email: context.user.email,
+      action: "suppression",
+      target_id: target.id,
+      detail: `${target.email} : ${data.reason}`,
+    });
+    return { ok: true };
+  });

@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 
 export const Route = createFileRoute("/_site/accessibilite")({
@@ -78,9 +78,6 @@ function AccessibilityPage() {
           « vérifiée » n'apparaît qu'après une visite d'un contrôleur ; sinon, elle est présentée comme
           déclarée.
         </p>
-        <Link to="/vendeurs" search={{ accessible: true }} className="btn btn-outline mt-[var(--s4)]">
-          Voir les fiches à accès facile
-        </Link>
       </section>
     </div>
   );

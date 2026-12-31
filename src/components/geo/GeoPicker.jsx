@@ -1,138 +1,94 @@
-import { useState } from "react";
-import {
-  arrondissementsOf,
-  citySuggestionsOf,
-  communesOf,
-  departmentOfCommune,
-  DEPARTMENTS,
-} from "@/lib/benin-geo";
+import { useEffect, useState } from "react";
+import { communesOf, departmentOfCommune, DEPARTMENTS } from "@/lib/benin-geo";
 import { SingleSelectSheet } from "@/components/forms/SingleSelectSheet";
 
+/** Liste fermée : aucune saisie libre, donc aucune faute d'orthographe. */
+function Choice({ name, label, value, items, onChange, waiting }) {
+  // Une valeur enregistrée avant le référentiel reste proposée, pour ne pas l'effacer.
+  const all = value && !items.includes(value) ? [value, ...items] : items;
+  return (
+    <label className="text-[0.85rem]">
+      <span className="font-bold">{label}</span>
+      <SingleSelectSheet
+        name={name}
+        label={label}
+        placeholder={all.length ? "Choisir dans la liste" : waiting}
+        value={value}
+        onChange={onChange}
+        options={[{ value: "", label: "Choisir dans la liste" }, ...all.map((item) => ({ value: item, label: item }))]}
+      />
+    </label>
+  );
+}
+
 /**
- * Sélection guidée du lieu : département → commune → arrondissement, puis
- * ville/localité et quartier. Le département se déduit de la commune choisie.
+ * Sélection guidée du lieu : département → commune → arrondissement → quartier.
  * Les champs restent soumis dans le formulaire parent (attributs `name`).
  */
-export function GeoPicker({ initial = {}, quartierSuggestions = [] }) {
-  const initialDepartment =
-    initial.department || departmentOfCommune(initial.commune)?.name || "";
-  const [department, setDepartment] = useState(initialDepartment);
+export function GeoPicker({ initial = {}, withAddress = true }) {
+  const [department, setDepartment] = useState(initial.department || departmentOfCommune(initial.commune)?.name || "");
   const [commune, setCommune] = useState(initial.commune || "");
   const [arrondissement, setArrondissement] = useState(initial.arrondissement || "");
+  const [quartier, setQuartier] = useState(initial.quartier || "");
+  const [places, setPlaces] = useState({});
 
-  const communes = department ? communesOf(department) : [];
-  const arrondissements = arrondissementsOf(commune);
-  const cities = citySuggestionsOf(commune);
+  // Référentiel chargé à la demande : il n'alourdit pas les autres pages.
+  useEffect(() => {
+    import("@/lib/benin-quartiers.json").then((module) => setPlaces(module.default));
+  }, []);
+
+  const communes = department ? communesOf(department).map((item) => item.name) : [];
+  const arrondissements = Object.keys(places[commune] || {});
+  const quartiers = places[commune]?.[arrondissement] || [];
 
   return (
     <div className="grid gap-[var(--s3)] sm:grid-cols-2">
-      <label className="text-[0.85rem]">
-        <span className="font-bold">Département</span>
-        <SingleSelectSheet
-          name="department"
-          label="Département"
-          placeholder="Choisir un département"
-          value={department}
-          onChange={(next) => {
-            setDepartment(next);
-            setCommune("");
-          }}
-          options={[
-            { value: "", label: "Choisir un département" },
-            ...DEPARTMENTS.map((item) => ({ value: item.name, label: item.name })),
-          ]}
-        />
-      </label>
+      <Choice
+        name="department"
+        label="Département"
+        value={department}
+        items={DEPARTMENTS.map((item) => item.name)}
+        onChange={(next) => { setDepartment(next); setCommune(""); setArrondissement(""); setQuartier(""); }}
+      />
+      <Choice
+        name="commune"
+        label="Commune"
+        value={commune}
+        items={communes}
+        waiting="Choisissez d'abord un département"
+        onChange={(next) => { setCommune(next); setArrondissement(""); setQuartier(""); }}
+      />
+      <Choice
+        name="arrondissement"
+        label="Arrondissement"
+        value={arrondissement}
+        items={arrondissements}
+        waiting="Choisissez d'abord une commune"
+        onChange={(next) => { setArrondissement(next); setQuartier(""); }}
+      />
+      <Choice
+        name="quartier"
+        label="Quartier ou village"
+        value={quartier}
+        items={quartiers}
+        waiting="Choisissez d'abord un arrondissement"
+        onChange={setQuartier}
+      />
+      {/* La ville suit la commune : plus de saisie libre. */}
+      <input type="hidden" name="city" value={commune === initial.commune ? initial.city || commune : commune} />
 
-      <label className="text-[0.85rem]">
-        <span className="font-bold">Commune</span>
-        <SingleSelectSheet
-          name="commune"
-          label="Commune"
-          placeholder="Choisir une commune"
-          value={commune}
-          onChange={(next) => {
-            setCommune(next);
-            const parent = departmentOfCommune(next);
-            if (parent) setDepartment(parent.name);
-          }}
-          options={[
-            { value: "", label: "Choisir une commune" },
-            ...(communes.length ? communes : departmentOfCommune(commune)?.communes || []).map(
-              (item) => ({ value: item.name, label: item.name }),
-            ),
-          ]}
-        />
-      </label>
-
-      <label className="text-[0.85rem]">
-        <span className="font-bold">Arrondissement</span>
-        {arrondissements.length ? (
-          <SingleSelectSheet
-            name="arrondissement"
-            label="Arrondissement"
-            placeholder="Choisir un arrondissement"
-            value={arrondissement}
-            onChange={setArrondissement}
-            options={[
-              { value: "", label: "Choisir un arrondissement" },
-              ...arrondissements.map((item) => ({ value: item, label: item })),
-            ]}
-          />
-        ) : (
+      {withAddress ? (
+        <label className="text-[0.85rem] sm:col-span-2">
+          <span className="font-bold">Adresse précise</span>
           <input
-            name="arrondissement"
+            name="address"
             className="field mt-[2px]"
-            defaultValue={initial.arrondissement || ""}
-            maxLength={80}
-            placeholder={commune ? "Facultatif" : "Choisissez d'abord une commune"}
+            defaultValue={initial.address || ""}
+            maxLength={160}
+            placeholder="Rue, carrefour, numéro de parcelle"
           />
-        )}
-      </label>
-
-      <label className="text-[0.85rem]">
-        <span className="font-bold">Ville ou localité</span>
-        <input
-          name="city"
-          list="villes-commune"
-          className="field mt-[2px]"
-          defaultValue={initial.city || ""}
-          maxLength={80}
-          placeholder={commune || "Ville ou localité"}
-        />
-        <datalist id="villes-commune">
-          {cities.map((city) => (
-            <option key={city} value={city} />
-          ))}
-        </datalist>
-      </label>
-
-      <label className="text-[0.85rem]">
-        <span className="font-bold">Quartier</span>
-        <input
-          name="quartier"
-          list="quartiers-connus"
-          className="field mt-[2px]"
-          defaultValue={initial.quartier || ""}
-          maxLength={80}
-        />
-        <datalist id="quartiers-connus">
-          {quartierSuggestions.map((quartier) => (
-            <option key={quartier} value={quartier} />
-          ))}
-        </datalist>
-      </label>
-
-      <label className="text-[0.85rem] sm:col-span-2">
-        <span className="font-bold">Adresse précise</span>
-        <input
-          name="address"
-          className="field mt-[2px]"
-          defaultValue={initial.address || ""}
-          maxLength={160}
-          placeholder="Rue, carrefour, numéro de parcelle"
-        />
-      </label>
+        </label>
+      ) : null}
     </div>
   );
 }

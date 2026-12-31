@@ -35,7 +35,10 @@ function PaymentPage() {
 
   return (
     <div className="u-container py-[var(--s6)]">
-      <Breadcrumbs items={[{"label": "Paiement"}]} />
+      <Breadcrumbs items={[
+          { label: "Commande", to: "/commandes/$orderId", params: { orderId: order.id }, search: { code } },
+          { label: "Paiement" },
+        ]} />
       <CheckoutSteps current={3} paid={order.payment_status === "regle"} />
       <h1 className="font-titre text-[clamp(1.8rem,4vw,2.4rem)]">Paiement</h1>
       <p>Commande {order.reference} · {order.vendor_name}</p>

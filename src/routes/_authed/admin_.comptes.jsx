@@ -1,7 +1,7 @@
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { useState } from "react";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { listAccounts, updateAccount } from "@/lib/server-fns-accounts";
+import { deleteAccount, listAccounts, updateAccount } from "@/lib/server-fns-accounts";
 import ReasonDialog from "@/components/admin/ReasonDialog";
 
 // Une erreur de validation du serveur arrive sous forme de tableau JSON : on la
@@ -52,8 +52,9 @@ function AccountsPage() {
     setBusy(true);
     setError("");
     try {
-      await updateAccount({
-        data: { user_id: pending.account.id, reason, ...pending.patch },
+      const { remove, ...patch } = pending.patch;
+      await (remove ? deleteAccount : updateAccount)({
+        data: { user_id: pending.account.id, reason, ...patch },
       });
       setPending(null);
       await router.invalidate();
@@ -108,6 +109,14 @@ function AccountsPage() {
                   onClick={() => ask(account, { suspended: !account.suspended })}
                 >
                   {account.suspended ? "Réactiver" : "Suspendre"}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-danger h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]"
+                  disabled={busy}
+                  onClick={() => ask(account, { remove: true })}
+                >
+                  Supprimer
                 </button>
               </>
             ) : null}

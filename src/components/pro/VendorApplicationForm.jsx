@@ -4,6 +4,7 @@ import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { applyAsVendor } from "@/lib/server-fns";
 import { GeoPicker } from "@/components/geo/GeoPicker";
+import { LocationPicker } from "@/components/geo/LocationPicker";
 import { UploadField } from "@/components/pro/UploadField";
 import { WEEK_DAYS, closedDaysToText } from "@/lib/benin-geo";
 import { hoursText } from "@/lib/opening";
@@ -29,19 +30,6 @@ export function VendorApplicationForm({ onCreated }) {
   const [error, setError] = useState("");
   const [position, setPosition] = useState(null);
 
-  // Coordonnées saisies à la main : un professionnel peut référencer un point
-  // de vente sans être sur place au moment de l'enregistrement.
-  const applyCoords = (lat, lng) => {
-    const rawLat = String(lat ?? "").trim();
-    const rawLng = String(lng ?? "").trim();
-    if (!rawLat || !rawLng) return;
-    const la = Number(rawLat.replace(",", "."));
-    const ln = Number(rawLng.replace(",", "."));
-    if (!Number.isFinite(la) || !Number.isFinite(ln)) return;
-    if (Math.abs(la) > 90 || Math.abs(ln) > 180) return;
-    setPosition({ lat: la, lng: ln });
-  };
-  const [geoMessage, setGeoMessage] = useState("");
   const [closedDays, setClosedDays] = useState([]);
   const [photo, setPhoto] = useState("");
   const [video, setVideo] = useState("");
@@ -52,36 +40,22 @@ export function VendorApplicationForm({ onCreated }) {
       current.includes(day) ? current.filter((item) => item !== day) : [...current, day],
     );
 
-  const locate = () => {
-    if (typeof navigator === "undefined" || !navigator.geolocation) {
-      setGeoMessage("La géolocalisation n'est pas disponible sur cet appareil.");
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (result) => {
-        setPosition({ lat: result.coords.latitude, lng: result.coords.longitude });
-        setGeoMessage("Position enregistrée : elle place votre point de vente sur la carte.");
-      },
-      () =>
-        setGeoMessage(
-          "Position indisponible. L'équipe placera votre point de vente lors de la vérification.",
-        ),
-      { enableHighAccuracy: true, timeout: 10000 },
-    );
-  };
-
   const submit = async (event) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     // La localisation complète est obligatoire : elle place le point de vente
     // et permet de refuser un doublon dans la même commune.
-    const place = ["department", "commune", "arrondissement"].map((key) =>
+    const place = ["department", "commune", "arrondissement", "quartier"].map((key) =>
       String(form.get(key) || "").trim(),
     );
     if (place.some((value) => !value)) {
       setError(
-        "Choisissez le département, la commune et l'arrondissement : sans eux, votre point de vente ne peut pas être placé ni contrôlé.",
+        "Choisissez le département, la commune, l'arrondissement et le quartier dans les listes.",
       );
+      return;
+    }
+    if (!position) {
+      setError("Indiquez la position du point de vente sur la carte.");
       return;
     }
     setPending(true);
@@ -90,7 +64,6 @@ export function VendorApplicationForm({ onCreated }) {
       await send({
         data: {
           name: String(form.get("name")),
-          ifu: String(form.get("ifu") || "").trim(),
           category: String(form.get("category") || "Grillard"),
           contact_name: String(form.get("contact_name") || ""),
           description: String(form.get("description")),
@@ -117,7 +90,8 @@ export function VendorApplicationForm({ onCreated }) {
           proof_uri: proof,
           offers_pickup: form.get("offers_pickup") === "on",
           offers_delivery: form.get("offers_delivery") === "on",
-          ...(position ? { latitude: position.lat, longitude: position.lng } : {}),
+          latitude: position[0],
+          longitude: position[1],
         },
       });
       toast.success("Demande envoyée. Un modérateur va l'examiner.");
@@ -149,20 +123,6 @@ export function VendorApplicationForm({ onCreated }) {
               <input name="name" className="field mt-[2px]" required maxLength={80} />
             </label>
             <label className="text-[0.85rem]">
-              <span className="font-bold">Numéro IFU</span>
-              <input
-                name="ifu"
-                className="field mt-[2px]"
-                required
-                minLength={8}
-                maxLength={20}
-                placeholder="Ex. 3202400000000"
-              />
-              <span className="aide">
-                Identifiant fiscal de l'activité : il empêche qu'elle soit référencée deux fois.
-              </span>
-            </label>
-            <label className="text-[0.85rem]">
               <span className="font-bold">Catégorie</span>
               <select name="category" className="field mt-[2px]" defaultValue="Grillard">
                 {CATEGORIES.map((item) => (
@@ -191,8 +151,8 @@ export function VendorApplicationForm({ onCreated }) {
             2. Localisation
           </h3>
           <p className="text-[0.85rem] text-[var(--gris)]">
-            Département, commune et arrondissement sont obligatoires. Ils placent votre point de
-            vente sur la carte et évitent les fiches en double.
+            Département, commune, arrondissement, quartier et position sur la carte sont
+            obligatoires. Ils évitent les fiches en double.
           </p>
           <GeoPicker initial={{}} />
           <label className="text-[0.85rem]">
@@ -206,55 +166,9 @@ export function VendorApplicationForm({ onCreated }) {
           </label>
           <div>
             <p className="font-bold text-[0.85rem]">Point de vente sur la carte</p>
-            <div className="mt-[var(--s2)] flex flex-wrap items-center gap-[var(--s2)]">
-              <button type="button" className="btn btn-outline text-[0.9rem]" onClick={locate}>
-                <i className="fa-solid fa-location-crosshairs" aria-hidden="true" />
-                Utiliser ma position
-              </button>
-              <span className="text-[0.9rem] text-[var(--gris)]">
-                {position
-                  ? `${position.lat.toFixed(5)}, ${position.lng.toFixed(5)}`
-                  : "Aucune position enregistrée"}
-              </span>
+            <div className="mt-[var(--s2)]">
+              <LocationPicker value={position} onChange={setPosition} />
             </div>
-            <div className="mt-[var(--s3)] grid gap-[var(--s2)] sm:grid-cols-2">
-              <label className="text-[0.85rem]">
-                <span className="font-bold">Latitude</span>
-                <input
-                  name="latitude"
-                  type="number"
-                  step="0.00001"
-                  inputMode="decimal"
-                  className="field mt-[2px]"
-                  placeholder="6.49686"
-                  onChange={(event) =>
-                    applyCoords(event.target.value, event.target.form?.longitude?.value)
-                  }
-                />
-              </label>
-              <label className="text-[0.85rem]">
-                <span className="font-bold">Longitude</span>
-                <input
-                  name="longitude"
-                  type="number"
-                  step="0.00001"
-                  inputMode="decimal"
-                  className="field mt-[2px]"
-                  placeholder="2.62885"
-                  onChange={(event) =>
-                    applyCoords(event.target.form?.latitude?.value, event.target.value)
-                  }
-                />
-              </label>
-            </div>
-            <p className="aide mt-[var(--s2)]">
-              Si vous n'êtes pas sur place, saisissez les coordonnées du point de vente à la main.
-              Une même enseigne peut avoir plusieurs points de vente : ils doivent se trouver à des
-              endroits différents.
-            </p>
-            <p className="aide mt-[var(--s2)]">
-              {geoMessage || "Carte OpenStreetMap, sans service payant."}
-            </p>
           </div>
         </section>
 

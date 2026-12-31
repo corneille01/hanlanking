@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { InfoHint } from "@/components/InfoHint";
 import { Logo } from "@/components/Logo";
@@ -12,7 +12,6 @@ import { NotificationsBell } from "@/components/layout/NotificationsBell";
 const NAV = [
   { to: "/vendeurs", label: "Professionnels", icon: "fa-store" },
   { to: "/hanlan", label: "Histoire et dictionnaire", icon: "fa-book-open" },
-  { to: "/pro/nouveau", label: "Enregistrer mon point de vente", icon: "fa-shop" },
 ];
 
 // Compteur posé dans l'angle supérieur droit de l'icône.
@@ -35,6 +34,25 @@ export function SiteHeader() {
   const { count } = useCart();
   const { count: favorites } = useFavorites();
   const { user, isAuthenticated, isLoadingAuth, logout, navigateToLogin } = useAuth();
+  const menuRef = useRef(null);
+  const toggleRef = useRef(null);
+
+  // Le menu se ferme en changeant de page, avec Échap ou en touchant ailleurs.
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return undefined;
+    const outside = (event) => {
+      if (menuRef.current?.contains(event.target) || toggleRef.current?.contains(event.target)) return;
+      setOpen(false);
+    };
+    const escape = (event) => event.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
 
   return (
     <>
@@ -50,22 +68,6 @@ export function SiteHeader() {
           <Link to="/" aria-label="HANLAN, retour à l'accueil" className="shrink-0">
             <Logo />
           </Link>
-
-          <nav
-            className="hidden items-center gap-[var(--s1)] xl:flex"
-            aria-label="Navigation principale"
-          >
-            {NAV.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                className="btn btn-quiet justify-start px-[var(--s3)] text-[0.95rem]"
-              >
-                <i className={`fa-solid ${item.icon} text-[0.9em]`} aria-hidden="true" />
-                {item.label}
-              </Link>
-            ))}
-          </nav>
 
           <div className="ml-auto flex items-center gap-[var(--s1)]">
             {/* Sur téléphone, la barre du bas porte déjà panier, Roi cochon et
@@ -87,9 +89,8 @@ export function SiteHeader() {
               </span>
             </span>
 
-            {/* Bureau : le bouton d'enregistrement d'un point de vente, avant
-                que la navigation complète n'apparaisse. */}
-            <span className="relative hidden lg:inline-flex xl:hidden">
+            {/* Bureau : enregistrement d'un point de vente, toujours en couleur. */}
+            <span className="relative hidden lg:inline-flex">
               <Link
                 to="/pro"
                 className="btn btn-gari btn-gari-blanc px-[var(--s4)] pr-[calc(var(--s4)+22px)] text-[0.95rem] font-extrabold"
@@ -140,23 +141,14 @@ export function SiteHeader() {
             </Link>
 
             {isLoadingAuth ? null : isAuthenticated ? (
-              <>
-                <Link to="/compte" className="btn btn-outline hidden px-[var(--s3)] text-[0.95rem] lg:inline-flex">
-                  <i className="fa-solid fa-user" aria-hidden="true" />
-                  <span className="hidden max-w-[150px] truncate xl:inline">
-                    {user?.full_name || "Mon compte"}
-                  </span>
-                  <span className="sr-only xl:hidden">Mon compte</span>
-                </Link>
-                <button
-                  type="button"
-                  className="btn btn-quiet hidden px-[var(--s2)] lg:inline-flex"
-                  onClick={() => logout()}
-                  aria-label="Se déconnecter"
-                >
-                  <i className="fa-solid fa-arrow-right-from-bracket" aria-hidden="true" />
-                </button>
-              </>
+              <Link
+                to="/compte"
+                className="btn btn-outline hidden px-[var(--s3)] lg:inline-flex"
+                aria-label="Mon compte"
+                title={user?.full_name || "Mon compte"}
+              >
+                <i className="fa-solid fa-user" aria-hidden="true" />
+              </Link>
             ) : (
               <button
                 type="button"
@@ -170,8 +162,9 @@ export function SiteHeader() {
             )}
 
             <button
+              ref={toggleRef}
               type="button"
-              className="btn btn-quiet px-[var(--s2)] xl:hidden"
+              className="btn btn-quiet px-[var(--s2)]"
               aria-expanded={open}
               aria-controls="menu-mobile"
               onClick={() => setOpen((value) => !value)}
@@ -183,8 +176,12 @@ export function SiteHeader() {
         </div>
 
         {open ? (
-          <div id="menu-mobile" className="border-t border-[var(--filet)] xl:hidden">
-            <nav className="u-container flex flex-col py-[var(--s2)]" aria-label="Navigation mobile">
+          <div
+            ref={menuRef}
+            id="menu-mobile"
+            className="absolute inset-x-0 top-full max-h-[75vh] overflow-y-auto border border-[var(--filet)] bg-[var(--surface)] shadow-lg sm:left-auto sm:right-[var(--s3)] sm:w-[360px]"
+          >
+            <nav className="flex flex-col px-[var(--s4)] py-[var(--s2)]" aria-label="Menu">
               {isAuthenticated ? (
                 <p className="py-[var(--s2)] text-[0.9rem] text-[var(--gris)]">
                   Connecté : <strong className="text-[var(--charbon)]">{user?.full_name}</strong>
@@ -201,6 +198,14 @@ export function SiteHeader() {
                   {item.label}
                 </Link>
               ))}
+              <Link to="/pro" className="btn btn-gari btn-gari-blanc my-[var(--s2)] font-extrabold">
+                <i className="fa-solid fa-shop" aria-hidden="true" />
+                Enregistrer un point de vente
+              </Link>
+              <Link to="/vendeurs" className="btn btn-commander mb-[var(--s2)]">
+                <i className="fa-solid fa-utensils" aria-hidden="true" />
+                Commander
+              </Link>
               <Link
                 to="/couronnes"
                 className="flex min-h-[var(--cible-min)] items-center justify-start gap-[var(--s2)] border-b border-[var(--filet)] text-left font-semibold"

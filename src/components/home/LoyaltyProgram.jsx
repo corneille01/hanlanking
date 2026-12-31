@@ -44,7 +44,7 @@ export function LoyaltyProgram() {
           ))}
         </div>
 
-        <p className="mx-auto mt-[var(--s4)] max-w-[640px] text-[0.9rem] text-[var(--gris)]">
+        <p className="mt-[var(--s4)] text-[0.9rem] text-[var(--gris)]">
           Les cochons restent valables {CROWN_VALIDITY_DAYS} jours, se cumulent chez tous les
           partenaires et n'ont aucune valeur monétaire.
         </p>

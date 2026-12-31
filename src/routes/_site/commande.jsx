@@ -1,3 +1,4 @@
+import { GeoPicker } from "@/components/geo/GeoPicker";
 import { CheckoutSteps, keepCart } from "@/components/order/CheckoutSteps";
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -115,7 +116,13 @@ function CheckoutPage() {
           customer_phone: text("customer_phone"),
           customer_note: text("customer_note"),
           pickup_contact: mode === "retrait" ? text("pickup_contact") : "",
-          delivery_quartier: mode === "livraison" ? text("delivery_quartier") : "",
+          delivery_quartier:
+            mode === "livraison"
+              ? [text("quartier") || text("arrondissement"), text("commune")]
+                  .filter(Boolean)
+                  .join(", ")
+                  .slice(0, 80)
+              : "",
           delivery_landmark: mode === "livraison" ? text("delivery_landmark") : "",
           courier_name: mode === "livraison" ? text("courier_name") : "",
           courier_phone: mode === "livraison" ? text("courier_phone") : "",
@@ -281,16 +288,9 @@ function CheckoutPage() {
                     inputMode="tel"
                   />
                 </div>
-                <div>
-                  <label className="label" htmlFor="delivery_quartier">
-                    Quartier de livraison
-                  </label>
-                  <input
-                    id="delivery_quartier"
-                    name="delivery_quartier"
-                    maxLength={80}
-                    className="field"
-                  />
+                <div className="col-span-full">
+                  <p className="label">Lieu de livraison</p>
+                  <GeoPicker withAddress={false} />
                 </div>
                 <div>
                   <label className="label" htmlFor="delivery_landmark">

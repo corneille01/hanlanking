@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { resolveAgentOrder } from "@/lib/agent-order.server";
+import { assertNoPhone } from "@/lib/contact-filter";
 
 const listOf = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
 
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/api/agent/order-message")({
 
         try {
           const { service, order } = await resolveAgentOrder(context, body);
+          assertNoPhone(message);
           const vendors = await service.entities.Vendor.filter(
             { id: order.vendor_id },
             { limit: 1 },

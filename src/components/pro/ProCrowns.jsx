@@ -18,7 +18,7 @@ import {
 const emptyForm = { product_id: "", quantity_total: 10 };
 
 /** Participation volontaire et récompenses choisies dans le catalogue réel. */
-export function ProCrowns() {
+export function ProCrowns({ vendorId }) {
   const load = useServerFn(getVendorCrownSpace);
   const participate = useServerFn(setVendorCrownParticipation);
   const save = useServerFn(saveVendorCrownOffer);
@@ -39,9 +39,9 @@ export function ProCrowns() {
   const [quantities, setQuantities] = useState({});
 
   const refresh = useCallback(async () => {
-    const result = await load();
+    const result = await load({ data: { vendor_id: vendorId } });
     setData(result);
-  }, [load]);
+  }, [load, vendorId]);
 
   useEffect(() => {
     refresh().catch((caught) => setError(caught?.message || "Chargement impossible."));
@@ -93,7 +93,7 @@ export function ProCrowns() {
     }
     run(
       "join",
-      () => participate({ data: { earn: !joined, redeem: !joined } }),
+      () => participate({ data: { earn: !joined, redeem: !joined, vendor_id: vendorId } }),
       joined ? "Vous avez quitté le programme." : "Participation enregistrée.",
     );
   };
@@ -108,7 +108,11 @@ export function ProCrowns() {
       `add-${category}`,
       () =>
         save({
-          data: { product_id: form.product_id, quantity_total: Number(form.quantity_total) },
+          data: {
+            vendor_id: vendorId,
+            product_id: form.product_id,
+            quantity_total: Number(form.quantity_total),
+          },
         }),
       "Récompense enregistrée.",
     ).then(() => setForms((current) => ({ ...current, [category]: emptyForm })));
@@ -250,7 +254,10 @@ export function ProCrowns() {
               <div key={key} className="card p-[var(--s3)] text-start">
                 <h4 className="font-titre text-[1rem]">
                   <i className={`fa-solid ${category.icon} mr-[var(--s2)]`} aria-hidden="true" />
-                  {category.label} · {formatCochons(costs[key])} cochons
+                  {category.label} = {formatCochons(costs[key])} cochons
+                  {rules
+                    ? ` (cumul de ${formatXof(rules.perXof * costs[key])} d'achats par le client)`
+                    : ""}
                 </h4>
 
                 {products.length ? (
@@ -270,7 +277,7 @@ export function ProCrowns() {
                       {products.map((product) => (
                         <option key={product.id} value={product.id}>
                           {product.name}
-                          {product.stock_qty >= 0 ? ` · stock ${product.stock_qty}` : ""}
+                          {product.stock_qty >= 0 ? ` (stock : ${product.stock_qty})` : ""}
                         </option>
                       ))}
                     </select>
@@ -299,8 +306,9 @@ export function ProCrowns() {
                   </div>
                 ) : (
                   <p className="mt-[var(--s2)] text-[0.85rem] text-[var(--gris)]">
-                    Aucun produit correspondant dans votre catalogue. Ajoutez d'abord ce produit à
-                    votre catalogue HANLAN pour pouvoir le proposer comme récompense.
+                    Aucun produit correspondant sur votre carte. Dans l'onglet « Ma carte », ajoutez
+                    {key === "boisson" ? " une boisson" : ` un article dont le nom contient « ${key} »`}{" "}
+                    : il apparaîtra ici.
                   </p>
                 )}
 
@@ -310,7 +318,7 @@ export function ProCrowns() {
                       <li key={offer.id} className="py-[var(--s2)]">
                         <p className="font-bold">{offer.product_name}</p>
                         <p className="text-[0.82rem] text-[var(--gris)]">
-                          {offer.quantity_claimed}/{offer.quantity_total} réclamés ·{" "}
+                          {offer.quantity_claimed}/{offer.quantity_total} réclamés,{" "}
                           {offer.is_active ? "en ligne" : "suspendue"}
                         </p>
                         <div className="mt-[var(--s2)] flex flex-wrap items-center gap-[var(--s2)]">
@@ -338,6 +346,7 @@ export function ProCrowns() {
                                 () =>
                                   save({
                                     data: {
+                                      vendor_id: vendorId,
                                       id: offer.id,
                                       product_id: offer.product_id,
                                       quantity_total: Number(
@@ -360,7 +369,11 @@ export function ProCrowns() {
                                 `${offer.id}-active`,
                                 () =>
                                   toggleActive({
-                                    data: { offer_id: offer.id, is_active: !offer.is_active },
+                                    data: {
+                                      offer_id: offer.id,
+                                      is_active: !offer.is_active,
+                                      vendor_id: vendorId,
+                                    },
                                   }),
                                 offer.is_active ? "Offre suspendue." : "Offre réactivée.",
                               )
@@ -375,7 +388,7 @@ export function ProCrowns() {
                             onClick={() =>
                               run(
                                 `${offer.id}-delete`,
-                                () => remove({ data: { offer_id: offer.id } }),
+                                () => remove({ data: { offer_id: offer.id, vendor_id: vendorId } }),
                                 "Récompense retirée.",
                               )
                             }
@@ -407,7 +420,7 @@ export function ProCrowns() {
                   className="btn btn-primary mt-[var(--s2)] w-full text-[0.85rem]"
                   disabled={busy === claim.id}
                   onClick={() =>
-                    run(claim.id, () => markDone({ data: { claim_id: claim.id } }), "Récompense remise.")
+                    run(claim.id, () => markDone({ data: { claim_id: claim.id, vendor_id: vendorId } }), "Récompense remise.")
                   }
                 >
                   Marquer remise

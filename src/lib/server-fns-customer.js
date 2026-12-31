@@ -83,6 +83,12 @@ export const getCustomerDashboard = createServerFn({ method: "GET" })
     if (data.to) bounds.$lte = data.to;
     const periodQuery = Object.keys(bounds).length ? { ...mine, created_date: bounds } : mine;
 
+    // Seul l'argent réellement encaissé compte : une commande « à régler » n'est
+    // pas une dépense.
+    const paid = {
+      payment_status: { $in: ["regle", "partiellement_rembourse", "rembourse"] },
+    };
+
     const [
       allTotals,
       periodTotals,
@@ -94,21 +100,21 @@ export const getCustomerDashboard = createServerFn({ method: "GET" })
       ordersPage,
     ] = await Promise.all([
       service.entities.Order.aggregate({
-        query: mine,
+        query: { ...mine, ...paid },
         sum: ["total_xof", "payment_refunded_amount"],
       }),
       service.entities.Order.aggregate({
-        query: periodQuery,
+        query: { ...periodQuery, ...paid },
         sum: ["total_xof", "payment_refunded_amount"],
       }),
       service.entities.Order.aggregate({ query: periodQuery, groupBy: "status" }),
       service.entities.Order.aggregate({
-        query: periodQuery,
+        query: { ...periodQuery, ...paid },
         groupBy: "vendor_name",
         sum: ["total_xof"],
       }),
       service.entities.Order.aggregate({
-        query: periodQuery,
+        query: { ...periodQuery, ...paid },
         dateBucket: { field: "created_date", unit: "month" },
         sum: ["total_xof"],
       }),
@@ -156,7 +162,7 @@ export const getCustomerDashboard = createServerFn({ method: "GET" })
     return {
       period: { from: data.from || "", to: data.to || "" },
       counts: {
-        total: periodTotals?.rows?.[0]?.count || 0,
+        total: statusRows.reduce((sum, row) => sum + row.count, 0),
         pending: countOf(PENDING_STATUSES),
         done: countOf(DONE_STATUSES),
         cancelled: countOf(CANCELLED_STATUSES),

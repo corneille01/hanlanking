@@ -6,6 +6,8 @@ import { base44 } from "@/api/base44Client";
 import { updateVendorProfile } from "@/lib/server-fns";
 import { Image } from "@/components/ui/image";
 import { GeoPicker } from "@/components/geo/GeoPicker";
+import { LocationPicker } from "@/components/geo/LocationPicker";
+import { positionOf } from "@/lib/geo-bounds";
 import { UploadField } from "@/components/pro/UploadField";
 import { WEEK_DAYS, textToClosedDays } from "@/lib/benin-geo";
 import { hoursInputs, hoursText } from "@/lib/opening";
@@ -13,7 +15,8 @@ import { hoursInputs, hoursText } from "@/lib/opening";
 /** Photo de profil + informations publiques du professionnel. */
 export function ProProfilePanel({ vendor }) {
   const router = useRouter();
-  const update = useServerFn(updateVendorProfile);
+  const send = useServerFn(updateVendorProfile);
+  const update = ({ data }) => send({ data: { ...data, vendor_id: vendor.id } });
   const [busy, setBusy] = useState("");
   const [preview, setPreview] = useState(vendor.image_url || "");
   const [uploading, setUploading] = useState(false);
@@ -57,30 +60,14 @@ export function ProProfilePanel({ vendor }) {
     }
   };
 
-  const locate = () => {
-    if (typeof navigator === "undefined" || !navigator.geolocation) {
-      setMessage("La géolocalisation n'est pas disponible sur cet appareil.");
-      return;
+  const savePosition = async ([latitude, longitude]) => {
+    try {
+      await update({ data: { latitude, longitude } });
+      setMessage("Position enregistrée sur votre fiche publique.");
+      await router.invalidate();
+    } catch (caught) {
+      setMessage(caught?.message || "La position n'a pas pu être enregistrée.");
     }
-    setMessage("Recherche de votre position…");
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        try {
-          await update({
-            data: {
-              latitude: position.coords.latitude,
-              longitude: position.coords.longitude,
-            },
-          });
-          setMessage("Position enregistrée sur votre fiche publique.");
-          await router.invalidate();
-        } catch (caught) {
-          setMessage(caught?.message || "La position n'a pas pu être enregistrée.");
-        }
-      },
-      () => setMessage("Position refusée ou indisponible. Vous pouvez réessayer."),
-      { enableHighAccuracy: true, timeout: 10000 },
-    );
   };
 
   const save = async (event) => {
@@ -321,15 +308,9 @@ export function ProProfilePanel({ vendor }) {
 
         <div className="mt-[var(--s4)] border-t border-[var(--filet)] pt-[var(--s3)]">
           <h4 className="font-bold text-[0.95rem]">Localisation sur la carte</h4>
-          <p className="aide">
-            {vendor.latitude && vendor.longitude
-              ? `Position enregistrée : ${Number(vendor.latitude).toFixed(4)}, ${Number(vendor.longitude).toFixed(4)}`
-              : "Aucune position enregistrée pour l'instant."}
-          </p>
-          <button type="button" className="btn btn-outline mt-[var(--s2)] text-[0.85rem]" onClick={locate}>
-            <i className="fa-solid fa-location-crosshairs" aria-hidden="true" />
-            Utiliser ma position actuelle
-          </button>
+          <div className="mt-[var(--s2)]">
+            <LocationPicker value={positionOf(vendor)} onChange={savePosition} />
+          </div>
           {message ? <p className="aide mt-[var(--s2)]">{message}</p> : null}
         </div>
       </section>

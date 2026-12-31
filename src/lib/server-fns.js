@@ -6,6 +6,8 @@ import { isInBenin } from "@/lib/geo-bounds";
 import { buildMenu, emptyDraft, PART, PART_LABELS } from "@/lib/menu";
 import { clientFeeFor, courierSearchMoment, splitDelivery } from "@/lib/delivery";
 import { LEGAL_VERSION } from "@/lib/legal";
+import { assertNoPhone } from "@/lib/contact-filter";
+import { openState } from "@/lib/opening";
 
 const listOf = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
 
@@ -78,10 +80,8 @@ export const listVendors = createServerFn({ method: "GET" })
         .enum(["hanlan", "kpete", "kpetessin", "garniture", "accompagnement", "boisson"])
         .optional(),
       mode: z.enum(["retrait", "livraison"]).optional(),
-      accessible: z.boolean().optional(),
       open: z.boolean().optional(),
       crowns: z.boolean().optional(),
-      crown_rewards: z.boolean().optional(),
     }),
   )
   .handler(async ({ data, context }) => {
@@ -92,7 +92,6 @@ export const listVendors = createServerFn({ method: "GET" })
     if (data.quartier) query.quartier = data.quartier;
     if (data.mode === "retrait") query.offers_pickup = true;
     if (data.mode === "livraison") query.offers_delivery = true;
-    if (data.accessible) query.easy_access = true;
     if (data.open) query.is_open = true;
     if (data.crowns) query.crown_earn = true;
     const q = normalize(data.q);
@@ -116,26 +115,25 @@ export const listVendors = createServerFn({ method: "GET" })
       );
       allowed = [...new Set(listOf(products).map((product) => product.vendor_id))];
     }
-    if (data.crown_rewards) {
-      allowed = allowed
-        ? allowed.filter((id) => rewardVendors.has(id))
-        : [...rewardVendors];
-    }
     if (allowed) {
       if (!allowed.length) return { vendors: [], communes: [], cities: [], quartiers: [] };
       query.id = { $in: allowed };
     }
 
     const [page, facets] = await Promise.all([
-      db.entities.Vendor.filter(query, { sort: "-verified", limit: 60 }),
+      db.entities.Vendor.filter(query, { sort: "-verified", limit: data.open ? 200 : 60 }),
       vendorFacets(db),
     ]);
 
     return {
-      vendors: listOf(page).map((vendor) => ({
-        ...publicVendor(vendor),
-        crown_rewards_available: rewardVendors.has(vendor.id),
-      })),
+      // « Ouvert maintenant » suit les horaires affichés sur la fiche, pas
+      // seulement l'interrupteur du professionnel.
+      vendors: listOf(page)
+        .filter((vendor) => !data.open || openState(vendor).open)
+        .map((vendor) => ({
+          ...publicVendor(vendor),
+          crown_rewards_available: rewardVendors.has(vendor.id),
+        })),
       ...facets,
     };
   });
@@ -402,6 +400,8 @@ export const createOrder = createServerFn({ method: "POST" })
       );
     }
 
+    assertNoPhone(data.customer_note, data.gift_message, data.delivery_landmark);
+
     const products = await menuOf(service, vendor.id);
     const menu = buildMenu(products, data.draft);
     if (menu.subtotal_xof <= 0) {
@@ -623,6 +623,10 @@ async function myVendors(context) {
  * compte connecté. Sans identifiant, le premier point de vente est renvoyé.
  */
 async function vendorForUser(context, vendorId) {
+  if (vendorId && context.user.role === "admin") {
+    const service = context.getBase44().asServiceRole;
+    return service.entities.Vendor.get(vendorId).catch(() => null);
+  }
   const vendors = await myVendors(context);
   if (!vendorId) return vendors[0] || null;
   const found = vendors.find((vendor) => vendor.id === vendorId);
@@ -666,7 +670,6 @@ export const applyAsVendor = createServerFn({ method: "POST" })
       commune: z.string().min(2).max(60),
       department: z.string().min(2).max(60),
       arrondissement: z.string().min(2).max(80),
-      ifu: z.string().trim().min(8).max(20),
       city: z.string().max(80).optional(),
       quartier: z.string().max(80).optional(),
       address: z.string().max(160).optional(),
@@ -685,8 +688,8 @@ export const applyAsVendor = createServerFn({ method: "POST" })
       description: z.string().min(20).max(1200),
       offers_pickup: z.boolean(),
       offers_delivery: z.boolean(),
-      latitude: z.number().min(-90).max(90).optional(),
-      longitude: z.number().min(-180).max(180).optional(),
+      latitude: z.number().min(-90).max(90),
+      longitude: z.number().min(-180).max(180),
     }),
   )
   .handler(async ({ data, context }) => {
@@ -703,7 +706,8 @@ export const applyAsVendor = createServerFn({ method: "POST" })
 
     // La position doit être réellement au Bénin : une coordonnée d'un autre pays
     // rendait la carte inutilisable (elle s'ouvrait hors du territoire).
-    if (data.latitude !== undefined && !isInBenin(data.latitude, data.longitude)) {
+    assertNoPhone(data.name, data.description, data.address, data.landmark);
+    if (!isInBenin(data.latitude, data.longitude)) {
       throw refuse(
         "La position enregistrée n'est pas au Bénin. Reprenez-la depuis le point de vente.",
         409,
@@ -722,34 +726,18 @@ export const applyAsVendor = createServerFn({ method: "POST" })
     );
     // Une même enseigne peut avoir plusieurs points de vente : un nom déjà
     // utilisé n'est refusé que si la position est identique (moins de ~100 m).
-    // Sans coordonnées, deux fiches du même nom ne peuvent pas être
-    // distinguées, le doublon est donc refusé.
-    const sameName = listOf(sameCommune).filter(
-      (vendor) => key(vendor.name) === key(data.name) && key(data.name),
+    const tooClose = listOf(sameCommune).find(
+      (vendor) =>
+        key(data.name) &&
+        key(vendor.name) === key(data.name) &&
+        (vendor.latitude === undefined ||
+          vendor.longitude === undefined ||
+          (Math.abs(Number(vendor.latitude) - data.latitude) < 0.001 &&
+            Math.abs(Number(vendor.longitude) - data.longitude) < 0.001)),
     );
-    const tooClose = sameName.find((vendor) => {
-      if (data.latitude === undefined || data.longitude === undefined) return true;
-      if (vendor.latitude === undefined || vendor.longitude === undefined) return true;
-      return (
-        Math.abs(Number(vendor.latitude) - Number(data.latitude)) < 0.001 &&
-        Math.abs(Number(vendor.longitude) - Number(data.longitude)) < 0.001
-      );
-    });
     if (tooClose) {
       throw refuse(
-        `Un établissement nommé « ${tooClose.name} » est déjà enregistré à cet endroit. Indiquez les coordonnées exactes de ce point de vente, ou un autre nom.`,
-        409,
-      );
-    }
-    // Le numéro IFU identifie l'activité : une même activité ne peut pas être
-    // référencée deux fois, même sous un autre nom commercial.
-    const sameIfu = await service.entities.Vendor.filter({ ifu: data.ifu }, { limit: 5 });
-    const foreignIfu = listOf(sameIfu).find(
-      (vendor) => vendor.owner_email !== context.user.email,
-    );
-    if (foreignIfu) {
-      throw refuse(
-        "Ce numéro IFU est déjà enregistré sur une fiche. S'il s'agit de la vôtre, écrivez-nous pour la reprendre.",
+        `Un établissement nommé « ${tooClose.name} » est déjà enregistré à cet endroit. Indiquez la position exacte de ce point de vente, ou un autre nom.`,
         409,
       );
     }
@@ -841,6 +829,14 @@ export const updateVendorProfile = createServerFn({ method: "POST" })
       throw refuse("Votre fiche est suspendue : contactez la modération.", 409);
     }
 
+    assertNoPhone(
+      data.name,
+      data.tagline,
+      data.description,
+      data.address,
+      data.landmark,
+      data.delivery_zones,
+    );
     const patch = { ...data };
     delete patch.vendor_id;
     const search = normalize(
@@ -869,10 +865,56 @@ export const setVendorOpen = createServerFn({ method: "POST" })
     const service = context.getBase44().asServiceRole;
     const vendor = await vendorForUser(context, data.vendor_id);
     if (!vendor) throw refuse("Aucun profil associé à votre compte.");
+    if (data.is_open && vendor.status === "suspendu") {
+      throw refuse("Votre fiche est suspendue : contactez la modération.", 409);
+    }
     return service.entities.Vendor.update(vendor.id, {
       is_open: data.is_open,
       fournee_at: data.is_open ? new Date().toISOString() : vendor.fournee_at,
     });
+  });
+
+export const deleteVendor = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ vendor_id: z.string().min(1).max(80) }))
+  .handler(async ({ data, context }) => {
+    const service = context.getBase44().asServiceRole;
+    const vendor = await vendorForUser(context, data.vendor_id);
+    if (!vendor) throw refuse("Point de vente introuvable.", 404);
+    // Sinon, supprimer puis réinscrire effacerait la sanction.
+    if (context.user.role !== "admin" && vendor.status === "suspendu") {
+      throw refuse("Une fiche suspendue ne peut être supprimée que par la modération.", 409);
+    }
+    const [orders, claims] = await Promise.all([
+      service.entities.Order.filter(
+        {
+          vendor_id: vendor.id,
+          payment_status: "regle",
+          status: { $nin: ["remise", "livree", "annulee", "remboursee"] },
+        },
+        { limit: 1 },
+      ),
+      service.entities.CrownClaim.filter(
+        { vendor_id: vendor.id, status: "a_recuperer" },
+        { limit: 1 },
+      ),
+    ]);
+    if (listOf(orders).length || listOf(claims).length) {
+      throw refuse(
+        `« ${vendor.name} » a encore des commandes payées ou des récompenses à remettre : terminez-les avant de supprimer.`,
+        409,
+      );
+    }
+    // L'historique des commandes reste : seules les non payées sont annulées.
+    await service.entities.Order.updateMany(
+      { vendor_id: vendor.id, payment_status: "a_regler" },
+      { $set: { status: "annulee" } },
+    );
+    await service.entities.Product.deleteMany({ vendor_id: vendor.id });
+    await service.entities.CrownOffer.deleteMany({ vendor_id: vendor.id });
+    await service.entities.Vendor.delete(vendor.id);
+    facetsCache = { at: 0, value: null };
+    return { ok: true };
   });
 
 const menuProductSchema = z.object({
@@ -901,6 +943,7 @@ export const saveMenuProduct = createServerFn({ method: "POST" })
     const service = context.getBase44().asServiceRole;
     const vendor = await vendorForUser(context, data.vendor_id);
     if (!vendor) throw refuse("Aucun profil associé à votre compte.");
+    assertNoPhone(data.name, data.description, data.image_alt);
 
     if (data.id) {
       const existing = await service.entities.Product.get(data.id).catch(() => null);
@@ -924,7 +967,9 @@ export const saveMenuProduct = createServerFn({ method: "POST" })
 
 export const deleteMenuProduct = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .validator(z.object({ product_id: z.string().min(1).max(80) }))
+  .validator(
+    z.object({ product_id: z.string().min(1).max(80), vendor_id: z.string().max(80).optional() }),
+  )
   .handler(async ({ data, context }) => {
     const service = context.getBase44().asServiceRole;
     const vendor = await vendorForUser(context, data.vendor_id);
@@ -939,7 +984,13 @@ export const deleteMenuProduct = createServerFn({ method: "POST" })
 
 export const setProductAvailability = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .validator(z.object({ product_id: z.string().min(1).max(80), is_available: z.boolean() }))
+  .validator(
+    z.object({
+      product_id: z.string().min(1).max(80),
+      is_available: z.boolean(),
+      vendor_id: z.string().max(80).optional(),
+    }),
+  )
   .handler(async ({ data, context }) => {
     const service = context.getBase44().asServiceRole;
     const vendor = await vendorForUser(context, data.vendor_id);
@@ -1307,6 +1358,7 @@ export const sendOrderMessage = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { service, order, vendor, role } = await openThread(context, data);
     const fromPro = role === "pro";
+    assertNoPhone(data.body);
     return service.entities.Message.create({
       order_id: order.id,
       order_reference: order.reference,
@@ -1333,6 +1385,8 @@ export const sendOrderMedia = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { service, order, vendor, role } = await openThread(context, data);
     const fromPro = role === "pro";
+    const { assertCleanMedia } = await import("@/lib/contact-media.server");
+    await assertCleanMedia(service, data.media_uri);
     return service.entities.Message.create({
       order_id: order.id,
       order_reference: order.reference,
@@ -1646,6 +1700,7 @@ export const sendOrderAttachment = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { service, order, vendor, role } = await openThread(context, data);
     const fromPro = role === "pro";
+    assertNoPhone(data.attachment_name);
     return service.entities.Message.create({
       order_id: order.id,
       order_reference: order.reference,
@@ -1699,6 +1754,7 @@ export const editOrderMessage = createServerFn({ method: "POST" })
     if (message.sender_role !== side && role !== "admin") {
       throw refuse("Vous ne pouvez modifier que vos propres messages.", 403);
     }
+    assertNoPhone(data.body);
     return service.entities.Message.update(message.id, {
       body: data.body,
       edited_at: new Date().toISOString(),

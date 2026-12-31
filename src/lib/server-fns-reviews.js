@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { assertNoPhone } from "@/lib/contact-filter";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
 
@@ -118,6 +119,11 @@ export const createReview = createServerFn({ method: "POST" })
     }
 
     const vendor = await service.entities.Vendor.get(data.vendor_id).catch(() => null);
+    assertNoPhone(data.comment);
+    if (data.media_uri) {
+      const { assertCleanMedia } = await import("@/lib/contact-media.server");
+      await assertCleanMedia(service, data.media_uri);
+    }
 
     return service.entities.Review.create({
       vendor_id: data.vendor_id,
@@ -157,6 +163,7 @@ export const updateReview = createServerFn({ method: "POST" })
     const review = await service.entities.Review.get(data.review_id).catch(() => null);
     if (!review) throw refuse("Avis introuvable.", 404);
     await assertCanManageReview(context, review, service);
+    assertNoPhone(data.comment);
 
     return service.entities.Review.update(review.id, {
       ...(data.rating ? { rating: data.rating } : {}),

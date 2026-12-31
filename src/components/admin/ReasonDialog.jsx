@@ -27,12 +27,15 @@ export default function ReasonDialog({ open, account, patch, busy, error, onCanc
   const valid = trimmed.length >= MIN_REASON;
   const suspending = patch?.suspended === true;
   const reactivating = patch?.suspended === false;
-  const title = suspending
+  const removing = patch?.remove === true;
+  const title = removing
+    ? "Supprimer définitivement ce compte"
+    : suspending
     ? "Suspendre ce compte"
     : reactivating
       ? "Réactiver ce compte"
       : "Changer le rôle";
-  const confirmLabel = suspending ? "Suspendre" : reactivating ? "Réactiver" : "Confirmer";
+  const confirmLabel = removing ? "Supprimer" : suspending ? "Suspendre" : reactivating ? "Réactiver" : "Confirmer";
 
   return (
     <Dialog open={open} onOpenChange={(value) => (value ? null : onCancel())}>

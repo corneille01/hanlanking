@@ -10,6 +10,8 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 
 const VendorsMap = lazy(() => import("@/components/vendors/VendorsMap"));
 
+const NEARBY_KM = 10;
+
 const MapFallback = () => (
   <div className="h-[320px] w-full border border-[var(--filet)] bg-[var(--cendre-2)]" />
 );
@@ -24,10 +26,8 @@ export const Route = createFileRoute("/_site/vendeurs/")({
       typeof search.category === "string" && search.category ? search.category : undefined,
     mode:
       search.mode === "retrait" || search.mode === "livraison" ? search.mode : undefined,
-    accessible: search.accessible === true ? true : undefined,
     open: search.open === true ? true : undefined,
     crowns: search.crowns === true ? true : undefined,
-    crown_rewards: search.crown_rewards === true ? true : undefined,
   }),
   // Dépendances explicites : la clé de chargement de la page ne dépend que des
   // filtres connus, jamais des paramètres ajoutés à l'adresse par un tiers.
@@ -38,10 +38,8 @@ export const Route = createFileRoute("/_site/vendeurs/")({
     commune: search.commune,
     category: search.category,
     mode: search.mode,
-    accessible: search.accessible === true ? true : undefined,
     open: search.open === true ? true : undefined,
     crowns: search.crowns === true ? true : undefined,
-    crown_rewards: search.crown_rewards === true ? true : undefined,
   }),
   loader: ({ deps }) => listVendors({ data: deps }),
   head: () => ({
@@ -77,6 +75,11 @@ function VendorsPage() {
   }, [filters, firstId]);
 
   const locate = () => {
+    if (origin) {
+      setOrigin(null);
+      setGeoMessage("");
+      return;
+    }
     if (typeof navigator === "undefined" || !navigator.geolocation) {
       setGeoMessage("La géolocalisation n'est pas disponible sur cet appareil.");
       return;
@@ -85,9 +88,9 @@ function VendorsPage() {
     navigator.geolocation.getCurrentPosition(
       (result) => {
         setOrigin([result.coords.latitude, result.coords.longitude]);
-        setGeoMessage("Résultats triés du plus proche au plus éloigné.");
+        setGeoMessage(`Professionnels à moins de ${NEARBY_KM} km, du plus proche au plus éloigné.`);
       },
-      () => setGeoMessage("Position refusée ou indisponible. Le tri par distance est désactivé."),
+      () => setGeoMessage("Position refusée ou indisponible. Le filtre « Autour de moi » est désactivé."),
       { enableHighAccuracy: true, timeout: 10000 },
     );
   };
@@ -101,7 +104,8 @@ function VendorsPage() {
               ? distanceKm(origin, [Number(vendor.latitude), Number(vendor.longitude)])
               : null,
         }))
-        .sort((a, b) => (a.distance ?? Number.POSITIVE_INFINITY) - (b.distance ?? Number.POSITIVE_INFINITY))
+        .filter((vendor) => vendor.distance !== null && vendor.distance <= NEARBY_KM)
+        .sort((a, b) => a.distance - b.distance)
     : vendors.map((vendor) => ({ ...vendor, distance: null }));
 
   const focusVendor = (id) => {
@@ -114,7 +118,7 @@ function VendorsPage() {
     <div className="u-container py-[var(--s6)]">
       <Breadcrumbs
         items={[
-          { label: "Professionnels" },
+          { label: "Professionnels", to: "/vendeurs" },
           ...(search.commune ? [{ label: search.commune }] : []),
         ]}
       />
@@ -132,19 +136,20 @@ function VendorsPage() {
           cities={cities || []}
           quartiers={quartiers || []}
           search={search}
-          count={vendors.length}
+          count={listed.length}
           onLocate={locate}
+          nearby={Boolean(origin)}
           geoMessage={geoMessage}
         />
       </div>
 
-      {vendors.length ? (
+      {listed.length ? (
         <>
           <div className="mt-[var(--s4)]">
             <ClientOnly fallback={<MapFallback />}>
               <Suspense fallback={<MapFallback />}>
                 <VendorsMap
-                  vendors={vendors}
+                  vendors={listed}
                   selectedId={selected}
                   onSelect={focusVendor}
                 />
@@ -187,11 +192,11 @@ function VendorsPage() {
       <div className="mt-[var(--s6)] space-y-[var(--s2)] border-t border-[var(--filet)] pt-[var(--s4)] text-[0.85rem] text-[var(--gris)]">
         <p>
           <strong className="text-[var(--charbon)]">Programme Roi cochon :</strong> chez les
-          professionnels portant le badge, 1 000 FCFA d'achats réellement payés donnent 1 couronne.
-          Les couronnes sont{" "}
+          professionnels portant le badge, 1 000 FCFA d'achats réellement payés donnent 1 cochon.
+          Les cochons sont{" "}
           <strong className="text-[var(--charbon)]">valables {CROWN_VALIDITY_DAYS} jours</strong>, se
           cumulent chez tous les partenaires et s'échangent contre une boisson locale, une portion
-          d'akassa ou une boule de piron. Elles n'ont aucune valeur monétaire.{" "}
+          d'akassa ou une boule de piron. Ils n'ont aucune valeur monétaire.{" "}
           <Link to="/couronnes" className="lien">
             Comprendre le programme
           </Link>

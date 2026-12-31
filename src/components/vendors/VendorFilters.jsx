@@ -8,7 +8,7 @@ import { SingleSelectSheet } from "@/components/forms/SingleSelectSheet";
  * Recherche guidée : ville ou localité et quartier d'abord, commune ensuite,
  * puis catégorie de produits, mode de réception et disponibilité.
  */
-export function VendorFilters({ cities, quartiers, search, count, onLocate, geoMessage }) {
+export function VendorFilters({ cities, quartiers, search, count, onLocate, nearby, geoMessage }) {
   const navigate = useNavigate();
 
   const apply = (patch) => navigate({ to: "/vendeurs", search: { ...search, ...patch }, resetScroll: false });
@@ -153,7 +153,12 @@ export function VendorFilters({ cities, quartiers, search, count, onLocate, geoM
             <button type="submit" className="btn btn-primary">
               Filtrer
             </button>
-            <button type="button" className="btn btn-outline" onClick={onLocate}>
+            <button
+              type="button"
+              className={nearby ? "btn btn-primary" : "btn btn-outline"}
+              aria-pressed={nearby}
+              onClick={onLocate}
+            >
               <i className="fa-solid fa-location-crosshairs" aria-hidden="true" />
               Autour de moi
             </button>
@@ -171,28 +176,10 @@ export function VendorFilters({ cities, quartiers, search, count, onLocate, geoM
             <input
               type="checkbox"
               className="h-[20px] w-[20px]"
-              checked={Boolean(search.accessible)}
-              onChange={(event) => apply({ accessible: event.target.checked || undefined })}
-            />
-            Accès facile
-          </label>
-          <label className="flex min-h-[var(--cible-min)] items-center gap-[var(--s2)] text-[0.9rem]">
-            <input
-              type="checkbox"
-              className="h-[20px] w-[20px]"
               checked={Boolean(search.crowns)}
               onChange={(event) => apply({ crowns: event.target.checked || undefined })}
             />
-            Fait gagner des couronnes
-          </label>
-          <label className="flex min-h-[var(--cible-min)] items-center gap-[var(--s2)] text-[0.9rem]">
-            <input
-              type="checkbox"
-              className="h-[20px] w-[20px]"
-              checked={Boolean(search.crown_rewards)}
-              onChange={(event) => apply({ crown_rewards: event.target.checked || undefined })}
-            />
-            Accepte les récompenses
+            Fait gagner des cochons
           </label>
         </div>
         {geoMessage ? <p className="aide">{geoMessage}</p> : null}

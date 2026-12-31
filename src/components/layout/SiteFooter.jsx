@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Logo } from "@/components/Logo";
 
@@ -43,6 +44,31 @@ const COLUMNS = [
   },
 ];
 
+/** N'apparaît que si la personne a masqué le bouton « Écouter ». */
+function RestoreReader() {
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    const read = () => setHidden(window.localStorage.getItem("hanlan-reader-hidden") === "1");
+    read();
+    window.addEventListener("hanlan-reader-visibility", read);
+    return () => window.removeEventListener("hanlan-reader-visibility", read);
+  }, []);
+  if (!hidden) return null;
+  return (
+    <button
+      type="button"
+      className="btn btn-outline"
+      onClick={() => {
+        window.localStorage.setItem("hanlan-reader-hidden", "0");
+        window.dispatchEvent(new Event("hanlan-reader-visibility"));
+      }}
+    >
+      <i className="fa-solid fa-headphones" aria-hidden="true" />
+      Réactiver le bouton Écouter
+    </button>
+  );
+}
+
 export function SiteFooter() {
   return (
     <footer className="mt-[var(--s8)] border-t border-[var(--filet)] bg-[var(--cendre-2)]">
@@ -78,6 +104,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-[var(--filet)]">
         <div className="u-container flex flex-col items-center justify-center gap-[var(--s2)] py-[var(--s4)] text-center text-[0.85rem] text-[var(--gris)]">
+          <RestoreReader />
           <p>© 2026 HANLAN BÉNIN. Contenus patrimoniaux à valider par des personnes ressources.</p>
           <p>Le badge « Profil vérifié » ne remplace pas un contrôle sanitaire.</p>
         </div>

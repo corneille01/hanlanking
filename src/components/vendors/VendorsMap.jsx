@@ -2,9 +2,7 @@ import { useEffect, useState } from "react";
 import L from "leaflet";
 import { MapContainer, Marker, useMap, useMapEvents } from "react-leaflet";
 import { clusterByPixel } from "@/lib/cluster";
-import { Link } from "@tanstack/react-router";
 import { MapSizing, MapTiles } from "@/components/vendors/MapSupport";
-import { formatXof } from "@/lib/format";
 import { PORTO_NOVO, positionOf } from "@/lib/geo-bounds";
 import "leaflet/dist/leaflet.css";
 
@@ -76,7 +74,7 @@ const clusterIcon = (count) =>
 
 /**
  * Carte de l'annuaire : un repère rouge par professionnel réellement
- * géolocalisé au Bénin. Un clic sur un repère ouvre la fiche dans la page.
+ * géolocalisé au Bénin. Un clic sur un repère fait défiler jusqu'à sa fiche.
  */
 export default function VendorsMap({ vendors, selectedId, onSelect }) {
   const [activeId, setActiveId] = useState("");
@@ -119,31 +117,6 @@ export default function VendorsMap({ vendors, selectedId, onSelect }) {
           Aucun professionnel géolocalisé ne correspond à ces filtres.
         </p>
       ) : null}
-
-      {active ? (
-        <div className="card mt-[var(--s2)] p-[var(--s3)]">
-          <p className="break-words font-titre text-[1.05rem] font-bold">{active.name}</p>
-          <p className="text-[0.9rem] text-[var(--gris)]">
-            {[active.commune, active.quartier].filter(Boolean).join(" - ")}
-          </p>
-          {active.price_from_xof ? (
-            <p className="mt-[var(--s1)] text-[0.9rem]">
-              À partir de {formatXof(active.price_from_xof)}
-            </p>
-          ) : null}
-          <Link
-            to="/vendeurs/$slug"
-            params={{ slug: active.slug }}
-            className="btn btn-primary mt-[var(--s2)] w-full text-[0.9rem]"
-          >
-            Voir la fiche
-          </Link>
-        </div>
-      ) : (
-        <p className="aide mt-[var(--s2)]">
-          Touchez un repère rouge pour afficher la fiche du professionnel ici même.
-        </p>
-      )}
     </div>
   );
 }

@@ -33,7 +33,7 @@ const numberField = (name, label, product, key, extra = {}) => (
   </label>
 );
 
-export function ProMenuEditor({ products }) {
+export function ProMenuEditor({ products, vendorId }) {
   const router = useRouter();
   const save = useServerFn(saveMenuProduct);
   const remove = useServerFn(deleteMenuProduct);
@@ -86,7 +86,7 @@ export function ProMenuEditor({ products }) {
       payload.included_grams = num("included_grams");
       payload.supplement_step_grams = num("supplement_step_grams") || 5;
     }
-    await run(product.id, () => save({ data: payload }), "Article enregistré.");
+    await run(product.id, () => save({ data: { ...payload, vendor_id: vendorId } }), "Article enregistré.");
   };
 
   const addItem = async (event) => {
@@ -109,7 +109,7 @@ export function ProMenuEditor({ products }) {
       payload.min_amount_xof = payload.price_xof;
       payload.amount_step_xof = 100;
     }
-    await run("add", () => save({ data: payload }), "Article ajouté à la carte.");
+    await run("add", () => save({ data: { ...payload, vendor_id: vendorId } }), "Article ajouté à la carte.");
     event.target.reset();
     setAdding(menu_part);
   };
@@ -186,7 +186,13 @@ export function ProMenuEditor({ products }) {
                             run(
                               `t-${product.id}`,
                               () =>
-                                toggle({ data: { product_id: product.id, is_available: next } }),
+                                toggle({
+                                  data: {
+                                    product_id: product.id,
+                                    is_available: next,
+                                    vendor_id: vendorId,
+                                  },
+                                }),
                               "Disponibilité mise à jour.",
                               () =>
                                 setProductsView((current) =>
@@ -209,7 +215,7 @@ export function ProMenuEditor({ products }) {
                             if (!(await ask(`Supprimer « ${product.name} » de votre carte ?`, { confirm: "Supprimer" }))) return;
                             run(
                               `d-${product.id}`,
-                              () => remove({ data: { product_id: product.id } }),
+                              () => remove({ data: { product_id: product.id, vendor_id: vendorId } }),
                               "Article supprimé.",
                             );
                           }}

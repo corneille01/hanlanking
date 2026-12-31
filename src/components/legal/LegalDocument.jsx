@@ -9,7 +9,7 @@ export function LegalDocument({ docKey }) {
 
   return (
     <div className="u-container py-[var(--s6)]">
-      <Breadcrumbs items={[{ label: "Documents juridiques" }, { label: doc.title }]} />
+      <Breadcrumbs items={[{ label: doc.title }]} />
       <h1 className="mt-[var(--s3)] font-titre text-[clamp(1.7rem,4.2vw,2.6rem)]">{doc.title}</h1>
       <p className="mt-[var(--s2)] text-[0.85rem] text-[var(--gris)]">Version du {LEGAL_VERSION}</p>
 

@@ -2,9 +2,11 @@ import { useState } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { setOrderStatus, setReportStatus, setVendorStatus } from "@/lib/server-fns";
+import { deleteVendor, setOrderStatus, setReportStatus, setVendorStatus } from "@/lib/server-fns";
 import { ORDER_STATUS, REPORT_CATEGORY, REPORT_STATUS, VENDOR_STATUS } from "@/lib/order-status";
 import { formatXof } from "@/lib/format";
+import { ProProfilePanel } from "@/components/pro/ProProfilePanel";
+import { ask } from "@/lib/ask";
 import { StatusBadge } from "@/components/StatusBadge";
 import { LexiconAdmin } from "@/components/admin/LexiconAdmin";
 import { CrownAdmin } from "@/components/admin/CrownAdmin";
@@ -19,7 +21,9 @@ export function AdminDashboard({ data }) {
   const changeVendor = useServerFn(setVendorStatus);
   const changeReport = useServerFn(setReportStatus);
   const changeOrder = useServerFn(setOrderStatus);
+  const removeVendor = useServerFn(deleteVendor);
   const [busy, setBusy] = useState("");
+  const [editing, setEditing] = useState("");
 
   const pendingVendors = data.vendors.filter((vendor) => vendor.status === "en_attente");
   const openReports = data.reports.filter((report) => report.status !== "traite");
@@ -272,7 +276,7 @@ export function AdminDashboard({ data }) {
                     {vendor.commune} - {vendor.is_demo ? "démonstration" : "réel"}
                   </p>
                 </div>
-                <div className="flex items-center gap-[var(--s2)]">
+                <div className="flex flex-wrap items-center gap-[var(--s2)]">
                   {vendor.verified ? <StatusBadge label="Vérifié" color="var(--lagune)" /> : null}
                   <StatusBadge label={status.label} color={status.color} />
                   <button
@@ -295,7 +299,39 @@ export function AdminDashboard({ data }) {
                   >
                     {vendor.status === "suspendu" ? "Réactiver" : "Suspendre"}
                   </button>
+                  <button
+                    type="button"
+                    className="btn btn-outline h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]"
+                    aria-expanded={editing === vendor.id}
+                    onClick={() => setEditing(editing === vendor.id ? "" : vendor.id)}
+                  >
+                    {editing === vendor.id ? "Fermer" : "Modifier"}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-danger h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]"
+                    disabled={busy === `${vendor.id}-del`}
+                    onClick={async () => {
+                      const sure = await ask(
+                        `Supprimer définitivement « ${vendor.name} », avec sa carte et ses récompenses ?`,
+                        { confirm: "Supprimer" },
+                      );
+                      if (!sure) return;
+                      run(
+                        `${vendor.id}-del`,
+                        () => removeVendor({ data: { vendor_id: vendor.id } }),
+                        "Point de vente supprimé.",
+                      );
+                    }}
+                  >
+                    Supprimer
+                  </button>
                 </div>
+                {editing === vendor.id ? (
+                  <div className="w-full">
+                    <ProProfilePanel vendor={vendor} />
+                  </div>
+                ) : null}
               </li>
             );
           })}

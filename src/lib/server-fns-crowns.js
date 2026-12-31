@@ -429,11 +429,12 @@ const EMPTY_CATEGORIES = { boisson: [], akassa: [], piron: [] };
 
 export const getVendorCrownSpace = createServerFn({ method: "GET" })
   .middleware([requireUser])
-  .handler(async ({ context }) => {
+  .validator(z.object({ vendor_id: z.string().max(80).optional() }).optional())
+  .handler(async ({ data, context }) => {
     const service = context.getBase44().asServiceRole;
     const settings = await loadSettings(service);
     const costs = costsOf(settings);
-    const vendor = await vendorForUser(context);
+    const vendor = await vendorForUser(context, data?.vendor_id);
     if (!vendor) {
       return {
         vendor: null,
@@ -517,10 +518,10 @@ export const getVendorCrownSpace = createServerFn({ method: "GET" })
 
 export const setVendorCrownParticipation = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .validator(z.object({ earn: z.boolean(), redeem: z.boolean() }))
+  .validator(z.object({ earn: z.boolean(), redeem: z.boolean(), vendor_id: z.string().max(80).optional() }))
   .handler(async ({ data, context }) => {
     const service = context.getBase44().asServiceRole;
-    const vendor = await vendorForUser(context);
+    const vendor = await vendorForUser(context, data?.vendor_id);
     if (!vendor) throw refuse("Aucun profil associé à votre compte.");
     const updated = await service.entities.Vendor.update(vendor.id, {
       crown_earn: data.earn === true,
@@ -551,17 +552,15 @@ export const saveVendorCrownOffer = createServerFn({ method: "POST" })
       id: z.string().max(80).optional(),
       product_id: z.string().min(1).max(80),
       quantity_total: z.number().int().min(1).max(500),
+      vendor_id: z.string().max(80).optional(),
     }),
   )
   .handler(async ({ data, context }) => {
     const service = context.getBase44().asServiceRole;
     const settings = await loadSettings(service);
     const costs = costsOf(settings);
-    const vendor = await vendorForUser(context);
+    const vendor = await vendorForUser(context, data?.vendor_id);
     if (!vendor) throw refuse("Aucun profil associé à votre compte.");
-    if (vendor.crown_redeem !== true) {
-      throw refuse("Activez d'abord « Accepter les récompenses ».", 409);
-    }
 
     const product = await service.entities.Product.get(data.product_id).catch(() => null);
     if (!product || product.vendor_id !== vendor.id) {
@@ -641,10 +640,14 @@ export const saveVendorCrownOffer = createServerFn({ method: "POST" })
 
 export const setVendorCrownOfferActive = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .validator(z.object({ offer_id: z.string().min(1).max(80), is_active: z.boolean() }))
+  .validator(z.object({
+    offer_id: z.string().min(1).max(80),
+    is_active: z.boolean(),
+    vendor_id: z.string().max(80).optional(),
+  }))
   .handler(async ({ data, context }) => {
     const service = context.getBase44().asServiceRole;
-    const vendor = await vendorForUser(context);
+    const vendor = await vendorForUser(context, data?.vendor_id);
     if (!vendor) throw refuse("Aucun profil associé à votre compte.");
     const offer = await service.entities.CrownOffer.get(data.offer_id).catch(() => null);
     if (!offer || offer.vendor_id !== vendor.id) {
@@ -666,10 +669,10 @@ export const setVendorCrownOfferActive = createServerFn({ method: "POST" })
 
 export const deleteVendorCrownOffer = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .validator(z.object({ offer_id: z.string().min(1).max(80) }))
+  .validator(z.object({ offer_id: z.string().min(1).max(80), vendor_id: z.string().max(80).optional() }))
   .handler(async ({ data, context }) => {
     const service = context.getBase44().asServiceRole;
-    const vendor = await vendorForUser(context);
+    const vendor = await vendorForUser(context, data?.vendor_id);
     if (!vendor) throw refuse("Aucun profil associé à votre compte.");
     const offer = await service.entities.CrownOffer.get(data.offer_id).catch(() => null);
     if (!offer || offer.vendor_id !== vendor.id) {
@@ -697,10 +700,10 @@ export const deleteVendorCrownOffer = createServerFn({ method: "POST" })
 
 export const setCrownClaimStatus = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .validator(z.object({ claim_id: z.string().min(1).max(80) }))
+  .validator(z.object({ claim_id: z.string().min(1).max(80), vendor_id: z.string().max(80).optional() }))
   .handler(async ({ data, context }) => {
     const service = context.getBase44().asServiceRole;
-    const vendor = await vendorForUser(context);
+    const vendor = await vendorForUser(context, data?.vendor_id);
     if (!vendor) throw refuse("Aucun profil associé à votre compte.");
 
     const claim = await service.entities.CrownClaim.get(data.claim_id).catch(() => null);
