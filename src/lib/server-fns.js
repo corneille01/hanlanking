@@ -885,7 +885,7 @@ export const deleteVendor = createServerFn({ method: "POST" })
     if (context.user.role !== "admin" && vendor.status === "suspendu") {
       throw refuse("Une fiche suspendue ne peut être supprimée que par la modération.", 409);
     }
-    const [orders, claims] = await Promise.all([
+    const [orders, claims, payouts] = await Promise.all([
       service.entities.Order.filter(
         {
           vendor_id: vendor.id,
@@ -898,10 +898,11 @@ export const deleteVendor = createServerFn({ method: "POST" })
         { vendor_id: vendor.id, status: "a_recuperer" },
         { limit: 1 },
       ),
+      service.entities.Payout.filter({ vendor_id: vendor.id, status: "a_reverser" }, { limit: 1 }),
     ]);
-    if (listOf(orders).length || listOf(claims).length) {
+    if (listOf(orders).length || listOf(claims).length || listOf(payouts).length) {
       throw refuse(
-        `« ${vendor.name} » a encore des commandes payées ou des récompenses à remettre : terminez-les avant de supprimer.`,
+        `« ${vendor.name} » a encore des commandes payées, des récompenses à remettre ou des versements en attente : terminez-les avant de supprimer.`,
         409,
       );
     }
@@ -913,6 +914,13 @@ export const deleteVendor = createServerFn({ method: "POST" })
     await service.entities.Product.deleteMany({ vendor_id: vendor.id });
     await service.entities.CrownOffer.deleteMany({ vendor_id: vendor.id });
     await service.entities.Vendor.delete(vendor.id);
+    await service.entities.AdminAuditLog.create({
+      actor_id: context.user.id,
+      actor_email: context.user.email,
+      action: "point de vente supprimé",
+      target_id: vendor.id,
+      detail: vendor.name,
+    });
     facetsCache = { at: 0, value: null };
     return { ok: true };
   });

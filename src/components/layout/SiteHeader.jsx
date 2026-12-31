@@ -69,6 +69,11 @@ export function SiteHeader() {
             <Logo />
           </Link>
 
+          <Link to="/vendeurs" className="btn btn-quiet hidden px-[var(--s3)] lg:inline-flex">
+            <i className="fa-solid fa-store" aria-hidden="true" />
+            Points de vente
+          </Link>
+
           <div className="ml-auto flex items-center gap-[var(--s1)]">
             {/* Sur téléphone, la barre du bas porte déjà panier, Roi cochon et
                 compte : l'en-tête propose l'enregistrement du point de vente. */}
@@ -148,6 +153,7 @@ export function SiteHeader() {
                 title={user?.full_name || "Mon compte"}
               >
                 <i className="fa-solid fa-user" aria-hidden="true" />
+                <span className="hidden whitespace-nowrap xl:inline">Mon compte</span>
               </Link>
             ) : (
               <button

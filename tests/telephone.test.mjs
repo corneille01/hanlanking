@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { containsPhone } from "../src/lib/contact-filter.js";
+import { openState } from "../src/lib/opening.js";
 
 test("les numéros sont détectés", () => {
   for (const text of [
@@ -21,4 +22,12 @@ test("les textes courants passent", () => {
     "Trois portions, deux akassa et une boisson",
     "Minimum 500, livraison 1000",
   ]) assert.ok(!containsPhone(text), text);
+});
+
+test("ouverture selon l'interrupteur et les horaires du Bénin", () => {
+  const vendor = { is_open: true, hours: "11:00 - 22:00" };
+  const at = (v, time) => openState(v, new Date(time)).open;
+  assert.ok(at(vendor, "2026-12-30T12:00:00Z"));
+  assert.ok(!at(vendor, "2026-12-30T22:30:00Z"));
+  assert.ok(!at({ ...vendor, is_open: false }, "2026-12-30T12:00:00Z"));
 });

@@ -88,14 +88,14 @@ function VendorsPage() {
     navigator.geolocation.getCurrentPosition(
       (result) => {
         setOrigin([result.coords.latitude, result.coords.longitude]);
-        setGeoMessage(`Professionnels à moins de ${NEARBY_KM} km, du plus proche au plus éloigné.`);
+        setGeoMessage(`Professionnels à moins de ${NEARBY_KM} km (sinon les plus proches), du plus proche au plus éloigné.`);
       },
       () => setGeoMessage("Position refusée ou indisponible. Le filtre « Autour de moi » est désactivé."),
       { enableHighAccuracy: true, timeout: 10000 },
     );
   };
 
-  const listed = origin
+  let listed = origin
     ? vendors
         .map((vendor) => ({
           ...vendor,
@@ -104,9 +104,20 @@ function VendorsPage() {
               ? distanceKm(origin, [Number(vendor.latitude), Number(vendor.longitude)])
               : null,
         }))
-        .filter((vendor) => vendor.distance !== null && vendor.distance <= NEARBY_KM)
-        .sort((a, b) => a.distance - b.distance)
+        .sort(
+          (a, b) => (a.distance ?? Number.POSITIVE_INFINITY) - (b.distance ?? Number.POSITIVE_INFINITY),
+        )
     : vendors.map((vendor) => ({ ...vendor, distance: null }));
+
+  // À moins de 10 km s'il y en a, sinon les plus proches : jamais une page vide.
+  const near = origin ? listed.filter((v) => v.distance !== null && v.distance <= NEARBY_KM) : [];
+  if (near.length) listed = near;
+  const nearestId = origin ? listed[0]?.id : null;
+  useEffect(() => {
+    if (nearestId) {
+      document.getElementById(`vendeur-${nearestId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [nearestId]);
 
   const focusVendor = (id) => {
     setSelected(id);
