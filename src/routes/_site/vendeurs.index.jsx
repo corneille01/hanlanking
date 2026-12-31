@@ -93,7 +93,7 @@ function VendorsPage() {
   };
 
   // « Autour de moi » : seuls les points de vente à moins de 10 km restent affichés.
-  const listed = origin
+  let listed = origin
     ? vendors
         .map((vendor) => ({
           ...vendor,
@@ -103,8 +103,15 @@ function VendorsPage() {
               : null,
         }))
         .sort((a, b) => (a.distance ?? Number.POSITIVE_INFINITY) - (b.distance ?? Number.POSITIVE_INFINITY))
-        .filter((vendor) => vendor.distance !== null && vendor.distance <= 10)
     : vendors.map((vendor) => ({ ...vendor, distance: null }));
+
+  // À moins de 10 km s'il y en a, sinon les plus proches : jamais une page vide.
+  const nearby = origin ? listed.filter((vendor) => vendor.distance !== null && vendor.distance <= 10) : [];
+  if (nearby.length) listed = nearby;
+  const nearestId = origin ? listed[0]?.id : null;
+  useEffect(() => {
+    if (nearestId) document.getElementById(`vendeur-${nearestId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [nearestId]);
 
   const focusVendor = (id) => {
     setSelected(id);

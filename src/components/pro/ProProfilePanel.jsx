@@ -1,3 +1,5 @@
+import { LocationButton } from "@/components/pro/LocationButton";
+import { DeleteVendorButton } from "@/components/pro/DeleteVendorButton";
 import { useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -330,6 +332,21 @@ export function ProProfilePanel({ vendor }) {
             <i className="fa-solid fa-location-crosshairs" aria-hidden="true" />
             Utiliser ma position actuelle
           </button>
+          <div className="mt-[var(--s2)] flex flex-wrap gap-2">
+            <LocationButton
+              initial={vendor.latitude && vendor.longitude ? [Number(vendor.latitude), Number(vendor.longitude)] : null}
+              onPick={async (latitude, longitude) => {
+                try {
+                  await update({ data: { latitude, longitude } });
+                  setMessage("Position enregistrée sur votre fiche publique.");
+                  await router.invalidate();
+                } catch (caught) {
+                  setMessage(caught?.message || "La position n'a pas pu être enregistrée.");
+                }
+              }}
+            />
+            <DeleteVendorButton vendor={vendor} />
+          </div>
           {message ? <p className="aide mt-[var(--s2)]">{message}</p> : null}
         </div>
       </section>
