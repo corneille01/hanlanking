@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { resolveAgentOrder } from "@/lib/agent-order.server";
 
+import { hasPhone, NO_PHONE } from "@/lib/contact-filter";
+
 const listOf = (page) => (Array.isArray(page) ? page : (page?.items ?? []));
 
 export const Route = createFileRoute("/api/agent/order-message")({
@@ -15,6 +17,8 @@ export const Route = createFileRoute("/api/agent/order-message")({
             { status: 400 },
           );
         }
+
+        if (hasPhone(message)) return Response.json({ error: NO_PHONE }, { status: 400 });
 
         try {
           const { service, order } = await resolveAgentOrder(context, body);

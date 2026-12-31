@@ -270,10 +270,10 @@ const orderSchema = z.object({
   mode: z.enum(["retrait", "livraison"]),
   customer_name: z.string().min(2).max(80),
   customer_phone: z.string().min(6).max(30),
-  customer_note: z.string().max(400).optional(),
+  customer_note: z.string().max(400).refine((v) => !hasPhone(v), NO_PHONE).optional(),
   pickup_contact: z.string().max(80).optional(),
   delivery_quartier: z.string().max(80).optional(),
-  delivery_landmark: z.string().max(160).optional(),
+  delivery_landmark: z.string().max(160).refine((v) => !hasPhone(v), NO_PHONE).optional(),
   courier_name: z.string().max(80).optional(),
   courier_phone: z.string().max(30).optional(),
   scheduled_for: z.string().max(80).optional(),
@@ -284,7 +284,7 @@ const orderSchema = z.object({
   is_gift: z.boolean().optional(),
   recipient_name: z.string().max(80).optional(),
   recipient_phone: z.string().max(30).optional(),
-  gift_message: z.string().max(300).optional(),
+  gift_message: z.string().max(300).refine((v) => !hasPhone(v), NO_PHONE).optional(),
   draft: draftSchema,
   coupon_code: z.string().max(20).optional(),
 });
@@ -659,7 +659,7 @@ export const applyAsVendor = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .validator(
     z.object({
-      name: z.string().min(2).max(80),
+      name: z.string().min(2).max(80).refine((v) => !hasPhone(v), NO_PHONE),
       contact_name: z.string().max(80).optional(),
       category: z.string().max(60).optional(),
       // La localisation est obligatoire : elle place le point de vente sur la
@@ -669,8 +669,8 @@ export const applyAsVendor = createServerFn({ method: "POST" })
       arrondissement: z.string().min(2).max(80),
       city: z.string().max(80).optional(),
       quartier: z.string().max(80).optional(),
-      address: z.string().max(160).optional(),
-      landmark: z.string().max(160).optional(),
+      address: z.string().max(160).refine((v) => !hasPhone(v), NO_PHONE).optional(),
+      landmark: z.string().max(160).refine((v) => !hasPhone(v), NO_PHONE).optional(),
       phone: z.string().min(6).max(30),
       email: z.string().max(120).optional(),
       owner_name: z.string().max(80).optional(),
@@ -796,7 +796,7 @@ export const applyAsVendor = createServerFn({ method: "POST" })
   });
 
 const profileSchema = z.object({
-  name: z.string().min(2).max(80).optional(),
+  name: z.string().min(2).max(80).refine((v) => !hasPhone(v), NO_PHONE).optional(),
   contact_name: z.string().max(80).optional(),
   tagline: z.string().max(160).refine((v) => !hasPhone(v), NO_PHONE).optional(),
   description: z.string().max(1600).refine((v) => !hasPhone(v), NO_PHONE).optional(),
@@ -805,8 +805,8 @@ const profileSchema = z.object({
   arrondissement: z.string().max(80).optional(),
   city: z.string().max(80).optional(),
   quartier: z.string().max(80).optional(),
-  address: z.string().max(160).optional(),
-  landmark: z.string().max(160).optional(),
+  address: z.string().max(160).refine((v) => !hasPhone(v), NO_PHONE).optional(),
+  landmark: z.string().max(160).refine((v) => !hasPhone(v), NO_PHONE).optional(),
   phone: z.string().min(6).max(30).optional(),
   email: z.string().max(120).optional(),
   owner_name: z.string().max(80).optional(),
@@ -878,8 +878,8 @@ export const setVendorOpen = createServerFn({ method: "POST" })
 const menuProductSchema = z.object({
   id: z.string().max(80).optional(),
   menu_part: z.enum(["hanlan", "kpete", "kpetessin", "garniture", "accompagnement", "boisson"]),
-  name: z.string().min(2).max(80),
-  description: z.string().max(400).optional(),
+  name: z.string().min(2).max(80).refine((v) => !hasPhone(v), NO_PHONE),
+  description: z.string().max(400).refine((v) => !hasPhone(v), NO_PHONE).optional(),
   price_xof: z.number().min(0).max(100000),
   min_amount_xof: z.number().min(0).max(100000).optional(),
   amount_step_xof: z.number().min(1).max(10000).optional(),
@@ -1206,7 +1206,7 @@ const lexiconSchema = z.object({
   term: z.string().trim().min(2).max(60),
   language: z.string().max(60).optional(),
   meaning: z.string().trim().min(2).max(200),
-  description: z.string().max(1200).optional(),
+  description: z.string().max(1200).refine((v) => !hasPhone(v), NO_PHONE).optional(),
   image_url: z.string().max(600).optional(),
   position: z.number().min(0).max(999).optional(),
 });
@@ -1333,6 +1333,8 @@ export const sendOrderMedia = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { service, order, vendor, role } = await openThread(context, data);
     const fromPro = role === "pro";
+    const { assertMediaWithoutPhone } = await import("@/lib/voice-filter.server");
+    await assertMediaWithoutPhone(service, data.media_uri);
     return service.entities.Message.create({
       order_id: order.id,
       order_reference: order.reference,
@@ -1683,7 +1685,7 @@ export const editOrderMessage = createServerFn({ method: "POST" })
   .validator(
     threadSchema.extend({
       message_id: z.string().min(1).max(80),
-      body: z.string().trim().min(1).max(600),
+      body: z.string().trim().min(1).max(600).refine((v) => !hasPhone(v), NO_PHONE),
     }),
   )
   .handler(async ({ data, context }) => {
