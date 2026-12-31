@@ -1,7 +1,8 @@
+import { ask as confirmDialog } from "@/lib/ask";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { useState } from "react";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { listAccounts, updateAccount } from "@/lib/server-fns-accounts";
+import { deleteAccount, listAccounts, updateAccount } from "@/lib/server-fns-accounts";
 import ReasonDialog from "@/components/admin/ReasonDialog";
 
 // Une erreur de validation du serveur arrive sous forme de tableau JSON : on la
@@ -108,6 +109,21 @@ function AccountsPage() {
                   onClick={() => ask(account, { suspended: !account.suspended })}
                 >
                   {account.suspended ? "Réactiver" : "Suspendre"}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-danger h-[var(--cible-min)] px-[var(--s3)] text-[0.875rem]"
+                  onClick={async () => {
+                    if (!(await confirmDialog(`Supprimer définitivement ${account.email} ?`, { confirm: "Supprimer" }))) return;
+                    try {
+                      await deleteAccount({ data: { user_id: account.id } });
+                      await router.invalidate();
+                    } catch (caught) {
+                      await confirmDialog(caught.message, { confirm: "Fermer", cancel: "" });
+                    }
+                  }}
+                >
+                  Supprimer
                 </button>
               </>
             ) : null}

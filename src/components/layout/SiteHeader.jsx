@@ -68,10 +68,6 @@ export function SiteHeader() {
             <Logo />
           </Link>
 
-          <Link to="/vendeurs" className="btn btn-quiet hidden px-[var(--s3)] lg:inline-flex">
-            <i className="fa-solid fa-store" aria-hidden="true" />
-            Points de vente
-          </Link>
 
           <div className="ml-auto flex items-center gap-[var(--s1)]">
             {/* Sur téléphone, la barre du bas porte déjà panier, Roi cochon et
