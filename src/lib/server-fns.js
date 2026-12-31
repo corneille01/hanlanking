@@ -746,7 +746,9 @@ export const applyAsVendor = createServerFn({ method: "POST" })
     const duplicate = listOf(near).some(
       (other) =>
         normalize(other.name) === normalize(data.name) &&
-        normalize(other.quartier) === normalize(data.quartier) &&
+        (normalize(other.quartier) === normalize(data.quartier) ||
+          // Environ 150 m : même enseigne au même endroit.
+          Math.hypot(Number(other.latitude) - data.latitude, Number(other.longitude) - data.longitude) < 0.00135) &&
         other.owner_email !== context.user.email,
     );
     if (duplicate) throw refuse("Ce point de vente est déjà référencé à cet endroit. Contactez-nous pour le reprendre.", 409);

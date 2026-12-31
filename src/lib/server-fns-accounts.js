@@ -81,3 +81,21 @@ export const updateAccount = createServerFn({ method: "POST" })
     }
     return { ok: true };
   });
+export const deleteAccount = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ user_id: z.string().min(1).max(80) }))
+  .handler(async ({ data, context }) => {
+    const service = adminService(context);
+    if (data.user_id === context.user.id) throw refuse("Vous ne pouvez pas supprimer votre compte.", 409);
+    const target = await service.entities.User.get(data.user_id);
+    if (target.role === "admin") throw refuse("Retirez d'abord le rôle administrateur.", 409);
+    if (listOf(await service.entities.Vendor.filter({ owner_email: target.email }, { limit: 1 })).length) {
+      throw refuse("Supprimez d'abord les points de vente de ce compte.", 409);
+    }
+    await service.entities.User.delete(target.id);
+    await service.entities.AdminAuditLog.create({
+      actor_id: context.user.id, actor_email: context.user.email,
+      action: "compte supprimé", target_id: target.id, detail: target.email,
+    });
+    return { ok: true };
+  });

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   arrondissementsOf,
   citySuggestionsOf,
@@ -20,8 +20,21 @@ export function GeoPicker({ initial = {}, quartierSuggestions = [] }) {
   const [commune, setCommune] = useState(initial.commune || "");
   const [arrondissement, setArrondissement] = useState(initial.arrondissement || "");
 
+  const [quartier, setQuartier] = useState(initial.quartier || "");
+  const [other, setOther] = useState(false);
+  const [hierarchy, setHierarchy] = useState(null);
+
+  // Chargé à part : la liste complète des quartiers est volumineuse.
+  useEffect(() => {
+    import("@/lib/benin-quartiers.json").then((module) => setHierarchy(module.default));
+  }, []);
+
   const communes = department ? communesOf(department) : [];
-  const arrondissements = arrondissementsOf(commune);
+  const local = hierarchy?.[commune];
+  const arrondissements = local ? Object.keys(local) : arrondissementsOf(commune);
+  const listed = local?.[arrondissement] || [];
+  // Une valeur déjà enregistrée reste proposée, même absente de la liste.
+  const quartiers = quartier && !listed.includes(quartier) ? [quartier, ...listed] : listed;
   const cities = citySuggestionsOf(commune);
 
   return (
@@ -36,6 +49,8 @@ export function GeoPicker({ initial = {}, quartierSuggestions = [] }) {
           onChange={(next) => {
             setDepartment(next);
             setCommune("");
+            setArrondissement("");
+            setQuartier("");
           }}
           options={[
             { value: "", label: "Choisir un département" },
@@ -53,6 +68,8 @@ export function GeoPicker({ initial = {}, quartierSuggestions = [] }) {
           value={commune}
           onChange={(next) => {
             setCommune(next);
+            setArrondissement("");
+            setQuartier("");
             const parent = departmentOfCommune(next);
             if (parent) setDepartment(parent.name);
           }}
@@ -73,7 +90,11 @@ export function GeoPicker({ initial = {}, quartierSuggestions = [] }) {
             label="Arrondissement"
             placeholder="Choisir un arrondissement"
             value={arrondissement}
-            onChange={setArrondissement}
+            onChange={(next) => {
+              setArrondissement(next);
+              setQuartier("");
+              setOther(false);
+            }}
             options={[
               { value: "", label: "Choisir un arrondissement" },
               ...arrondissements.map((item) => ({ value: item, label: item })),
@@ -109,18 +130,41 @@ export function GeoPicker({ initial = {}, quartierSuggestions = [] }) {
 
       <label className="text-[0.85rem]">
         <span className="font-bold">Quartier</span>
-        <input
-          name="quartier"
-          list="quartiers-connus"
-          className="field mt-[2px]"
-          defaultValue={initial.quartier || ""}
-          maxLength={80}
-        />
-        <datalist id="quartiers-connus">
-          {quartierSuggestions.map((quartier) => (
-            <option key={quartier} value={quartier} />
-          ))}
-        </datalist>
+        {listed.length && !other ? (
+          <SingleSelectSheet
+            name="quartier"
+            label="Quartier"
+            placeholder="Choisir un quartier"
+            value={quartier}
+            onChange={(next) => {
+              if (next === "__autre__") {
+                setOther(true);
+                setQuartier("");
+              } else setQuartier(next);
+            }}
+            options={[
+              { value: "", label: "Choisir un quartier" },
+              ...quartiers.map((item) => ({ value: item, label: item })),
+              { value: "__autre__", label: "Autre (saisir)" },
+            ]}
+          />
+        ) : (
+          <>
+            <input
+              name="quartier"
+              list="quartiers-connus"
+              className="field mt-[2px]"
+              value={quartier}
+              onChange={(event) => setQuartier(event.target.value)}
+              maxLength={80}
+            />
+            <datalist id="quartiers-connus">
+              {quartierSuggestions.map((item) => (
+                <option key={item} value={item} />
+              ))}
+            </datalist>
+          </>
+        )}
       </label>
 
       <label className="text-[0.85rem] sm:col-span-2">
