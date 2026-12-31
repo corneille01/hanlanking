@@ -15,7 +15,7 @@ export function Hero() {
     <section className="border-b border-[var(--filet)]">
       <div className="u-container grid items-center gap-[var(--s5)] py-[var(--s7)] md:grid-cols-[1.1fr_0.9fr] lg:grid-cols-[1.02fr_1fr] lg:gap-[var(--s7)] lg:py-[var(--s8)] 2xl:max-w-[1440px]">
         <div className="min-w-0 break-normal text-justify">
-          <h1 className="break-normal text-justify font-titre font-extrabold leading-[1.02]">
+          <h1 className="break-normal text-justify font-titre font-extrabold leading-[1.02] md:text-center lg:text-justify">
             <span className="hanlan-marque block whitespace-normal text-[clamp(1.55rem,8vw,3.4rem)] md:whitespace-nowrap md:text-[clamp(1.55rem,5vw,2.4rem)] lg:text-[clamp(2rem,4vw,3.4rem)]">
               HANLAN, FLÈ GUY
             </span>
