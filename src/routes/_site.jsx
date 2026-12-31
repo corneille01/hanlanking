@@ -3,7 +3,6 @@ import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router"
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { BottomTabs } from "@/components/layout/BottomTabs";
-import { NativeChrome } from "@/components/native/NativeChrome";
 import { HomeReturn } from "@/components/layout/HomeReturn";
 import { ScrollTopButton } from "@/components/layout/ScrollTopButton";
 import { rememberOrderAccess } from "@/lib/order-access";
@@ -55,7 +54,6 @@ function SiteLayout() {
           <SiteFooter />
           <div id="menu-cart-overlay" />
           <BottomTabs />
-          <NativeChrome />
           <ScrollTopButton />
         </div>
       </FavoritesProvider>

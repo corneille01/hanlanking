@@ -63,12 +63,12 @@ export function MessageBubble({ message, isMine, authorLabel, onEdit, onDelete }
               aria-label="Modifier le message"
             />
             <div className="mt-[var(--s2)] flex gap-[var(--s2)]">
-              <button type="button" className="btn btn-primary h-[36px] text-[0.8rem]" onClick={save} disabled={busy}>
+              <button type="button" className="btn btn-primary h-[36px] texte-app text-[0.8rem]" onClick={save} disabled={busy}>
                 Enregistrer
               </button>
               <button
                 type="button"
-                className="btn btn-quiet h-[36px] text-[0.8rem]"
+                className="btn btn-quiet h-[36px] texte-app text-[0.8rem]"
                 onClick={() => {
                   setDraft(message.body || "");
                   setEditing(false);
@@ -91,14 +91,14 @@ export function MessageBubble({ message, isMine, authorLabel, onEdit, onDelete }
           </>
         )}
 
-        <p className="mt-[2px] text-[0.75rem] text-[var(--gris)]">
+        <p className="mt-[2px] texte-app text-[0.75rem] text-[var(--gris)]">
           {authorLabel}
           {message.created_date ? ` · ${formatHeure(message.created_date)}` : ""}
           {message.edited_at ? " · modifié" : ""}
         </p>
 
         {!message.deleted && !editing ? (
-          <div className="mt-[2px] flex flex-wrap gap-x-[var(--s2)] text-[0.72rem]">
+          <div className="mt-[2px] flex flex-wrap gap-x-[var(--s2)] texte-app text-[0.72rem]">
             {isMine && !message.media_uri && !message.attachment_uri ? (
               <button type="button" className="underline" onClick={() => setEditing(true)}>
                 Modifier
@@ -116,7 +116,7 @@ export function MessageBubble({ message, isMine, authorLabel, onEdit, onDelete }
         ) : null}
 
         {error ? (
-          <p className="mt-[2px] text-[0.75rem] text-[var(--erreur)]" role="alert">
+          <p className="mt-[2px] texte-app text-[0.75rem] text-[var(--erreur)]" role="alert">
             {error}
           </p>
         ) : null}

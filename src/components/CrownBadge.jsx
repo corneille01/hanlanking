@@ -10,7 +10,7 @@ export function CrownBadge({ rewards = false, compact = false }) {
   if (compact) {
     return (
       <span className="inline-flex flex-wrap items-center gap-[6px]">
-        <span className="inline-flex items-center gap-[4px] border border-[var(--gari)] px-[6px] py-[2px] text-[0.72rem] font-bold text-[var(--kpete)]">
+        <span className="inline-flex items-center gap-[4px] border border-[var(--gari)] px-[6px] py-[2px] texte-app text-[0.72rem] font-bold text-[var(--kpete)]">
           <Image
             src={CROWN_ART.wallet}
             alt=""
@@ -20,7 +20,7 @@ export function CrownBadge({ rewards = false, compact = false }) {
           Roi cochon
         </span>
         {rewards ? (
-          <span className="inline-flex items-center gap-[4px] border border-[var(--piment)] px-[6px] py-[2px] text-[0.72rem] font-bold text-[var(--piment)]">
+          <span className="inline-flex items-center gap-[4px] border border-[var(--piment)] px-[6px] py-[2px] texte-app text-[0.72rem] font-bold text-[var(--piment)]">
             Récompenses ici
           </span>
         ) : null}
@@ -41,7 +41,7 @@ export function CrownBadge({ rewards = false, compact = false }) {
           <p className="font-titre text-[0.95rem] font-bold">
             Partenaire Roi cochon
           </p>
-          <p className="justifie mt-[var(--s1)] text-[0.85rem] text-[var(--gris)]">
+          <p className="justifie mt-[var(--s1)] texte-app text-[0.85rem] text-[var(--gris)]">
             Vos achats éligibles chez ce professionnel vous permettent de gagner des Cochons
             Couronnés sur HANLAN.
           </p>
@@ -60,7 +60,7 @@ export function CrownBadge({ rewards = false, compact = false }) {
             <p className="font-titre text-[0.95rem] font-bold">
               Récompenses disponibles ici
             </p>
-            <p className="justifie mt-[var(--s1)] text-[0.85rem] text-[var(--gris)]">
+            <p className="justifie mt-[var(--s1)] texte-app text-[0.85rem] text-[var(--gris)]">
               Ce professionnel remet des boissons locales, des portions d'akassa ou des boules de
               piron contre vos cochons, dans la limite de son quota.
             </p>

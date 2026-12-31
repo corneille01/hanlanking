@@ -7,7 +7,9 @@ let launchedFromStore = false;
 if (typeof window !== "undefined") {
   try {
     launchedFromStore =
-      new URLSearchParams(window.location.search).get("base44_native") === "1";
+      new URLSearchParams(window.location.search).get("base44_native") === "1" ||
+      window.sessionStorage.getItem("hanlan-native") === "1";
+    if (launchedFromStore) window.sessionStorage.setItem("hanlan-native", "1");
   } catch {
     launchedFromStore = false;
   }

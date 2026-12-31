@@ -1,4 +1,5 @@
 import { LocationButton } from "@/components/pro/LocationButton";
+import { AppSelect } from "@/components/forms/AppSelect";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useRouter } from "@tanstack/react-router";
@@ -150,13 +151,13 @@ export function VendorApplicationForm({ onCreated }) {
             </label>
             <label className="text-[0.85rem]">
               <span className="font-bold">Catégorie</span>
-              <select name="category" className="field mt-[2px]" defaultValue="Grillard">
+              <AppSelect name="category" className="field mt-[2px]" defaultValue="Grillard">
                 {CATEGORIES.map((item) => (
                   <option key={item} value={item}>
                     {item}
                   </option>
                 ))}
-              </select>
+              </AppSelect>
             </label>
             <label className="text-[0.85rem] sm:col-span-2">
               <span className="font-bold">Présentation</span>

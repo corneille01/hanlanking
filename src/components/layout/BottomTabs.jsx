@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
+import { useIsNativeApp } from "@/lib/nativeApp";
 import { useCart } from "@/lib/CartContext";
 import { useAuth } from "@/lib/AuthContext";
 
@@ -15,13 +17,23 @@ const RIGHT_TABS = [
 const isActive = (pathname, to) =>
   to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(`${to}/`);
 
-function Tab({ tab, pathname, count, isAuthenticated }) {
+// Application installée : dernier écran visité dans chaque onglet.
+const TAB_ROOTS = ["/couronnes", "/vendeurs", "/panier", "/compte"];
+const lastScreen = new Map();
+
+/** Cible d'un onglet : son dernier écran, ou sa racine s'il est déjà actif. */
+const tabTarget = (native, pathname, to) =>
+  native
+    ? { to: isActive(pathname, to) ? to : (lastScreen.get(to) ?? to), replace: isActive(pathname, to) }
+    : { to };
+
+function Tab({ tab, pathname, count, isAuthenticated, native }) {
   const active = isActive(pathname, tab.to);
   const badge = tab.to === "/panier" && count > 0 ? count : 0;
 
   return (
     <Link
-      to={tab.to}
+      {...tabTarget(native, pathname, tab.to)}
       aria-current={active ? "page" : undefined}
       className={`flex min-h-[var(--cible-min)] flex-1 flex-col items-center justify-center gap-[2px] px-[var(--s1)] text-[0.7rem] font-semibold leading-[1.15] ${
         active ? "text-[var(--kpete)]" : "text-[var(--gris)]"
@@ -35,7 +47,7 @@ function Tab({ tab, pathname, count, isAuthenticated }) {
           </span>
         ) : null}
       </span>
-      <span aria-hidden="true">{tab.label}</span>
+      <span aria-hidden="true" className="texte-app">{tab.label}</span>
       <span className="sr-only">
         {tab.to === "/compte" && !isAuthenticated ? "Se connecter" : tab.full}
       </span>
@@ -52,12 +64,17 @@ export function BottomTabs() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const { count } = useCart();
   const { isAuthenticated } = useAuth();
+  const native = useIsNativeApp();
+  const root = TAB_ROOTS.find((to) => isActive(pathname, to));
+  useEffect(() => {
+    if (root) lastScreen.set(root, pathname);
+  }, [root, pathname]);
   const commanderActive = isActive(pathname, "/vendeurs");
 
   return (
     <nav
       aria-label="Navigation de l'application"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--filet)] bg-[var(--surface)] pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-2px_14px_var(--filet)] lg:hidden"
+      className={`fixed inset-x-0 bottom-0 z-40 border-t border-[var(--filet)] bg-[var(--surface)] pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-2px_14px_var(--filet)] ${native ? "" : "lg:hidden"}`}
     >
       <div className="relative mx-auto flex max-w-[720px] items-stretch px-[var(--s2)]">
         {LEFT_TABS.map((tab) => (
@@ -67,6 +84,7 @@ export function BottomTabs() {
             pathname={pathname}
             count={count}
             isAuthenticated={isAuthenticated}
+            native={native}
           />
         ))}
 
@@ -78,7 +96,7 @@ export function BottomTabs() {
             className="pointer-events-none absolute -top-[37px] left-1/2 h-[37px] w-[74px] -translate-x-1/2 rounded-t-[999px] border border-b-0 border-[var(--filet)] bg-[var(--surface)]"
           />
           <Link
-            to="/vendeurs"
+            {...tabTarget(native, pathname, "/vendeurs")}
             aria-label="Commander : choisir un professionnel"
             aria-current={commanderActive ? "page" : undefined}
             className="forme-ronde absolute -top-[30px] flex h-[66px] w-[66px] flex-col items-center justify-center border-2 border-[var(--braise)] bg-[var(--blanc)] text-[var(--braise)] shadow-[0_6px_18px_var(--voile)] transition-transform active:scale-95"
@@ -97,6 +115,7 @@ export function BottomTabs() {
             pathname={pathname}
             count={count}
             isAuthenticated={isAuthenticated}
+            native={native}
           />
         ))}
       </div>

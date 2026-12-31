@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { AppSelect } from "@/components/forms/AppSelect";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import RestoreReaderButton from "@/components/a11y/RestoreReaderButton";
 
@@ -194,7 +195,7 @@ export function PageReader() {
           <label className="label mt-[var(--s3)]" htmlFor="lecture-vitesse">
             Vitesse
           </label>
-          <select
+          <AppSelect
             id="lecture-vitesse"
             className="field"
             value={rate}
@@ -204,14 +205,14 @@ export function PageReader() {
             <option value="1">Normale</option>
             <option value="1.2">Rapide</option>
             <option value="1.5">Très rapide</option>
-          </select>
+          </AppSelect>
 
           {voices.length ? (
             <>
               <label className="label mt-[var(--s2)]" htmlFor="lecture-voix">
                 Voix
               </label>
-              <select
+              <AppSelect
                 id="lecture-voix"
                 className="field"
                 value={voiceName}
@@ -222,7 +223,7 @@ export function PageReader() {
                     {voice.name} ({voice.lang})
                   </option>
                 ))}
-              </select>
+              </AppSelect>
             </>
           ) : null}
 
