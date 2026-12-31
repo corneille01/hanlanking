@@ -503,7 +503,7 @@
 
   /* Le nom de la marque garde partout sa couleur chocolat. */
   .hanlan-marque {
-    color: var(--kpete);
+    color: var(--chocolat);
     font-weight: 800;
   }
 
