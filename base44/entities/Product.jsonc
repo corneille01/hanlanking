@@ -92,7 +92,21 @@
       "items": {
         "type": "string"
       },
-      "title": "Paiements d\u00e9j\u00e0 d\u00e9duits du stock"
+      "title": "Paiements d\u00e9j\u00e0 d\u00e9duits du stock",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "image_url": {
       "type": "string"

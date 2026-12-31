@@ -1048,7 +1048,8 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       orderStatus,
       paidTotals,
       deliveryStatus,
-      productAvailability,
+      productsTotalCount,
+      productsUnavailableCount,
       outOfStockCount,
       crownKinds,
       unreadNotifications,
@@ -1065,7 +1066,10 @@ export const getAdminOverview = createServerFn({ method: "GET" })
         sum: ["total_xof", "payment_refunded_amount", "delivery_commission_xof"],
       }),
       service.entities.Order.aggregate({ query: {}, groupBy: "delivery_status" }),
-      service.entities.Product.aggregate({ query: {}, groupBy: "is_available" }),
+      // Lecture par comptage : un agrégat est refusé sur une fiche dont un
+      // champ est protégé par une règle de lecture.
+      service.entities.Product.count({}),
+      service.entities.Product.count({ is_available: false }),
       service.entities.Product.count({ stock_qty: 0 }),
       service.entities.CrownEntry.aggregate({ query: {}, groupBy: "kind", sum: ["points"] }),
       service.entities.Notification.count({ read: false }),
@@ -1079,11 +1083,6 @@ export const getAdminOverview = createServerFn({ method: "GET" })
     const reports = listOf(reportsPage);
     const usersList = listOf(usersPage);
     const orderRows = rowsOf(orderStatus);
-    const productRows = rowsOf(productAvailability);
-    const productsTotal = productRows.reduce((sum, row) => sum + (row.count || 0), 0);
-    const productsUnavailable = productRows
-      .filter((row) => row.is_available === false)
-      .reduce((sum, row) => sum + (row.count || 0), 0);
     const crownRows = rowsOf(crownKinds);
     const crownsIssued = crownRows
       .filter((row) => row.kind === "acquisition")
@@ -1132,8 +1131,8 @@ export const getAdminOverview = createServerFn({ method: "GET" })
           verified: vendors.filter((item) => item.verified).length,
         },
         products: {
-          total: productsTotal,
-          unavailable: productsUnavailable,
+          total: productsTotalCount,
+          unavailable: productsUnavailableCount,
           outOfStock: outOfStockCount,
         },
         orders: {
