@@ -39,11 +39,11 @@ export function CrownHistory({ entries, expired = [] }) {
               <p className="break-words text-[0.95rem] font-semibold">
                 {entry.reason || kind.label}
               </p>
-              <p className="text-[0.82rem] text-[var(--gris)]">
+              <p className="texte-app text-[0.82rem] text-[var(--gris)]">
                 {kind.label} · {dateOf(entry.created_date)}
                 {entry.code ? ` · ${entry.code}` : ""}
               </p>
-              <p className="text-[0.78rem] text-[var(--gris)]">
+              <p className="texte-app text-[0.78rem] text-[var(--gris)]">
                 Solde après opération : {formatCochons(entry.balance)}
               </p>
             </div>
@@ -65,7 +65,7 @@ export function CrownHistory({ entries, expired = [] }) {
         >
           <div>
             <p className="text-[0.95rem] font-semibold">Points expirés</p>
-            <p className="text-[0.82rem] text-[var(--gris)]">Expirés le {dateOf(lot.expires_at)}</p>
+            <p className="texte-app text-[0.82rem] text-[var(--gris)]">Expirés le {dateOf(lot.expires_at)}</p>
           </div>
           <span className="whitespace-nowrap font-bold text-[var(--erreur)]">
             -{formatCochons(lot.remaining)}

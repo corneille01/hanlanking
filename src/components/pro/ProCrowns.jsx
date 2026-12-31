@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { AppSelect } from "@/components/forms/AppSelect";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Image } from "@/components/ui/image";
@@ -255,7 +256,7 @@ export function ProCrowns() {
 
                 {products.length ? (
                   <div className="mt-[var(--s2)] flex flex-col gap-[var(--s2)] sm:flex-row">
-                    <select
+                    <AppSelect
                       className="field flex-1"
                       aria-label={`Produit à offrir en ${category.short}`}
                       value={form.product_id}
@@ -273,7 +274,7 @@ export function ProCrowns() {
                           {product.stock_qty >= 0 ? ` · stock ${product.stock_qty}` : ""}
                         </option>
                       ))}
-                    </select>
+                    </AppSelect>
                     <input
                       type="number"
                       min="1"

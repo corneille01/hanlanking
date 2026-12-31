@@ -657,3 +657,35 @@
     text-align: start;
   }
 }
+
+/* Application installée uniquement : rien ici ne s'applique au site. */
+html[data-native="1"] .texte-app {
+  font-size: 0.875rem;
+}
+
+/* La barre d'onglets reste visible sur les grandes tablettes. */
+html[data-native="1"] .site-main {
+  padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+}
+
+html[data-native="1"] .page-enter {
+  animation: app-push 0.22s ease-out both;
+}
+
+html[data-native="1"][data-nav="back"] .page-enter {
+  animation-name: app-pop;
+}
+
+@keyframes app-push {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes app-pop {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}

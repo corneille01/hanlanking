@@ -2,6 +2,7 @@ import { HeadContent, Outlet, Scripts, createRootRoute } from "@tanstack/react-r
 import { DefaultCatchBoundary } from "@/components/DefaultCatchBoundary";
 import { NotFound } from "@/components/NotFound";
 import { Toaster } from "@/components/ui/sonner";
+import { NativeChrome } from "@/components/native/NativeChrome";
 import { PageReader } from "@/components/a11y/PageReader";
 import { AuthProvider } from "@/lib/AuthContext";
 import { BRAND } from "@/lib/brand";
@@ -47,6 +48,7 @@ export const Route = createRootRoute({
 function RootComponent() {
   return (
     <AuthProvider>
+      <NativeChrome />
       <Outlet />
       <PageReader />
       <Toaster />

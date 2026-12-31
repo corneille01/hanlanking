@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AppSelect } from "@/components/forms/AppSelect";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import {
@@ -103,7 +104,7 @@ export function ProStatsPanel({ data, period }) {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-[var(--s2)]">
-          <select
+          <AppSelect
             className="field w-auto"
             value={kind}
             onChange={(event) => setKind(event.target.value)}
@@ -114,7 +115,7 @@ export function ProStatsPanel({ data, period }) {
                 {item.label}
               </option>
             ))}
-          </select>
+          </AppSelect>
           <button
             type="button"
             className="btn btn-outline text-[0.9rem]"

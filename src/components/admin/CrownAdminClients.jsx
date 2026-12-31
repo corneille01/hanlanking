@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AppSelect } from "@/components/forms/AppSelect";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { adjustClientBalance } from "@/lib/server-fns-crown-admin";
@@ -70,7 +71,7 @@ export function CrownAdminClients({ clients, onChanged }) {
         <div className="mt-[var(--s2)] grid gap-[var(--s2)] sm:grid-cols-2">
           <label className="text-[0.85rem]">
             Client
-            <select
+            <AppSelect
               className="field mt-[2px]"
               value={form.user_id}
               onChange={(event) => setForm((current) => ({ ...current, user_id: event.target.value }))}
@@ -81,7 +82,7 @@ export function CrownAdminClients({ clients, onChanged }) {
                   {client.user} · {formatCochons(client.balance)}
                 </option>
               ))}
-            </select>
+            </AppSelect>
           </label>
           <label className="text-[0.85rem]">
             Cochons (+ ou -)

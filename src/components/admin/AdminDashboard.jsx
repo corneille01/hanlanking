@@ -1,4 +1,5 @@
 import { DeleteVendorButton } from "@/components/pro/DeleteVendorButton";
+import { AppSelect } from "@/components/forms/AppSelect";
 import { useState } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -226,7 +227,7 @@ export function AdminDashboard({ data }) {
                     <StatusBadge label={status.label} color={status.color} />
                     <PaymentSummary order={order} />
                     {order.payment_provider === "stripe" ? <ReconcilePaymentButton orderId={order.id} /> : null}
-                    <select
+                    <AppSelect
                       className="field h-[var(--cible-min)] w-auto text-[0.875rem]"
                       value={order.status}
                       aria-label={`Statut de la commande ${order.reference}`}
@@ -246,7 +247,7 @@ export function AdminDashboard({ data }) {
                           {item.label}
                         </option>
                       ))}
-                    </select>
+                    </AppSelect>
                   </div>
                 </li>
               );

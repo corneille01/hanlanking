@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AppSelect } from "@/components/forms/AppSelect";
 import { createFileRoute } from "@tanstack/react-router";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { getEarnings } from "@/lib/server-fns-earnings";
@@ -39,10 +40,10 @@ function EarningsPage() {
         <label className="label min-w-0">Au<input type="date" className="field w-full min-w-0" value={to} onChange={(e) => setTo(e.target.value)} /></label>
         <label className="label min-w-0">
           Point de vente
-          <select className="field w-full" value={place} onChange={(e) => setPlace(e.target.value)}>
+          <AppSelect className="field w-full" value={place} onChange={(e) => setPlace(e.target.value)}>
             <option value="">Tous</option>
             {places.map((name) => <option key={name}>{name}</option>)}
-          </select>
+          </AppSelect>
         </label>
       </div>
       <div className="mt-[var(--s3)] grid gap-[var(--s2)] sm:grid-cols-3">

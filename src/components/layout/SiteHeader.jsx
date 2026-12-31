@@ -3,6 +3,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { InfoHint } from "@/components/InfoHint";
 import { Logo } from "@/components/Logo";
 import { BackButton } from "@/components/layout/BackButton";
+import { useIsNativeApp } from "@/lib/nativeApp";
 import { useCart } from "@/lib/CartContext";
 import { useAuth } from "@/lib/AuthContext";
 import { useFavorites } from "@/lib/FavoritesContext";
@@ -31,7 +32,10 @@ export function SiteHeader() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   // Pas de retour sur la fiche d'un professionnel : il décalait le logo et
   // masquait une partie du menu sur téléphone.
-  const showBack = !ROOT_PATHS.includes(pathname) && !pathname.startsWith("/vendeurs/");
+  // Dans l'application installée, tout écran secondaire a son retour.
+  const native = useIsNativeApp();
+  const showBack =
+    !ROOT_PATHS.includes(pathname) && (native || !pathname.startsWith("/vendeurs/"));
   const headerRef = useRef(null);
   // Un clic ailleurs, Échap ou un changement de page referme le menu.
   useEffect(() => setOpen(false), [pathname]);
@@ -60,7 +64,7 @@ export function SiteHeader() {
           {/* Sur téléphone, la barre du bas suffit : pas de flèche de retour
               à côté du logo. */}
           {showBack ? (
-            <span className="hidden lg:block">
+            <span className={native ? "block" : "hidden lg:block"}>
               <BackButton />
             </span>
           ) : null}
