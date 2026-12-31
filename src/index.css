@@ -501,9 +501,9 @@
     border-color: var(--piment);
   }
 
-  /* Le nom de la marque garde partout sa couleur chocolat. */
+  /* Le nom de la marque garde partout sa couleur kpete. */
   .hanlan-marque {
-    color: var(--chocolat);
+    color: var(--kpete);
     font-weight: 800;
   }
 
