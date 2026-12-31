@@ -14,17 +14,17 @@ export function Hero() {
   return (
     <section className="border-b border-[var(--filet)]">
       <div className="u-container grid items-center gap-[var(--s5)] py-[var(--s7)] md:grid-cols-[1.1fr_0.9fr] lg:grid-cols-[1.02fr_1fr] lg:gap-[var(--s7)] lg:py-[var(--s8)] 2xl:max-w-[1440px]">
-        <div className="min-w-0 text-center md:text-left">
-          <h1 className="break-normal text-center font-titre font-extrabold leading-[1.02] md:text-left">
-            <span className="hanlan-marque block whitespace-normal text-[clamp(1.55rem,8vw,3.4rem)]">
+        <div className="min-w-0 break-normal text-justify">
+          <h1 className="break-normal text-justify font-titre font-extrabold leading-[1.02]">
+            <span className="hanlan-marque block whitespace-normal text-[clamp(1.55rem,8vw,3.4rem)] md:whitespace-nowrap md:text-[clamp(1.55rem,5vw,2.4rem)] lg:text-[clamp(2rem,4vw,3.4rem)]">
               HANLAN, FLÈ GUY
             </span>
-            <span className="mt-[var(--s2)] block text-[clamp(0.95rem,3.2vw,1.6rem)] leading-[1.15] tracking-[0.01em]">
+            <span className="mt-[var(--s2)] block whitespace-normal text-[clamp(0.95rem,3.2vw,1.6rem)] leading-[1.15] tracking-[0.01em]">
               LE PORC GRILLÉ QUI RASSEMBLE !
             </span>
           </h1>
 
-          <p className="mesure mx-auto mt-[var(--s4)] text-center text-[1.05rem] text-[var(--gris)] md:text-left lg:mx-0">
+          <p className="mesure mt-[var(--s4)] break-normal text-justify text-[1.05rem] text-[var(--gris)]">
             <strong className="font-bold text-[var(--kpete)]">
               Découvrez les professionnels du porc grillé
             </strong>
@@ -59,12 +59,12 @@ export function Hero() {
             </button>
           </form>
 
-          <ul className="mt-[var(--s4)] flex flex-wrap justify-center gap-x-[var(--s5)] gap-y-[var(--s2)] text-[0.9rem] text-[var(--gris)] md:justify-start">
-            <li className="flex items-center gap-[var(--s2)]">
+          <ul className="mt-[var(--s4)] flex flex-wrap justify-start gap-x-[var(--s5)] gap-y-[var(--s2)] break-normal text-justify text-[0.9rem] text-[var(--gris)]">
+            <li className="flex items-center gap-[var(--s2)] text-justify">
               <i className="fa-solid fa-store text-[var(--kpete)]" aria-hidden="true" />
               Retrait avec code unique
             </li>
-            <li className="flex items-center gap-[var(--s2)]">
+            <li className="flex items-center gap-[var(--s2)] text-justify">
               <i className="fa-solid fa-truck text-[var(--kpete)]" aria-hidden="true" />
               Livraison dans les zones confirmées
             </li>
