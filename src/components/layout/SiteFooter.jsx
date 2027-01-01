@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Logo } from "@/components/Logo";
+import { InfoHint } from "@/components/InfoHint";
+import { HanlanText } from "@/components/HanlanTerm";
 
 const COLUMNS = [
   {
@@ -7,7 +9,7 @@ const COLUMNS = [
     links: [
       { to: "/vendeurs", label: "Annuaire des professionnels" },
       { to: "/couronnes", label: "Le programme Roi cochon" },
-      { to: "/hanlan", label: "Hanlan : histoire et dictionnaire" },
+      { to: "/hanlan", label: "HANLAN : histoire et dictionnaire" },
       { to: "/a-propos", label: "À propos de la plateforme" },
       { to: "/contact", label: "Contact" },
       { to: "/accessibilite", label: "Accessibilité" },
@@ -48,10 +50,17 @@ export function SiteFooter() {
     <footer className="mt-[var(--s8)] border-t border-[var(--filet)] bg-[var(--cendre-2)]">
       <div className="u-container grid justify-items-center gap-[var(--s6)] py-[var(--s7)] text-center sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]">
         <div className="flex flex-col items-center">
-          <Logo />
+          <span className="inline-flex items-center gap-[var(--s1)]">
+            <Logo />
+            <InfoHint compact label="Définition de HANLAN">
+              HANLAN désigne le porc grillé à la braise et les métiers qui l'entourent à Porto-Novo.
+            </InfoHint>
+          </span>
           <p className="mt-[var(--s3)] max-w-[38ch] text-[0.95rem] text-[var(--gris)]">
-            Découverte, valorisation et commande des professionnels du hanlan, spécialité
-            fortement associée à Porto-Novo.
+            <HanlanText>
+              Découverte, valorisation et commande des professionnels du hanlan, spécialité fortement
+              associée à Porto-Novo.
+            </HanlanText>
           </p>
           <p className="mt-[var(--s4)] max-w-[38ch] border border-[var(--filet)] p-[var(--s3)] text-[0.85rem] text-[var(--gris)]">
             Plateforme en construction. Les fiches marquées « Démo » sont des exemples fictifs,
@@ -64,12 +73,27 @@ export function SiteFooter() {
             <ul className="mt-[var(--s3)] space-y-[var(--s2)]">
               {column.links.map((link) => (
                 <li key={link.label}>
-                  <Link
-                    to={link.to}
-                    className="text-[0.95rem] text-[var(--gris)] underline-offset-4 hover:text-[var(--charbon)] hover:underline"
-                  >
-                    {link.label}
-                  </Link>
+                  {link.to === "/hanlan" ? (
+                    <span className="inline-flex items-center gap-[var(--s1)]">
+                      <Link
+                        to={link.to}
+                        className="text-[0.95rem] text-[var(--gris)] underline-offset-4 hover:text-[var(--charbon)] hover:underline"
+                      >
+                        <span className="hanlan-marque">HANLAN</span> : histoire et dictionnaire
+                      </Link>
+                      <InfoHint compact label="Définition de HANLAN">
+                        HANLAN désigne le porc grillé à la braise et les métiers qui l'entourent à
+                        Porto-Novo.
+                      </InfoHint>
+                    </span>
+                  ) : (
+                    <Link
+                      to={link.to}
+                      className="text-[0.95rem] text-[var(--gris)] underline-offset-4 hover:text-[var(--charbon)] hover:underline"
+                    >
+                      <HanlanText>{link.label}</HanlanText>
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
@@ -88,7 +112,9 @@ export function SiteFooter() {
           >
             Réactiver le bouton « Écouter »
           </button>
-          <p>© 2026 HANLAN BÉNIN. Contenus patrimoniaux à valider par des personnes ressources.</p>
+          <p>
+            <HanlanText>© 2026 HANLAN BÉNIN. Contenus patrimoniaux à valider par des personnes ressources.</HanlanText>
+          </p>
           <p>Le badge « Profil vérifié » ne remplace pas un contrôle sanitaire.</p>
         </div>
       </div>

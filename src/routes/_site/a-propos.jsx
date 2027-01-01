@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { SectionHeading } from "@/components/SectionHeading";
 import { Image } from "@/components/ui/image";
+import { HanlanText } from "@/components/HanlanTerm";
 
 export const Route = createFileRoute("/_site/a-propos")({
   head: () => ({
@@ -44,12 +45,13 @@ const SPECIALITES = [
 
 function AboutPage() {
   return (
-    <div>
+    <HanlanText>
+      <div>
       <section className="u-section">
         <div className="u-container">
           <Breadcrumbs items={[{ label: "À propos" }]} />
           <h1 className="mt-[var(--s3)] font-titre text-[clamp(1.8rem,4vw,2.6rem)] font-extrabold uppercase">
-            <span className="hanlan-marque">HANLAN</span>, la braise qui rassemble
+            HANLAN, la braise qui rassemble
           </h1>
           <p className="mesure mx-auto mt-[var(--s3)] text-[var(--gris)]">
             HANLAN est la plateforme qui réunit les professionnels du porc grillé de Porto-Novo et
@@ -90,9 +92,9 @@ function AboutPage() {
               Deux noms, une même tradition
             </h2>
             <p>
-              <strong className="hanlan-marque">HANLAN</strong> désigne le porc grillé et les métiers
-              qui l'accompagnent : la braise, la découpe, les garnitures, les sauces et les
-              accompagnements. <strong className="text-[var(--charbon)]">Flè guy</strong> renvoie à la
+              HANLAN désigne le porc grillé et les métiers qui l'accompagnent : la braise, la découpe,
+              les garnitures, les sauces et les accompagnements.{" "}
+              <strong className="text-[var(--charbon)]">Flè guy</strong> renvoie à la
               cuisson elle-même, au tour de main et au feu. Ces deux appellations locales sont notre
               point de départ : elles sont employées ici comme elles le sont dans la rue, sans les
               dénaturer.
@@ -197,6 +199,7 @@ function AboutPage() {
           </div>
         </section>
       </div>
-    </div>
+      </div>
+    </HanlanText>
   );
 }

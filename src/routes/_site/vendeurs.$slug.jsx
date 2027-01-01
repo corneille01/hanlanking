@@ -17,6 +17,7 @@ import { ReportDialog } from "@/components/vendors/ReportDialog";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { ShareButton } from "@/components/ShareButton";
 import { CrownBadge } from "@/components/CrownBadge";
+import { HanlanText } from "@/components/HanlanTerm";
 
 const VendorMap = lazy(() => import("@/components/vendors/VendorMap"));
 
@@ -216,9 +217,11 @@ function VendorPage() {
         <aside className="card p-[var(--s4)]">
           <h2 className="font-titre text-[1.15rem]">Commander</h2>
           <p className="mt-[var(--s2)] text-[0.92rem]">
-            Composez votre carte juste en dessous : montant de hanlan grillée, de kpètè et de sauce
-            kpètèssin, garnitures, accompagnements puis boissons. Le total s'affiche au fur et à
-            mesure.
+            <HanlanText>
+              Composez votre carte juste en dessous : montant de hanlan grillée, de kpètè et de sauce
+              kpètèssin, garnitures, accompagnements puis boissons. Le total s'affiche au fur et à
+              mesure.
+            </HanlanText>
           </p>
           <a href="#carte" className="btn btn-primary mt-[var(--s4)] w-full">
             <i className="fa-solid fa-utensils" aria-hidden="true" />

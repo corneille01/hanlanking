@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import heroVideo from "@/assets/hero-video.mp4";
+import { HanlanTerm } from "@/components/HanlanTerm";
 
 export function Hero() {
   const [query, setQuery] = useState("");
@@ -16,8 +17,8 @@ export function Hero() {
       <div className="u-container grid items-center gap-[var(--s5)] py-[var(--s7)] md:grid-cols-[1.1fr_0.9fr] lg:grid-cols-[1.02fr_1fr] lg:gap-[var(--s7)] lg:py-[var(--s8)] 2xl:max-w-[1440px]">
         <div className="min-w-0 break-normal text-justify">
           <h1 className="break-normal text-justify font-titre font-extrabold leading-[1.02] md:text-center lg:text-justify">
-            <span className="hanlan-marque block whitespace-normal text-[clamp(1.55rem,8vw,3.4rem)] md:whitespace-nowrap md:text-[clamp(1.55rem,5vw,2.4rem)] lg:text-[clamp(2rem,4vw,3.4rem)]">
-              HANLAN, FLÈ GUY
+            <span className="block whitespace-normal text-[clamp(1.55rem,8vw,3.4rem)] md:whitespace-nowrap md:text-[clamp(1.55rem,5vw,2.4rem)] lg:text-[clamp(2rem,4vw,3.4rem)]">
+              <HanlanTerm />, FLÈ GUY
             </span>
             <span className="mt-[var(--s2)] block whitespace-normal text-[clamp(0.95rem,3.2vw,1.6rem)] leading-[1.15] tracking-[0.01em]">
               LE PORC GRILLÉ QUI RASSEMBLE !
@@ -84,7 +85,7 @@ export function Hero() {
             preload="metadata"
             width="960"
             height="960"
-            aria-label="Vidéo de plats de hanlan et d'une bouteille fraîche"
+            aria-label="Vidéo de plats de HANLAN et d'une bouteille fraîche"
             className="block h-auto w-full bg-[var(--cendre)]"
           />
         </div>

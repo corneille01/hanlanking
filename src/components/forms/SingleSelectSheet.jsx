@@ -6,6 +6,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
+import { HanlanText } from "@/components/HanlanTerm";
 
 /**
  * Sélection unique dans une feuille du bas (vaul). Le contrôle visible est un
@@ -43,7 +44,7 @@ export function SingleSelectSheet({
             className="field mt-[2px] flex items-center justify-between gap-[var(--s2)] text-left"
           >
             <span className={`min-w-0 flex-1 truncate ${current ? "" : "text-[var(--gris)]"}`}>
-              {current ? current.label : placeholder}
+              {current ? <HanlanText info={false}>{current.label}</HanlanText> : placeholder}
             </span>
             <i
               className="fa-solid fa-chevron-down shrink-0 text-[0.875rem] text-[var(--gris)]"
@@ -74,7 +75,9 @@ export function SingleSelectSheet({
                       active ? "font-bold text-[var(--kpete)]" : ""
                     }`}
                   >
-                    <span className="min-w-0 break-words">{option.label}</span>
+                    <span className="min-w-0 break-words">
+                      <HanlanText info={false}>{option.label}</HanlanText>
+                    </span>
                     {active ? (
                       <i className="fa-solid fa-check shrink-0" aria-hidden="true" />
                     ) : null}

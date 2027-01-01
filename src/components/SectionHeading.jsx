@@ -1,3 +1,5 @@
+import { HanlanText } from "@/components/HanlanTerm";
+
 export function SectionHeading({ title, intro, action, id, fullWidth = false }) {
   return (
     <div className="flex flex-col items-center gap-[var(--s4)] border-b border-[var(--filet)] pb-[var(--s4)] text-center md:flex-row md:items-end md:justify-between md:text-left">
@@ -6,11 +8,11 @@ export function SectionHeading({ title, intro, action, id, fullWidth = false }) 
           id={id}
           className="equilibre font-titre text-[clamp(1.5rem,3.4vw,2.2rem)] font-extrabold"
         >
-          {title}
+          <HanlanText>{title}</HanlanText>
         </h2>
         {intro ? (
           <p className={fullWidth ? "mt-[var(--s2)] w-full text-[var(--gris)]" : "mx-auto mt-[var(--s2)] max-w-[var(--mesure)] text-[var(--gris)] md:mx-0"}>
-            {intro}
+            <HanlanText>{intro}</HanlanText>
           </p>
         ) : null}
       </div>

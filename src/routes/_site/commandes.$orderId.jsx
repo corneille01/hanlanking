@@ -36,7 +36,7 @@ function OrderPage() {
     <div className="u-container py-[var(--s6)]">
       <Breadcrumbs
         items={[
-          { label: "Mes commandes", to: "/compte" },
+          { label: "Mon compte", to: "/compte" },
           { label: `Commande ${order.reference}` },
         ]}
       />

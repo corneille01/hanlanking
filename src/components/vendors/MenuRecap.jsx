@@ -1,4 +1,5 @@
 import { formatXof } from "@/lib/format";
+import { HanlanText } from "@/components/HanlanTerm";
 
 /** Récapitulatif détaillé de la carte composée, identique partout. */
 export function MenuRecap({ menu, emptyText = "Votre commande est encore vide." }) {
@@ -15,10 +16,12 @@ export function MenuRecap({ menu, emptyText = "Votre commande est encore vide." 
             className="flex items-start justify-between gap-[var(--s3)] py-[var(--s2)] text-[0.92rem]"
           >
             <span className="min-w-0">
-              {line.label}
-              {line.detail ? (
-                <span className="block text-[0.8rem] text-[var(--gris)]">{line.detail}</span>
-              ) : null}
+              <HanlanText>
+                {line.label}
+                {line.detail ? (
+                  <span className="block text-[0.8rem] text-[var(--gris)]">{line.detail}</span>
+                ) : null}
+              </HanlanText>
             </span>
             <span className="whitespace-nowrap font-bold">{formatXof(line.amount_xof)}</span>
           </li>

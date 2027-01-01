@@ -67,6 +67,9 @@ export function SiteHeader() {
           <Link to="/" aria-label="HANLAN, retour à l'accueil" className="shrink-0">
             <Logo />
           </Link>
+          <InfoHint compact label="Définition de HANLAN">
+            HANLAN désigne le porc grillé à la braise et les métiers qui l'entourent à Porto-Novo.
+          </InfoHint>
 
 
           <div className="ml-auto flex items-center gap-[var(--s1)]">

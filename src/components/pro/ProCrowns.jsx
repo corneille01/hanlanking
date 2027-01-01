@@ -5,6 +5,7 @@ import { Image } from "@/components/ui/image";
 import { CROWN_ART } from "@/lib/crown-assets";
 import { CROWN_CATEGORIES, formatCochons } from "@/lib/crowns";
 import { formatXof } from "@/lib/format";
+import { HanlanText } from "@/components/HanlanTerm";
 import { getCrownPublicInfo } from "@/lib/server-fns-crown-info";
 import {
   deleteVendorCrownOffer,
@@ -238,8 +239,10 @@ export function ProCrowns() {
       <section className="space-y-[var(--s4)]">
         <h3 className="font-titre text-[1.1rem]">Mes produits offerts</h3>
           <p className="justifie text-[0.85rem] text-[var(--gris)]">
-            Les listes viennent de votre carte HANLAN. Le quota est réservé au programme : votre
-            stock commercial n'est pas modifié.
+            <HanlanText>
+              Les listes viennent de votre carte HANLAN. Le quota est réservé au programme : votre
+              stock commercial n'est pas modifié.
+            </HanlanText>
           </p>
 
           {Object.entries(CROWN_CATEGORIES).map(([key, category]) => {
@@ -299,8 +302,10 @@ export function ProCrowns() {
                   </div>
                 ) : (
                   <p className="mt-[var(--s2)] text-[0.85rem] text-[var(--gris)]">
-                    Aucun produit correspondant dans votre catalogue. Ajoutez d'abord ce produit à
-                    votre catalogue HANLAN pour pouvoir le proposer comme récompense.
+                    <HanlanText>
+                      Aucun produit correspondant dans votre catalogue. Ajoutez d'abord ce produit à
+                      votre catalogue HANLAN pour pouvoir le proposer comme récompense.
+                    </HanlanText>
                   </p>
                 )}
 

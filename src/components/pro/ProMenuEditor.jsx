@@ -5,6 +5,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { deleteMenuProduct, saveMenuProduct, setProductAvailability } from "@/lib/server-fns";
 import { DRINK_FAMILIES, PART_LABELS } from "@/lib/menu";
+import { InfoHint } from "@/components/InfoHint";
+import { HanlanText } from "@/components/HanlanTerm";
 import { formatXof } from "@/lib/format";
 import { SingleSelectSheet } from "@/components/forms/SingleSelectSheet";
 
@@ -120,7 +122,7 @@ export function ProMenuEditor({ products }) {
         const items = productsView.filter((product) => product.menu_part === group);
         return (
           <section key={group}>
-            <h3 className="font-titre text-[1.05rem]">{PART_LABELS[group]}</h3>
+            <h3 className="font-titre text-[1.05rem]"><HanlanText>{PART_LABELS[group]}</HanlanText></h3>
             <p className="aide justifie">{HINTS[group]}</p>
             {items.length ? (
               <ul className="mt-[var(--s2)] space-y-[var(--s2)]">
@@ -231,16 +233,22 @@ export function ProMenuEditor({ products }) {
       <section className="border-t border-[var(--filet)] pt-[var(--s4)]">
         <h3 className="font-titre text-[1.05rem]">Ajouter un article</h3>
         <form className="mt-[var(--s2)] grid gap-[var(--s2)] sm:grid-cols-2" onSubmit={addItem}>
-          <label className="text-[0.85rem]">
-            <span className="font-bold">Partie de la carte</span>
+          <div className="text-[0.85rem]">
+            <div className="flex items-center gap-[var(--s1)]">
+              <label htmlFor="article-menu-part" className="font-bold">Partie de la carte</label>
+              <InfoHint compact label="Définition de HANLAN">
+                HANLAN désigne le porc grillé à la braise et les métiers qui l'entourent à Porto-Novo.
+              </InfoHint>
+            </div>
             <SingleSelectSheet
+              id="article-menu-part"
               name="menu_part"
               label="Partie de la carte"
               value={adding}
               onChange={setAdding}
               options={GROUPS.map((group) => ({ value: group, label: PART_LABELS[group] }))}
             />
-          </label>
+          </div>
           <label className="text-[0.85rem]">
             <span className="font-bold">Nom</span>
             <input name="name" required maxLength={80} className="field mt-[2px]" />

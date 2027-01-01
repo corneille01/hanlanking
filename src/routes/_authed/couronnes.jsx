@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getCrownProgram } from "@/lib/server-fns-crowns";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { HanlanText } from "@/components/HanlanTerm";
 import { Image } from "@/components/ui/image";
 import { CrownBalance } from "@/components/crowns/CrownBalance";
 import { CrownProgress } from "@/components/crowns/CrownProgress";
@@ -59,7 +60,8 @@ function CrownsPage() {
         Mon <span className="hanlan-marque">Roi cochon</span>
       </h1>
       <p className="justifie mesure mx-auto mt-[var(--s2)] text-[var(--gris)]">
-        Le programme de fidélité collectif du hanlan, porté par le Roi cochon. {rules.per_xof}{" "}
+        <HanlanText>Le programme de fidélité collectif du hanlan, porté par le Roi cochon.</HanlanText>{" "}
+        {rules.per_xof}{" "}
         FCFA de produits payés donnent 1 cochon, sans minimum d'achat et sans arrondi à la baisse.
         Tous les professionnels participants alimentent un seul portefeuille, plafonné à{" "}
         {formatCochons(rules.cap)} cochons. Chaque cochon gagné est valable{" "}

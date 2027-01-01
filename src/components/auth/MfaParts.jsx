@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { cn } from "@/lib/utils";
 import { loadSignInOptions } from "@/lib/authMfaFlow";
 import { safeReturnTo } from "@/lib/authReturnTo";
@@ -29,7 +30,10 @@ export function useAppInfo() {
 export function MfaScreen({ children }) {
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-4 py-8">
-      <div className="w-full max-w-md bg-card rounded-2xl shadow-sm border border-border p-8">{children}</div>
+      <div className="w-full max-w-md">
+        <Breadcrumbs items={[{ label: "Vérification de sécurité" }]} className="mb-4" />
+        <div className="w-full rounded-2xl border border-border bg-card p-8 shadow-sm">{children}</div>
+      </div>
     </div>
   );
 }

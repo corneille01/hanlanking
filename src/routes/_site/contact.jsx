@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import ContactForm from "@/components/contact/ContactForm";
+import { HanlanTerm } from "@/components/HanlanTerm";
 
 export const Route = createFileRoute("/_site/contact")({
   head: () => ({
@@ -21,7 +22,7 @@ function ContactPage() {
     <div className="u-container py-[var(--s6)]">
       <Breadcrumbs items={[{ label: "Contact" }]} />
       <h1 className="mt-[var(--s3)] font-titre text-[clamp(1.8rem,4vw,2.4rem)]">
-        Contacter HANLAN BÉNIN
+        Contacter <HanlanTerm /> BÉNIN
       </h1>
       <p className="justifie mesure mt-[var(--s2)] text-[var(--gris)]">
         Une question sur la plateforme, une activité à référencer, une fiche à corriger, un problème

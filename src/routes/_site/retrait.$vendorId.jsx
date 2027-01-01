@@ -22,7 +22,12 @@ function PickupPage() {
 
   return (
     <div className="mx-auto w-full max-w-[480px] p-[var(--s4)]">
-      <Breadcrumbs items={[{"label": "Retrait"}]} />
+      <Breadcrumbs
+        items={[
+          { label: "Professionnels", to: "/vendeurs" },
+          { label: `Retrait · ${vendor_name}` },
+        ]}
+      />
       <h1 className="font-titre text-[1.6rem]">Retrait · {vendor_name}</h1>
       {done ? (
         <div className="card mt-[var(--s4)] p-[var(--s4)] text-center" role="status">

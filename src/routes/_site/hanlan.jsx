@@ -4,6 +4,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { StructuredData } from "@/components/StructuredData";
 import { HanlanHistory } from "@/components/hanlan/HanlanHistory";
 import { HanlanDictionary } from "@/components/hanlan/HanlanDictionary";
+import { HanlanTerm } from "@/components/HanlanTerm";
 
 export const Route = createFileRoute("/_site/hanlan")({
   loader: () => listLexicon(),
@@ -28,7 +29,7 @@ function HanlanPage() {
       <Breadcrumbs items={[{ label: "Hanlan : histoire et dictionnaire" }]} />
 
       <h1 className="equilibre mt-[var(--s3)] font-titre text-[clamp(1.9rem,4.6vw,3rem)]">
-        HANLAN : histoire et dictionnaire
+        <HanlanTerm /> : histoire et dictionnaire
       </h1>
       <p className="justifie mesure mt-[var(--s3)] text-[1.05rem] text-[var(--gris)]">
         Une seule page pour comprendre le plat, son vocabulaire et les statuts affichés sur les
@@ -69,7 +70,7 @@ function HanlanPage() {
         build={(origin) => ({
           "@context": "https://schema.org",
           "@type": "DefinedTermSet",
-          name: "Hanlan : histoire et dictionnaire",
+          name: "HANLAN : histoire et dictionnaire",
           url: `${origin}/hanlan`,
           hasDefinedTerm: terms.map((term) => ({
             "@type": "DefinedTerm",

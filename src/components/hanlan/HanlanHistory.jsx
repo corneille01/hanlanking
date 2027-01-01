@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Image } from "@/components/ui/image";
+import { HanlanText } from "@/components/HanlanTerm";
 
 /** L'histoire du hanlan, ses statuts et ses limites, sans revendication d'exclusivité. */
 export function HanlanHistory() {
@@ -9,10 +10,10 @@ export function HanlanHistory() {
         L'histoire
       </h2>
       <p className="justifie mesure mt-[var(--s2)] text-[1.05rem] text-[var(--gris)]">
-        Le hanlan désigne le porc grillé et la vie qui l'entoure : la braise, la découpe, les
+        <HanlanText>Le hanlan désigne le porc grillé et la vie qui l'entoure : la braise, la découpe, les
         accompagnements, les sauces, les horaires de fin de journée. La plateforme le présente comme
         une pratique culinaire porto-novienne largement partagée, sans revendiquer d'exclusivité
-        d'origine : d'autres villes en consomment et en préparent.
+        d'origine : d'autres villes en consomment et en préparent.</HanlanText>
       </p>
 
       <div className="mt-[var(--s4)] aspect-[16/7] overflow-hidden bg-[var(--cendre-2)]">

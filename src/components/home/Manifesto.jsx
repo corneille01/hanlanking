@@ -1,4 +1,5 @@
 import { Image } from "@/components/ui/image";
+import { HanlanTerm } from "@/components/HanlanTerm";
 
 export function Manifesto() {
   return (
@@ -9,7 +10,7 @@ export function Manifesto() {
             Une spécialité fortement associée à Porto-Novo, partagée bien au-delà.
           </h2>
           <p className="mesure mt-[var(--s4)] text-[var(--gris)]">
-            HANLAN désigne le porc grillé et les métiers qui l'accompagnent : la braise, la
+            <HanlanTerm /> désigne le porc grillé et les métiers qui l'accompagnent : la braise, la
             découpe, les accompagnements comme l'akassa et le piron, les sauces dont le kpètè,
             dont chaque vendeur déclare sa composition.
           </p>

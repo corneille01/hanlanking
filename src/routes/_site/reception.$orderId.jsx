@@ -22,6 +22,7 @@ function ReceptionPage() {
   const reception = Route.useLoaderData();
   const { orderId } = Route.useParams();
   const search = Route.useSearch();
+  const orderCode = search.code || savedCode(orderId);
   const router = useRouter();
   const [checked, setChecked] = useState(false);
   const [problem, setProblem] = useState("");
@@ -42,7 +43,21 @@ function ReceptionPage() {
 
   return (
     <div className="mx-auto w-full max-w-[480px] space-y-3 p-[var(--s4)]">
-      <Breadcrumbs items={[{"label": "Réception"}]} />
+      <Breadcrumbs
+        items={[
+          {
+            label: `Commande ${reception.reference}`,
+            ...(orderCode
+              ? {
+                  to: "/commandes/$orderId",
+                  params: { orderId },
+                  search: { code: orderCode },
+                }
+              : {}),
+          },
+          { label: "Réception" },
+        ]}
+      />
       <h1 className="font-titre text-[1.6rem]">Commande {reception.reference}</h1>
       {reception.delivered ? <p role="status"><Check aria-hidden="true" className="mr-2 inline h-5 w-5 text-[var(--piment)]" />Réception confirmée. Merci.</p> : null}
       {reception.disputed ? <p role="status">Votre signalement a été transmis à l'administration.</p> : null}

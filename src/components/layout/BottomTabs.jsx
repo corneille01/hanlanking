@@ -3,7 +3,7 @@ import { useCart } from "@/lib/CartContext";
 import { useAuth } from "@/lib/AuthContext";
 
 const LEFT_TABS = [
-  { to: "/couronnes", label: "Roi cochon", full: "Mon Roi cochon", icon: "fa-crown" },
+  { to: "/couronnes", label: "Roi cochon", mobileLabel: "Rois", full: "Mon Roi cochon", icon: "fa-crown" },
   { to: "/vendeurs", label: "Pros", full: "Professionnels", icon: "fa-store" },
 ];
 
@@ -35,7 +35,14 @@ function Tab({ tab, pathname, count, isAuthenticated }) {
           </span>
         ) : null}
       </span>
-      <span aria-hidden="true">{tab.label}</span>
+      {tab.mobileLabel ? (
+        <>
+          <span className="sm:hidden" aria-hidden="true">{tab.mobileLabel}</span>
+          <span className="texte-app hidden sm:inline" aria-hidden="true">{tab.label}</span>
+        </>
+      ) : (
+        <span aria-hidden="true">{tab.label}</span>
+      )}
       <span className="sr-only">
         {tab.to === "/compte" && !isAuthenticated ? "Se connecter" : tab.full}
       </span>

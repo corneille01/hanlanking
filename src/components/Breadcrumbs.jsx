@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import { JsonLd } from "@/components/JsonLd";
+import { HanlanText } from "@/components/HanlanTerm";
 
 /**
  * Fil d'Ariane visible + données structurées BreadcrumbList.
@@ -66,7 +67,7 @@ export function Breadcrumbs({ items, className = "" }) {
                   aria-current={last ? "page" : undefined}
                   className={last ? "font-extrabold text-[var(--kpete)]" : undefined}
                 >
-                  {item.label}
+                  <HanlanText>{item.label}</HanlanText>
                 </span>
               )}
               {last ? null : (

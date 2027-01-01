@@ -1,5 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { PART_LABELS } from "@/lib/menu";
+import { InfoHint } from "@/components/InfoHint";
 import { ALL_COMMUNES } from "@/lib/benin-geo";
 import { VoiceInput } from "@/components/a11y/VoiceInput";
 import { SingleSelectSheet } from "@/components/forms/SingleSelectSheet";
@@ -108,9 +109,14 @@ export function VendorFilters({ cities, quartiers, search, count, onLocate, geoM
       </div>
 
       <div>
-        <label className="label" htmlFor="filtre-categorie">
-          Catégorie de produits
-        </label>
+        <div className="flex items-center gap-[var(--s1)]">
+          <label className="label" htmlFor="filtre-categorie">
+            Catégorie de produits
+          </label>
+          <InfoHint compact label="Définition de HANLAN">
+            HANLAN désigne le porc grillé à la braise et les métiers qui l'entourent à Porto-Novo.
+          </InfoHint>
+        </div>
         <SingleSelectSheet
           id="filtre-categorie"
           label="Catégorie de produits"

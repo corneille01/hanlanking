@@ -6,6 +6,7 @@ import { InfoHint } from "@/components/InfoHint";
 import { Image } from "@/components/ui/image";
 import { CROWN_ART } from "@/lib/crown-assets";
 import { formatXof } from "@/lib/format";
+import { HanlanTerm } from "@/components/HanlanTerm";
 
 const STEPS = [
   {
@@ -108,11 +109,11 @@ export function CrownExplainer() {
         <div className="card p-[var(--s4)]">
           <h3 className="flex items-center justify-center gap-[var(--s2)] font-titre text-[1rem]">
             Utiliser mes couronnes
-            <InfoHint label="Pourquoi les coûts diffèrent">
-              Le coût de chaque récompense est fixé par HANLAN : le même code vaut le même produit
-              partout.
-            </InfoHint>
           </h3>
+          <p className="mt-[var(--s2)] text-[0.85rem] text-[var(--gris)]">
+            Le coût de chaque récompense est fixé par <HanlanTerm /> : le même code vaut le même
+            produit partout.
+          </p>
           <ul className="mt-[var(--s2)] space-y-[var(--s2)] text-[0.9rem]">
             {REWARDS.map((reward) => (
               <li key={reward.key} className="flex items-center justify-between gap-[var(--s3)]">

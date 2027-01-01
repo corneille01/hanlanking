@@ -1,8 +1,13 @@
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { normalize } from "@/lib/format";
+import { HanlanText } from "@/components/HanlanTerm";
 
 /** Vignette explicative pour un terme local (kpètè, akassa, piron, atan…). */
 export function TermHint({ label, term, lexicon = [] }) {
+  if (typeof label === "string" && /\bhanlan\b/i.test(label)) {
+    return <HanlanText>{label}</HanlanText>;
+  }
+
   const key = normalize(term || label);
   const entry = lexicon.find((item) => {
     const candidate = normalize(item.term);

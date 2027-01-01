@@ -1,5 +1,6 @@
 import { Image } from "@/components/ui/image";
 import { CROWN_ART } from "@/lib/crown-assets";
+import { HanlanText } from "@/components/HanlanTerm";
 
 /**
  * Badge public du programme, alimenté par la participation réelle du
@@ -42,8 +43,10 @@ export function CrownBadge({ rewards = false, compact = false }) {
             Partenaire Roi cochon
           </p>
           <p className="justifie mt-[var(--s1)] text-[0.85rem] text-[var(--gris)]">
-            Vos achats éligibles chez ce professionnel vous permettent de gagner des Cochons
-            Couronnés sur HANLAN.
+            <HanlanText>
+              Vos achats éligibles chez ce professionnel vous permettent de gagner des Cochons
+              Couronnés sur HANLAN.
+            </HanlanText>
           </p>
         </div>
       </div>

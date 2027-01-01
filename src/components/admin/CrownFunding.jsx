@@ -3,10 +3,11 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { saveOfferFunding } from "@/lib/server-fns-crown-admin";
 import { formatCochons } from "@/lib/crowns";
+import { HanlanText } from "@/components/HanlanTerm";
 
 const MODELS = {
   professionnel: "Professionnel",
-  hanlan: "HANLAN (budget validé)",
+  hanlan: "Plateforme (budget validé)",
   partage: "Financement partagé",
   sponsor: "Sponsor",
 };
@@ -60,9 +61,11 @@ export function CrownFunding({ offers, onSaved }) {
         Financement des récompenses
       </h3>
       <p className="aide">
-        Par défaut, chaque récompense est financée par le professionnel. HANLAN ne prend rien en
-        charge sans une validation explicite ci-dessous. Les cochons ne sont jamais convertis en
-        argent.
+        <HanlanText>
+          Par défaut, chaque récompense est financée par le professionnel. HANLAN ne prend rien en
+          charge sans une validation explicite ci-dessous. Les cochons ne sont jamais convertis en
+          argent.
+        </HanlanText>
       </p>
 
       {error ? (
@@ -120,7 +123,7 @@ export function CrownFunding({ offers, onSaved }) {
 
                   {draft.funding_model === "partage" ? (
                     <label className="text-[0.85rem]">
-                      Part HANLAN (%)
+                      Part de la plateforme (%)
                       <input
                         type="number"
                         min="0"

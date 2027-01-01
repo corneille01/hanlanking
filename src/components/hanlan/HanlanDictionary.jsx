@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Image } from "@/components/ui/image";
 import { normalize } from "@/lib/format";
+import { HanlanText } from "@/components/HanlanTerm";
 
 /** Dictionnaire du hanlan : recherche, classement alphabétique et définitions. */
 export function HanlanDictionary({ terms }) {
@@ -109,14 +110,14 @@ export function HanlanDictionary({ terms }) {
                       )}
                     </div>
                     <div className="min-w-0">
-                      <h4 className="break-words font-titre text-[1.05rem]">{term.term}</h4>
+                      <h4 className="break-words font-titre text-[1.05rem]"><HanlanText>{term.term}</HanlanText></h4>
                       <p className="text-[0.78rem] text-[var(--gris)]">
                         {[term.language, term.pronunciation].filter(Boolean).join(" · ")}
                       </p>
-                      <p className="mt-[var(--s1)] break-words font-bold">{term.meaning}</p>
+                      <p className="mt-[var(--s1)] break-words font-bold"><HanlanText>{term.meaning}</HanlanText></p>
                       {term.description ? (
                         <p className="justifie mt-[var(--s1)] break-words text-[0.92rem] text-[var(--gris)]">
-                          {term.description}
+                          <HanlanText>{term.description}</HanlanText>
                         </p>
                       ) : null}
                     </div>

@@ -14,6 +14,7 @@ import { ProProfilePanel } from "@/components/pro/ProProfilePanel";
 import { ProStats } from "@/components/pro/ProStats";
 import { ProCrowns } from "@/components/pro/ProCrowns";
 import { InfoHint } from "@/components/InfoHint";
+import { HanlanText } from "@/components/HanlanTerm";
 
 export function ProDashboard({ data }) {
   const { vendor, products, orders } = data;
@@ -246,8 +247,7 @@ export function ProDashboard({ data }) {
                           className="flex justify-between gap-[var(--s3)] py-[2px] text-[var(--gris)]"
                         >
                           <span className="min-w-0 break-words">
-                            {line.label}
-                            {line.detail ? ` · ${line.detail}` : ""}
+                            <HanlanText>{`${line.label}${line.detail ? ` · ${line.detail}` : ""}`}</HanlanText>
                           </span>
                           <span className="whitespace-nowrap">{formatXof(line.amount_xof)}</span>
                         </li>

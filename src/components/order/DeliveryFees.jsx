@@ -1,4 +1,5 @@
 import { formatXof } from "@/lib/format";
+import { HanlanTerm } from "@/components/HanlanTerm";
 
 /** Détail d'un tarif de livraison : le client voit son prix, le professionnel la répartition. */
 export function DeliveryFees({ order, showSplit = false }) {
@@ -19,7 +20,9 @@ export function DeliveryFees({ order, showSplit = false }) {
             <dd>{formatXof(partner)}</dd>
           </div>
           <div className="flex justify-between gap-[var(--s3)]">
-            <dt className="text-[var(--gris)]">Commission HANLAN</dt>
+            <dt className="text-[var(--gris)]">
+              Commission <HanlanTerm />
+            </dt>
             <dd>{formatXof(order.delivery_commission_xof)}</dd>
           </div>
           <div className="flex justify-between gap-[var(--s3)]">
