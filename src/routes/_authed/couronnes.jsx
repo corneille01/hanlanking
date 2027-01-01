@@ -24,7 +24,7 @@ export const Route = createFileRoute("/_authed/couronnes")({
       {
         name: "description",
         content:
-          "Cumulez des cochons à chaque commande chez les professionnels du hanlan et échangez-les contre une boisson locale, une portion d'akassa ou une boule de piron.",
+          "Cumulez des cochons à chaque commande chez les professionnels du HANLAN et échangez-les contre une boisson locale, une portion d'akassa ou une boule de piron.",
       },
     ],
   }),

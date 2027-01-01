@@ -10,11 +10,11 @@ export const Route = createFileRoute("/_site/hanlan")({
   loader: () => listLexicon(),
   head: () => ({
     meta: [
-      { title: "Hanlan : histoire et dictionnaire — HANLAN BÉNIN" },
+      { title: "HANLAN : histoire et dictionnaire — HANLAN BÉNIN" },
       {
         name: "description",
         content:
-          "L'histoire du hanlan, le porc grillé de Porto-Novo, et le dictionnaire de ses mots : kpètè, kpètèssin, akassa, piron.",
+          "L'histoire du HANLAN, le porc grillé de Porto-Novo, et le dictionnaire de ses mots : kpètè, kpètèssin, akassa, piron.",
       },
     ],
   }),

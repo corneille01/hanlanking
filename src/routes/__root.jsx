@@ -18,7 +18,7 @@ export const Route = createRootRoute({
       {
         name: "description",
         content:
-          "Plateforme de découverte et de commande des professionnels du hanlan, le porc grillé de Porto-Novo.",
+          "Plateforme de découverte et de commande des professionnels du HANLAN, le porc grillé de Porto-Novo.",
       },
       { name: "theme-color", content: "#6B1624" },
     ],

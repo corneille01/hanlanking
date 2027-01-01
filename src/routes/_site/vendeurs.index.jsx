@@ -46,7 +46,7 @@ export const Route = createFileRoute("/_site/vendeurs/")({
   loader: ({ deps }) => listVendors({ data: deps }),
   head: () => ({
     meta: [
-      { title: "Annuaire des professionnels du hanlan — HANLAN BÉNIN" },
+      { title: "Annuaire des professionnels du HANLAN — HANLAN BÉNIN" },
       {
         name: "description",
         content:

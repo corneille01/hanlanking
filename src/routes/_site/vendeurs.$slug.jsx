@@ -41,9 +41,9 @@ export const Route = createFileRoute("/_site/vendeurs/$slug")({
   head: ({ loaderData }) => {
     const vendor = loaderData?.vendor;
     if (!vendor) {
-      return { meta: [{ title: "Professionnel du hanlan — HANLAN BÉNIN" }] };
+      return { meta: [{ title: "Professionnel du HANLAN — HANLAN BÉNIN" }] };
     }
-    const title = `${vendor.name} — hanlan à ${vendor.commune}`;
+    const title = `${vendor.name} — HANLAN à ${vendor.commune}`;
     return {
       meta: [
         { title: `${title} — HANLAN BÉNIN` },
